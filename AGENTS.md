@@ -94,13 +94,15 @@ spawns that set when a player enters it. The export is called with a layer
 whitelist, which is how the runtime spawns one layer at a time. Do not put
 player units in a quest export (`selectPlayer` is rejected).
 
-**Quest lifecycle.** States: `available`, `active`, `completed`, `failed`
-(failed and completed are final; both clean up the quest's Eden assets). Server-only: `RPG_fnc_startQuest`,
-`completeQuest`, `failQuest`. Quests are offered by explicitly attached NPC topics
+**Quest lifecycle.** States: `available`, `active`, `completed`, `failed`,
+`canceled`. Failed/completed are final and clean Eden assets; canceled
+is a non-failure offer outcome and cleans up no quest assets because the Eden
+export never started. Server-only: `RPG_fnc_startQuest`, `cancelQuestOffer`,
+`completeQuest`, `failQuest`. Quests are offered by explicitly attached object topics
 (`RPG_fnc_registerQuestGiver` or `RPG_fnc_addQuestOfferTopic` -> `dialogueQuestOffer`
 -> `startQuest`) or may be started by quest author code in `init.sqf`. In-progress
-and final quest dialogue use `RPG_fnc_addQuestDialogueTopic`; its condition controls
-whether the automatic quest sphere is shown.
+and final quest dialogue use `RPG_fnc_addQuestDialogueTopic`; quest code adds and
+removes that topic, and the automatic quest sphere follows topic registration.
 Rewards always go to all online players with a character ID (no reward policy).
 
 **init.sqf (optional, per quest).** Runs on the server at every mission start,

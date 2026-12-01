@@ -101,6 +101,7 @@ switch (_category) do {
             case "active": {[0.3, 0.43, 0.23, 1]};
             case "completed": {[0.17, 0.4, 0.27, 1]};
             case "failed": {[0.48, 0.21, 0.18, 1]};
+            case "canceled": {[0.22, 0.36, 0.4, 1]};
             default {[0.22, 0.36, 0.4, 1]};
         };
         (_display displayCtrl 8595) ctrlSetBackgroundColor _statusColor;

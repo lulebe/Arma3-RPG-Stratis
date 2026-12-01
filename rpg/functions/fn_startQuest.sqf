@@ -24,7 +24,7 @@ _definition params [
 ];
 
 private _state = RPG_questStates getOrDefault [_id, "available"];
-if (_state in ["active", "completed", "failed"]) exitWith {
+if (_state in ["active", "completed", "failed", "canceled"]) exitWith {
     [false, format ["Quest '%1' is already %2.", _name, _state]]
 };
 

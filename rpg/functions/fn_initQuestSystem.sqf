@@ -28,9 +28,3 @@ call RPG_fnc_loadCampaignState;
     call RPG_fnc_runQuestInitScripts;
 };
 
-[] spawn {
-    while {isServer} do {
-        sleep 1;
-        [] call RPG_fnc_refreshQuestOfferMarkers;
-    };
-};

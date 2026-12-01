@@ -1,10 +1,11 @@
 // Server, scheduled: the standard "offer a quest" dialogue path (briefing line,
-// accept / decline). registerQuestGiver uses it as a topic handler.
-//   [_npc, _player, _questId] call RPG_fnc_dialogueQuestOffer
+// accept / optionally decline). registerQuestGiver uses it as a topic handler.
+//   [_source, _player, _questId, _allowDecline] call RPG_fnc_dialogueQuestOffer
 params [
-    ["_npc", objNull, [objNull]],
+    ["_source", objNull, [objNull]],
     ["_player", objNull, [objNull]],
-    ["_questId", "", [""]]
+    ["_questId", "", [""]],
+    ["_allowDecline", true, [true]]
 ];
 
 private _definitionIndex = RPG_questDefinitions findIf {(_x select 0) isEqualTo _questId};
@@ -13,18 +14,22 @@ private _definition = RPG_questDefinitions select _definitionIndex;
 private _briefing = _definition param [10, ""];
 
 if (_briefing isNotEqualTo "") then {
-    [_npc, _briefing] call RPG_fnc_dialogueSay;
+    [_source, _briefing] call RPG_fnc_dialogueSay;
 };
 
-private _picked = [
-    _player,
-    [["accept", format ["Accept: %1", _definition select 1]], ["decline", "Not now."]],
-    "Will you take this on?"
-] call RPG_fnc_dialogueAsk;
+private _options = [["accept", format ["Accept: %1", _definition select 1]]];
+if (_allowDecline) then {_options pushBack ["decline", "Not now."]};
+private _picked = [_player, _options, "Will you take this on?"] call RPG_fnc_dialogueAsk;
+if (_picked isEqualTo "decline") exitWith {
+    [_questId, _player] call RPG_fnc_cancelQuestOffer;
+    [_source, format ["quest:%1", _questId]] call RPG_fnc_removeDialogueTopic;
+    [_player] call RPG_fnc_endDialogue;
+};
 if (_picked isNotEqualTo "accept") exitWith {};
 
 private _result = [_questId, _player] call RPG_fnc_startQuest;
 if (_result select 0) then {
+    [_source, format ["quest:%1", _questId]] call RPG_fnc_removeDialogueTopic;
     [_player] call RPG_fnc_endDialogue;
 };
 if (local _player) then {

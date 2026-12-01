@@ -939,6 +939,7 @@ class CfgFunctions
             file = "rpg\functions";
             class initQuestSystem {};
             class startQuest {};
+            class cancelQuestOffer {};
             class addQuestOfferTopic {};
             class addQuestDialogueTopic {};
             class removeQuestDialogueTopic {};

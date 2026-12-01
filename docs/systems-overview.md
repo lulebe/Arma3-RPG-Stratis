@@ -39,7 +39,9 @@ for campaign state, money, rewards, or quest completion.
 
 ### Quest lifecycle and asset management
 
-Quest state is campaign-global: `available`, `active`, `completed`, or `failed`.
+Quest state is campaign-global: `available`, `active`, `completed`, `failed`,
+or `canceled`. Canceled offers are recorded without failure UI; because Eden
+assets spawn only after start, they require no cleanup.
 Start requests check prerequisites, campaign progress, duplicate state, and
 the active-quest limit. Completion applies the configured progress reward and
 awards configured XP and money to every online player with a stable character
@@ -48,12 +50,12 @@ ID. This is fixed behavior and cannot be changed per quest.
 Quest-author-created NPCs or objects can be attached to one or more specific
 quests with `RPG_fnc_registerQuestGiver`, `RPG_fnc_addQuestOfferTopic` or
 `RPG_fnc_addQuestDialogueTopic`. These are explicit helpers: they do not search
-for or offer every available quest. The quest author chooses the source, quest
-ID and optional availability condition.
+for or offer every available quest. The quest author chooses the source and
+quest ID and adds/removes the topic from quest code.
 
-The sphere is automatic for quest-specific dialogue. It appears when at least one
-attached offer or in-progress/final quest topic is currently visible and removes
-it when no such dialogue remains available. The offered quest and all quest
+The sphere is automatic for quest-specific dialogue. It appears while at least one
+offer or in-progress/final quest topic is registered and removes it as soon as
+that topic is removed. The offered quest and all quest
 dialogue therefore share the same player-facing marker behavior.
 
 The builder creates a registry from each quest manifest. Runtime spawn sets are

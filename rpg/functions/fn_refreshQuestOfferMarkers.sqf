@@ -1,6 +1,6 @@
 // Server: refreshes the automatic quest marker for every object that has an
 // explicit quest-offer or quest-dialogue topic. The marker exists exactly while
-// at least one attached quest topic is currently visible.
+// at least one attached quest topic is registered.
 if (!isServer) exitWith {};
 
 private _sources = missionNamespace getVariable ["RPG_questDialogueSources", []];
@@ -12,18 +12,11 @@ private _liveSources = [];
         private _hasOffer = false;
         {
             private _topic = _x;
-            _topic params ["_topicId", "", "", "_args", "_condition"];
+            _topic params ["_topicId"];
             if (
                 (_topicId find "quest:" ) isEqualTo 0 ||
                 {(_topicId find "questdialogue:" ) isEqualTo 0}
-            ) then {
-                private _players = allPlayers;
-                if (_players isEqualTo []) then {_players = [objNull]};
-                {
-                    private _visible = [_topicSource, _x, _args] call _condition;
-                    if (_visible isEqualTo true) exitWith {_hasOffer = true};
-                } forEach _players;
-            };
+            ) then {_hasOffer = true};
         } forEach (_topicSource getVariable ["RPG_dialogueTopics", []]);
 
         if (_hasOffer) then {

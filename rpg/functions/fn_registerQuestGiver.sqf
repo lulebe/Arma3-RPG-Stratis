@@ -1,11 +1,12 @@
-// Server convenience: explicitly attaches a supplied list of quest IDs to one NPC.
+// Server convenience: explicitly attaches a supplied list of quest IDs to one object.
 // It does not discover or offer every available quest. The author chooses both the
-// NPC and the IDs. Use fn_addQuestOfferTopic for one custom-labeled/conditioned quest.
-//   [_giver, ["quest_id_a", "quest_id_b"]] call RPG_fnc_registerQuestGiver
-// Registering again replaces the NPC's earlier quest topics.
+// source and the IDs. Use fn_addQuestOfferTopic for one custom-labeled quest.
+//   [_source, ["quest_id_a", "quest_id_b"], true] call RPG_fnc_registerQuestGiver
+// Registering again replaces that source's earlier quest topics.
 params [
     ["_giver", objNull, [objNull]],
-    ["_questIds", [], [[]]]
+    ["_questIds", [], [[]]],
+    ["_allowDecline", true, [true]]
 ];
 
 if (!isServer) exitWith {
@@ -16,8 +17,8 @@ if (isNull _giver || {isPlayer _giver}) exitWith {
     [false, "A quest source must be a non-player object or unit."]
 };
 if (isNil "RPG_questDefinitions") exitWith {
-    [_giver, _questIds] spawn {
-        params ["_giver", "_questIds"];
+    [_giver, _questIds, _allowDecline] spawn {
+        params ["_giver", "_questIds", "_allowDecline"];
         private _deadline = diag_tickTime + 30;
         waitUntil {
             sleep 0.1;
@@ -29,7 +30,7 @@ if (isNil "RPG_questDefinitions") exitWith {
         if (isNil "RPG_questDefinitions") exitWith {
             diag_log "[RPG] Quest giver registration timed out waiting for quest definitions.";
         };
-        [_giver, _questIds] call RPG_fnc_registerQuestGiver;
+        [_giver, _questIds, _allowDecline] call RPG_fnc_registerQuestGiver;
     };
     [true, "Quest giver registration deferred until quest definitions load."]
 };
@@ -60,7 +61,7 @@ if (_invalidQuestIndex >= 0) exitWith {
 private _uniqueQuestIds = _questIds arrayIntersect _questIds;
 {
     private _questId = _x;
-    [_giver, _questId] call RPG_fnc_addQuestOfferTopic;
+    [_giver, _questId, "", _allowDecline] call RPG_fnc_addQuestOfferTopic;
 } forEach _uniqueQuestIds;
 
 [] call RPG_fnc_refreshQuestOfferMarkers;

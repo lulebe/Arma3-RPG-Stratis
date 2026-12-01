@@ -1,7 +1,7 @@
 // Server: attaches quest-specific dialogue to an NPC or other object.
-// The sphere appears automatically while at least one player satisfies the
-// condition. This covers offer, in-progress, and final quest dialogue.
-//   [_source, _questId, _topicId, _label, _handler, _args, _condition]
+// The sphere appears automatically while this topic is registered. Quest code
+// must add/remove it when the offer or dialogue stage is appropriate.
+//   [_source, _questId, _topicId, _label, _handler, _args]
 //       call RPG_fnc_addQuestDialogueTopic
 params [
     ["_source", objNull, [objNull]],
@@ -9,8 +9,7 @@ params [
     ["_topicId", "", [""]],
     ["_label", "", [""]],
     ["_handler", {}, [{}]],
-    ["_args", []],
-    ["_condition", {true}, [{}]]
+    ["_args", []]
 ];
 
 if (!isServer) exitWith {[false, "Quest dialogue topics must be registered on the server."]};
@@ -22,7 +21,7 @@ private _definitionIndex = RPG_questDefinitions findIf {(_x select 0) isEqualTo 
 if (_definitionIndex < 0) exitWith {[false, format ["Unknown quest '%1'.", _questId]]};
 
 private _storedTopicId = format ["questdialogue:%1:%2", _questId, _topicId];
-[_source, _storedTopicId, _label, _handler, _args, _condition] call RPG_fnc_addDialogueTopic;
+[_source, _storedTopicId, _label, _handler, _args, {true}] call RPG_fnc_addDialogueTopic;
 
 private _sources = missionNamespace getVariable ["RPG_questDialogueSources", []];
 if (!(_source in _sources)) then {

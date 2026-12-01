@@ -1,17 +1,17 @@
 // Server: explicitly attaches one quest to one object as a dialogue topic.
 // This does not discover or offer arbitrary available quests; the quest ID and
-// NPC are chosen by the quest author.
-//   [_npc, _questId, _label, _condition] call RPG_fnc_addQuestOfferTopic
-// _condition is optional [_npc, _player, _questId] -> bool.
+// source is chosen by the quest author.
+//   [_source, _questId, _label, _allowDecline] call RPG_fnc_addQuestOfferTopic
+// Quest code must add/remove this topic when it is appropriate.
 params [
-    ["_npc", objNull, [objNull]],
+    ["_source", objNull, [objNull]],
     ["_questId", "", [""]],
     ["_label", "", [""]],
-    ["_condition", {true}, [{}]]
+    ["_allowDecline", true, [true]]
 ];
 
 if (!isServer) exitWith {[false, "Quest offer topics must be registered on the server."]};
-if (isNull _npc || {_questId isEqualTo ""}) exitWith {[false, "A quest source and quest ID are required."]};
+if (isNull _source || {_questId isEqualTo ""}) exitWith {[false, "A quest source and quest ID are required."]};
 
 private _definitionIndex = RPG_questDefinitions findIf {(_x select 0) isEqualTo _questId};
 if (_definitionIndex < 0) exitWith {[false, format ["Unknown quest '%1'.", _questId]]};
@@ -20,26 +20,21 @@ private _name = (RPG_questDefinitions select _definitionIndex) select 1;
 if (_label isEqualTo "") then {_label = format ["Operation: %1", _name]};
 
 [
-    _npc,
+    _source,
     format ["quest:%1", _questId],
     _label,
     {
-        params ["_npc", "_player", "_args"];
-        _args params ["_questId", "_condition"];
-        [_npc, _player, _questId] call RPG_fnc_dialogueQuestOffer;
+        params ["_source", "_player", "_args"];
+        _args params ["_questId", "_allowDecline"];
+        [_source, _player, _questId, _allowDecline] call RPG_fnc_dialogueQuestOffer;
     },
-    [_questId, _condition],
-    {
-        params ["_npc", "_player", "_args"];
-        _args params ["_questId", "_condition"];
-        if ((RPG_questStates getOrDefault [_questId, "available"]) isNotEqualTo "available") exitWith {false};
-        [_npc, _player, _questId] call _condition
-    }
+    [_questId, _allowDecline],
+    {true}
 ] call RPG_fnc_addDialogueTopic;
 
 private _sources = missionNamespace getVariable ["RPG_questDialogueSources", []];
-if (!(_npc in _sources)) then {
-    _sources pushBack _npc;
+if (!(_source in _sources)) then {
+    _sources pushBack _source;
     missionNamespace setVariable ["RPG_questDialogueSources", _sources];
 };
 

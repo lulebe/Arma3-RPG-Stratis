@@ -173,8 +173,10 @@ Each quest's script runs in its own scheduled thread, so `sleep` and
 `waitUntil` are allowed and one quest's script cannot block another's. Because it
 runs on every start (including after loading a save), make it idempotent: check
 `RPG_questStates` before creating anything. States are `available`, `active`,
-`completed`, and `failed`; failed and completed quests cannot be started again
-(after a failure the players reload a savegame).
+`completed`, `failed`, and `canceled`. Failed, completed and canceled quests
+cannot be started again (after a failure the players reload a savegame). Canceled
+is an offer outcome, not a failure, and no Eden assets
+were spawned before them, so no quest cleanup is needed.
 
 ```sqf
 params ["_questId"];
@@ -188,28 +190,37 @@ private _giver = createAgent ["C_man_1", [1234, 5678, 0], [], 0, "NONE"];
 ```
 
 `registerQuestGiver` is a convenience wrapper that attaches the exact quest IDs
-passed to that NPC. It is not a global quest catalog and does not offer every
-available quest. For a custom label or extra availability condition, use:
+passed to that source. It is not a global quest catalog and does not offer every
+available quest. For a custom label, use:
 
 ```sqf
 [
     _giver,
     _questId,
-    "Ask about the missing courier",
-    {
-        params ["", "", ""];
-        RPG_campaignProgress >= 2
-    }
+    "Ask about the missing courier"
 ] call RPG_fnc_addQuestOfferTopic;
 ```
 
+Passing `false` as the fourth argument makes the offer accept-only:
+
+```sqf
+[_document, _questId, "Mission order", false] call RPG_fnc_addQuestOfferTopic;
+```
+
+Quest offer topics work on non-humans too: documents, vehicles and props are
+valid source objects. They add the normal "Talk" dialogue interaction. A quest
+script can also call `_source` through a custom interaction handler and then
+`[_source, _player] call RPG_fnc_startDialogue` to open the same offer directly.
+
 For further or final dialogue attached to an existing quest, use
 `RPG_fnc_addQuestDialogueTopic`. It takes the source, quest ID, topic ID, label,
-handler, args and availability condition. It also works on a non-NPC object.
-The framework automatically displays the sphere whenever that condition is true.
+handler and args. It also works on a non-NPC object.
+Quest code adds and removes the topic at the appropriate campaign stage; the
+framework automatically displays and removes the sphere with that topic.
 
 The generic `RPG_fnc_addDialogueTopic` accepts the same quest ID as an optional
-seventh argument if you prefer not to use the quest wrapper.
+seventh argument if you prefer not to use the quest wrapper. Quest code should
+register/remove it according to the dialogue stage.
 
 Other uses: create a trigger that calls `RPG_fnc_startQuest` automatically,
 place a pick-up vehicle that must exist before the quest area is entered, or

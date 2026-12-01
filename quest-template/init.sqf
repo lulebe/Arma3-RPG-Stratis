@@ -15,14 +15,11 @@ _giver disableAI "MOVE";
 // waitUntil { sleep 5; (RPG_questStates getOrDefault ["other_quest", ""]) isEqualTo "completed" };
 
 // Quest-specific dialogue is also visible through the sphere. Use the wrapper
-// for in-progress updates or final dialogue; the condition controls when it appears.
+// for in-progress updates or final dialogue. Add/remove it from quest code.
 // [_giver, _questId, "report_contact", "Report the contact", {
 //     params ["_npc", "_player", "_args"];
 //     [_npc, "The contact is safe."] call RPG_fnc_dialogueSay;
-// }, [], {
-//     params ["", "", ""];
-//     (RPG_questStates getOrDefault [_questId, "available"]) isEqualTo "active"
-// }] call RPG_fnc_addQuestDialogueTopic;
+// }, []] call RPG_fnc_addQuestDialogueTopic;
 
 // Something to read (the handler gets the args you pass):
 // [_document, "read", "Read document", {

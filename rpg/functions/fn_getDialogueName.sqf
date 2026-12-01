@@ -5,6 +5,11 @@ params [["_speaker", objNull, [objNull]]];
 if (isNull _speaker) exitWith {""};
 private _name = _speaker getVariable ["RPG_dialogueName", ""];
 if (_name isEqualTo "") then {
-    _name = name _speaker;
+    if (_speaker isKindOf "Man") then {
+        _name = name _speaker;
+    } else {
+        _name = getText (configOf _speaker >> "displayName");
+        if (_name isEqualTo "") then {_name = "Object"};
+    };
 };
 _name

@@ -179,7 +179,7 @@ For dialogue that belongs to a quest, use `addQuestDialogueTopic` or pass the
 quest ID as an optional seventh parameter to `addDialogueTopic` instead of
 managing a quest marker yourself. It makes the same topic available through
 the normal dialogue menu and automatically shows the quest sphere while the
-topic's condition is visible:
+topic is registered:
 
 ```sqf
 [
@@ -191,11 +191,7 @@ topic's condition is visible:
         params ["_npc", "_player", "_args"];
         [_npc, "The contact is safe."] call RPG_fnc_dialogueSay;
     },
-    [_stageData],
-    {
-        params ["", "", ""];
-        (RPG_questStates getOrDefault [_questId, "available"]) isEqualTo "active"
-    }
+    [_stageData]
 ] call RPG_fnc_addQuestDialogueTopic;
 
 // Removes it and refreshes the sphere.
@@ -203,8 +199,8 @@ topic's condition is visible:
 ```
 
 Use this for quest offers, in-progress updates and final report/completion
-dialogue. The condition controls exactly when the player should see the marker;
-when any attached offer or quest-dialogue topic is visible, the object gets a
+dialogue. Quest code adds the topic only at the appropriate stage and removes it
+afterward. When any attached offer or quest-dialogue topic is registered, the object gets a
 single sphere. The offer helper uses `addQuestOfferTopic` because it additionally
 starts a quest through accept/decline.
 
@@ -267,19 +263,25 @@ Call it from your own topic handler to build a custom teacher.
 
 ### Quest offers
 
-`addQuestOfferTopic [_npc, _questId, _label, _condition]` explicitly attaches one
-quest to one NPC. `_condition` receives `[_npc, _player, _questId]` and defaults
-to always true; the quest state must still be `available`. `registerQuestGiver`
-is only a convenience wrapper for several explicit IDs:
-`[_npc, ["quest_a", "quest_b"]] call RPG_fnc_registerQuestGiver`. It does not
-discover available quests or offer every quest to every giver.
+`addQuestOfferTopic [_source, _questId, _label, _allowDecline]` explicitly attaches one
+quest to an NPC, document, vehicle or other object. `_allowDecline` defaults to
+`true`; pass `false` for an accept-only story offer. Quest code adds and removes the topic to control exactly when
+the offer is present. `registerQuestGiver`
+is only a convenience wrapper for several explicit IDs and an optional allow-decline
+flag:
+`[_source, ["quest_a", "quest_b"], false] call RPG_fnc_registerQuestGiver`. It does not
+discover available quests or offer every quest to every source.
 
-The topic handler `RPG_fnc_dialogueQuestOffer [_npc, _player, _questId]` says the
+The topic handler `RPG_fnc_dialogueQuestOffer [_source, _player, _questId, _allowDecline]` says the
 manifest `briefing`, asks accept/decline, starts the quest and closes the dialogue
 on success. The floating quest sphere is automatic: it appears whenever at least
-one explicit quest-offer or quest-dialogue topic on that object is currently
-visible and is removed when no quest-specific dialogue remains available. Quest
+one explicit quest-offer or quest-dialogue topic registered on that object and
+is removed when no quest-specific dialogue remains registered. Quest
 authors do not call `createQuestMarker` or `removeQuestMarker` for quest topics.
+Passing `_allowDecline` as `false` shows only the accept choice. A declined
+offer calls `RPG_fnc_cancelQuestOffer`, persists `"canceled"`, removes the
+offer topic, and closes the dialogue without failure UI. Because cancellation
+happens before `RPG_fnc_startQuest`, no Eden assets exist to clean.
 
 ## Factions
 

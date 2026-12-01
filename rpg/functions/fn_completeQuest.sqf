@@ -1,0 +1,58 @@
+params [["_questId", "", [""]]];
+
+if (!isServer) exitWith {
+    [false, "Quests can only be completed on the server."]
+};
+
+private _definitionIndex = RPG_questDefinitions findIf { (_x select 0) isEqualTo _questId };
+if (_definitionIndex < 0) exitWith {
+    [false, format ["Unknown quest '%1'.", _questId]]
+};
+
+if ((RPG_questStates getOrDefault [_questId, "available"]) isNotEqualTo "active") exitWith {
+    [false, format ["Quest '%1' is not active.", _questId]]
+};
+
+private _definition = RPG_questDefinitions select _definitionIndex;
+private _progressReward = _definition select 4;
+private _xpReward = _definition select 5;
+private _moneyReward = _definition select 6;
+RPG_questStates set [_questId, "completed"];
+[_questId] call RPG_fnc_cleanupQuest;
+RPG_campaignProgress = RPG_campaignProgress + _progressReward;
+[] call RPG_fnc_refreshQuestOfferMarkers;
+
+private _rewardCharacters = [];
+{
+    private _characterId = [_x] call RPG_fnc_getCharacterId;
+    if (_characterId isNotEqualTo "" && {!(_characterId in _rewardCharacters)}) then {
+        _rewardCharacters pushBack _characterId;
+    };
+} forEach allPlayers;
+
+{
+    private _characterId = _x;
+    if (_xpReward > 0) then {
+        [
+            _characterId,
+            _xpReward,
+            format ["quest:%1:complete:xp:%2", _questId, _characterId]
+        ] call RPG_fnc_awardExperience;
+    };
+    if (_moneyReward > 0) then {
+        [
+            _characterId,
+            _moneyReward,
+            format ["quest:%1:complete:money:%2", _questId, _characterId]
+        ] call RPG_fnc_adjustMoney;
+    };
+} forEach _rewardCharacters;
+
+diag_log format [
+    "[RPG] Completed quest '%1'; campaign progress is now %2.",
+    _questId,
+    RPG_campaignProgress
+];
+
+[] call RPG_fnc_markCampaignDirty;
+[true, format ["Quest '%1' completed.", _questId]]

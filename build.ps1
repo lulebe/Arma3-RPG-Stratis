@@ -1,0 +1,357 @@
+param(
+    [string]$MissionDirectory = $PSScriptRoot
+)
+
+$ErrorActionPreference = "Stop"
+
+$questSourceDirectory = Join-Path $MissionDirectory "quests"
+$generatedDirectory = Join-Path $MissionDirectory "rpg\generated"
+$generatedQuestDirectory = Join-Path $generatedDirectory "quests"
+
+function ConvertTo-SqfString {
+    param([string]$Value)
+
+    return '"' + $Value.Replace('"', '""') + '"'
+}
+
+function ConvertTo-SqfInteger {
+    param(
+        [object]$Value,
+        [string]$FieldName,
+        [string]$ManifestPath
+    )
+
+    if ($Value -is [bool]) {
+        throw "$ManifestPath`: '$FieldName' must be a non-negative integer."
+    }
+
+    $number = 0.0
+    $parsed = [double]::TryParse(
+        [string]$Value,
+        [System.Globalization.NumberStyles]::Number,
+        [System.Globalization.CultureInfo]::InvariantCulture,
+        [ref]$number
+    )
+
+    if (-not $parsed -or $number -lt 0 -or $number -ne [Math]::Floor($number)) {
+        throw "$ManifestPath`: '$FieldName' must be a non-negative integer."
+    }
+
+    return [long]$number
+}
+
+$quests = @()
+if (Test-Path -LiteralPath $questSourceDirectory) {
+    foreach ($directory in Get-ChildItem -LiteralPath $questSourceDirectory -Directory | Sort-Object Name) {
+        $manifestPath = Join-Path $directory.FullName "quest.json"
+        $scriptPath = Join-Path $directory.FullName "quest.sqf"
+        $resumeScriptPath = Join-Path $directory.FullName "resume.sqf"
+
+        if (-not (Test-Path -LiteralPath $manifestPath -PathType Leaf)) {
+            throw "Missing quest manifest: $manifestPath"
+        }
+        if (-not (Test-Path -LiteralPath $scriptPath -PathType Leaf)) {
+            throw "Missing quest script: $scriptPath"
+        }
+
+        $questScript = Get-Content -LiteralPath $scriptPath -Raw
+        if ($questScript -match '\bselectPlayer\b') {
+            throw "$scriptPath`: remove player units from the quest export; it contains 'selectPlayer', which would switch the local player when the quest starts."
+        }
+
+        $manifest = Get-Content -LiteralPath $manifestPath -Raw | ConvertFrom-Json
+        $properties = @($manifest.PSObject.Properties.Name)
+        foreach ($requiredField in @("id", "name", "requires", "minProgress", "progressReward")) {
+            if ($properties -notcontains $requiredField) {
+                throw "$manifestPath`: missing required field '$requiredField'."
+            }
+        }
+
+        $id = [string]$manifest.id
+        if ($id -notmatch '^[a-z0-9][a-z0-9_-]*$') {
+            throw "$manifestPath`: id must use lowercase letters, digits, underscores, or hyphens."
+        }
+        if ($id -ne $directory.Name) {
+            throw "$manifestPath`: id '$id' must match its folder name '$($directory.Name)'."
+        }
+        if ([string]::IsNullOrWhiteSpace([string]$manifest.name) -or
+            [string]$manifest.name -match '[\r\n]') {
+            throw "$manifestPath`: name must be a non-empty single-line string."
+        }
+        if ($manifest.requires -isnot [System.Array]) {
+            throw "$manifestPath`: 'requires' must be a JSON array of quest ids."
+        }
+
+        $requirements = @()
+        foreach ($requirement in $manifest.requires) {
+            $requiredId = [string]$requirement
+            if ($requiredId -notmatch '^[a-z0-9][a-z0-9_-]*$') {
+                throw "$manifestPath`: invalid prerequisite id '$requiredId'."
+            }
+            if ($requirements -contains $requiredId) {
+                throw "$manifestPath`: duplicate prerequisite '$requiredId'."
+            }
+            if ($requiredId -eq $id) {
+                throw "$manifestPath`: a quest cannot require itself."
+            }
+            $requirements += $requiredId
+        }
+
+        $spawnSets = @()
+        if ($properties -contains "spawnSets") {
+            if ($manifest.spawnSets -isnot [System.Array] -or $manifest.spawnSets.Count -eq 0) {
+                throw "$manifestPath`: 'spawnSets' must be a non-empty JSON array."
+            }
+
+            $spawnSetIds = @()
+            $spawnLayerIds = @()
+            foreach ($spawnSet in $manifest.spawnSets) {
+                $spawnSetProperties = @($spawnSet.PSObject.Properties.Name)
+                foreach ($requiredField in @("id", "layer", "trigger")) {
+                    if ($spawnSetProperties -notcontains $requiredField) {
+                        throw "$manifestPath`: every spawn set needs '$requiredField'."
+                    }
+                }
+
+                $spawnSetId = [string]$spawnSet.id
+                if ($spawnSetId -notmatch '^[a-z0-9][a-z0-9_-]*$') {
+                    throw "$manifestPath`: invalid spawn-set id '$spawnSetId'."
+                }
+                if ($spawnSetIds -contains $spawnSetId) {
+                    throw "$manifestPath`: duplicate spawn-set id '$spawnSetId'."
+                }
+                $spawnSetIds += $spawnSetId
+
+                if ($null -eq $spawnSet.layer) {
+                    $layerId = -1
+                }
+                else {
+                    if ($spawnSet.layer -is [string]) {
+                        $layerId = [string]$spawnSet.layer
+                        if ([string]::IsNullOrWhiteSpace($layerId)) {
+                            throw "$manifestPath`: 'spawnSets.layer' must be a non-empty exported layer name or a non-negative integer."
+                        }
+                        $layerWhitelistCheck = '(?m)"' + [regex]::Escape($layerId) + '"\s+in\s+_layerWhiteList\b'
+                    }
+                    else {
+                        $layerId = ConvertTo-SqfInteger $spawnSet.layer "spawnSets.layer" $manifestPath
+                        $layerWhitelistCheck = "(?m)\b$layerId\s+in\s+_layerWhiteList\b"
+                    }
+
+                    if ($spawnLayerIds -contains $layerId) {
+                        throw "$manifestPath`: layer $layerId is assigned to more than one spawn set."
+                    }
+                    $spawnLayerIds += $layerId
+
+                    if ($questScript -notmatch $layerWhitelistCheck) {
+                        throw "$manifestPath`: layer $layerId was not found in the Eden export's layer whitelist checks."
+                    }
+                }
+
+                $triggerName = [string]$spawnSet.trigger
+                if (-not [string]::IsNullOrEmpty($triggerName)) {
+                    $triggerPrefix = "RPG_quest_${id}_"
+                    if ($triggerName -notmatch ('^' + [regex]::Escape($triggerPrefix) + '[A-Za-z0-9_]+$')) {
+                        throw "$manifestPath`: trigger variables must start with '$triggerPrefix' to avoid cross-quest name collisions."
+                    }
+
+                    $triggerAssignment = '(?m)^\s*' + [regex]::Escape($triggerName) + '\s*=\s*_this\s*;'
+                    if ($questScript -notmatch $triggerAssignment) {
+                        throw "$manifestPath`: trigger variable '$triggerName' was not found in the Eden export."
+                    }
+                }
+
+                $spawnSets += [pscustomobject]@{
+                    Id      = $spawnSetId
+                    Layer   = $layerId
+                    Trigger = $triggerName
+                }
+            }
+        }
+        else {
+            $spawnSets += [pscustomobject]@{
+                Id      = "all"
+                Layer   = -1
+                Trigger = ""
+            }
+        }
+
+        if (@($spawnSets | Where-Object { $_.Trigger -ne "" }).Count -gt 0 -and
+            @($spawnSets | Where-Object { $_.Trigger -eq "" }).Count -eq 0) {
+            throw "$manifestPath`: trigger-bound spawn sets require at least one start-layer spawn set containing their trigger."
+        }
+
+        $xpReward = 0
+        if ($properties -contains "xpReward") {
+            $xpReward = ConvertTo-SqfInteger $manifest.xpReward "xpReward" $manifestPath
+        }
+        $moneyReward = 0
+        if ($properties -contains "moneyReward") {
+            $moneyReward = ConvertTo-SqfInteger $manifest.moneyReward "moneyReward" $manifestPath
+        }
+        if ($properties -contains "rewardPolicy") {
+            throw "$manifestPath`: 'rewardPolicy' is no longer supported; all online players receive quest rewards."
+        }
+        $briefing = ""
+        if ($properties -contains "briefing") {
+            if ($manifest.briefing -isnot [string]) {
+                throw "$manifestPath`: briefing must be a string."
+            }
+            $briefing = [string]$manifest.briefing
+            if ($briefing -match '[\r\n]' -or $briefing.Length -gt 120) {
+                throw "$manifestPath`: briefing must be a single line of at most 120 characters."
+            }
+        }
+        $initScriptPath = Join-Path $directory.FullName "init.sqf"
+        $initScriptToBuild = ""
+        if (Test-Path -LiteralPath $initScriptPath -PathType Leaf) {
+            if ((Get-Content -LiteralPath $initScriptPath -Raw) -match 'selectPlayer') {
+                throw "$initScriptPath`: remove player units from the init export; it contains 'selectPlayer'."
+            }
+            $initScriptToBuild = $initScriptPath
+        }
+        $resumeScriptToBuild = ""
+        if (Test-Path -LiteralPath $resumeScriptPath -PathType Leaf) {
+            $resumeScriptToBuild = $resumeScriptPath
+        }
+
+        $audioDirectory = Join-Path $directory.FullName "audio"
+        $audioToBuild = ""
+        if (Test-Path -LiteralPath $audioDirectory -PathType Container) {
+            $audioToBuild = $audioDirectory
+        }
+
+        $quests += [pscustomobject]@{
+            Id             = $id
+            AudioDirectory = $audioToBuild
+            Name           = [string]$manifest.name
+            Requires       = $requirements
+            MinProgress    = ConvertTo-SqfInteger $manifest.minProgress "minProgress" $manifestPath
+            ProgressReward = ConvertTo-SqfInteger $manifest.progressReward "progressReward" $manifestPath
+            XpReward       = $xpReward
+            MoneyReward    = $moneyReward
+            Briefing       = $briefing
+            SpawnSets      = $spawnSets
+            ScriptPath     = $scriptPath
+            ResumeScriptPath = $resumeScriptToBuild
+            InitScriptPath = $initScriptToBuild
+        }
+    }
+}
+
+$questById = @{}
+foreach ($quest in $quests) {
+    if ($questById.ContainsKey($quest.Id)) {
+        throw "Duplicate quest id '$($quest.Id)'."
+    }
+    $questById[$quest.Id] = $quest
+}
+
+foreach ($quest in $quests) {
+    foreach ($requiredId in $quest.Requires) {
+        if (-not $questById.ContainsKey($requiredId)) {
+            throw "Quest '$($quest.Id)' requires unknown quest '$requiredId'."
+        }
+    }
+}
+
+function Visit-Quest {
+    param(
+        [string]$Id,
+        [System.Collections.Generic.HashSet[string]]$Visiting,
+        [System.Collections.Generic.HashSet[string]]$Visited
+    )
+
+    if ($Visited.Contains($Id)) {
+        return
+    }
+    if (-not $Visiting.Add($Id)) {
+        throw "Quest prerequisite cycle detected at '$Id'."
+    }
+
+    foreach ($requiredId in $questById[$Id].Requires) {
+        Visit-Quest -Id $requiredId -Visiting $Visiting -Visited $Visited
+    }
+
+    [void]$Visiting.Remove($Id)
+    [void]$Visited.Add($Id)
+}
+
+$visiting = [System.Collections.Generic.HashSet[string]]::new([System.StringComparer]::Ordinal)
+$visited = [System.Collections.Generic.HashSet[string]]::new([System.StringComparer]::Ordinal)
+foreach ($quest in $quests) {
+    Visit-Quest -Id $quest.Id -Visiting $visiting -Visited $visited
+}
+
+New-Item -ItemType Directory -Force -Path $generatedQuestDirectory | Out-Null
+$generatedAudioDirectory = Join-Path $generatedDirectory "audio"
+if (Test-Path -LiteralPath $generatedAudioDirectory) {
+    Remove-Item -LiteralPath $generatedAudioDirectory -Recurse -Force
+}
+foreach ($quest in $quests) {
+    $questOutputDirectory = Join-Path $generatedQuestDirectory $quest.Id
+    New-Item -ItemType Directory -Force -Path $questOutputDirectory | Out-Null
+    if ($quest.AudioDirectory -ne "") {
+        $audioOutputDirectory = Join-Path $generatedAudioDirectory $quest.Id
+        New-Item -ItemType Directory -Force -Path $audioOutputDirectory | Out-Null
+        Copy-Item -Path (Join-Path $quest.AudioDirectory "*") -Destination $audioOutputDirectory -Recurse -Force
+    }
+    Copy-Item -LiteralPath $quest.ScriptPath -Destination (Join-Path $questOutputDirectory "quest.sqf") -Force
+    if ($quest.ResumeScriptPath -ne "") {
+        Copy-Item -LiteralPath $quest.ResumeScriptPath -Destination (Join-Path $questOutputDirectory "resume.sqf") -Force
+    }
+            if ($quest.InitScriptPath -ne "") {
+                Copy-Item -LiteralPath $quest.InitScriptPath -Destination (Join-Path $questOutputDirectory "init.sqf") -Force
+            }
+}
+
+$registryLines = @(
+    "// Generated by build.ps1. Edit quest manifests, not this file."
+    "RPG_questDefinitions = ["
+)
+for ($index = 0; $index -lt $quests.Count; $index++) {
+    $quest = $quests[$index]
+    $sqfRequirements = (@($quest.Requires | ForEach-Object { ConvertTo-SqfString $_ }) -join ", ")
+    $sqfSpawnSets = (@($quest.SpawnSets | ForEach-Object {
+        $layerLiteral = $_.Layer
+        if ($layerLiteral -is [string]) {
+            $layerLiteral = ConvertTo-SqfString $layerLiteral
+        }
+        '[{0}, {1}, {2}]' -f `
+            (ConvertTo-SqfString $_.Id), `
+            $layerLiteral, `
+            (ConvertTo-SqfString $_.Trigger)
+    }) -join ", ")
+    $resumePath = ""
+    if ($quest.ResumeScriptPath -ne "") {
+        $resumePath = "rpg\generated\quests\$($quest.Id)\resume.sqf"
+    }
+    $initPath = ""
+    if ($quest.InitScriptPath -ne "") {
+        $initPath = "rpg\generated\quests\$($quest.Id)\init.sqf"
+    }
+    $questLine = '    [{0}, {1}, [{2}], {3}, {4}, {5}, {6}, {7}, [{8}], {9}, {10}, {11}]' -f `
+        (ConvertTo-SqfString $quest.Id), `
+        (ConvertTo-SqfString $quest.Name), `
+        $sqfRequirements, `
+        $quest.MinProgress, `
+        $quest.ProgressReward, `
+        $quest.XpReward, `
+        $quest.MoneyReward, `
+        (ConvertTo-SqfString "rpg\generated\quests\$($quest.Id)\quest.sqf"), `
+        $sqfSpawnSets, `
+        (ConvertTo-SqfString $resumePath), `
+        (ConvertTo-SqfString $quest.Briefing), `
+        (ConvertTo-SqfString $initPath)
+
+    if ($index -lt $quests.Count - 1) {
+        $questLine += ","
+    }
+    $registryLines += $questLine
+}
+$registryLines += "];"
+
+$registryPath = Join-Path $generatedDirectory "questRegistry.sqf"
+$utf8WithoutBom = New-Object System.Text.UTF8Encoding -ArgumentList $false
+[System.IO.File]::WriteAllLines($registryPath, [string[]]$registryLines, $utf8WithoutBom)
+Write-Host "Built $($quests.Count) quest(s). Registry: $registryPath"

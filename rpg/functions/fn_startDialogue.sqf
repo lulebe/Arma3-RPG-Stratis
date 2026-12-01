@@ -1,0 +1,71 @@
+// Server: starts a conversation between a player and an NPC. Used by the "Talk"
+// interaction that RPG_fnc_addDialogueTopic adds. The conversation always begins
+// with a menu of the NPC's currently available topics.
+params [["_npc", objNull, [objNull]], ["_player", objNull, [objNull]]];
+
+if (!isServer || {isNull _npc} || {isNull _player}) exitWith {};
+
+private _notice = {
+    params ["_text"];
+    ["notice", [_text]] remoteExecCall ["RPG_fnc_dialogueClientEvent", _player];
+};
+if (
+    (_npc getVariable ["RPG_dialogueSession", 0]) isEqualType createHashMap ||
+    {(_player getVariable ["RPG_dialogueSession", 0]) isEqualType createHashMap}
+) exitWith {
+    ["They are busy talking right now."] call _notice;
+};
+if ((_npc getVariable ["RPG_dialogueTopics", []]) isEqualTo []) exitWith {};
+
+private _session = createHashMapFromArray [
+    ["player", _player],
+    ["npc", _npc],
+    ["ended", false],
+    ["options", []]
+];
+_npc setVariable ["RPG_dialogueSession", _session];
+_player setVariable ["RPG_dialogueSession", _session];
+[_npc, true] call RPG_fnc_protectDialogueUnit;
+[_player, true] call RPG_fnc_protectDialogueUnit;
+if (!isNull group _npc) then {
+    _npc doWatch _player;
+};
+["open", [_player, [_npc] call RPG_fnc_getDialogueName]] call RPG_fnc_dialogueBroadcast;
+
+private _thread = [_npc, _player, _session] spawn {
+    params ["_npc", "_player", "_session"];
+
+    while {!(_session get "ended")} do {
+        private _available = (_npc getVariable ["RPG_dialogueTopics", []]) select {
+            _x params ["", "", "", "_args", "_condition"];
+            ([_npc, _player, _args] call _condition) isEqualTo true
+        };
+        if (_available isEqualTo []) exitWith {
+            [_npc, "I have nothing to say to you right now."] call RPG_fnc_dialogueSay;
+        };
+
+        private _options = _available apply {[_x select 0, _x select 1]};
+        _options pushBack ([] call RPG_fnc_dialogueEndOption);
+        private _picked = [_player, _options, "What do you want to talk about?"] call RPG_fnc_dialogueAsk;
+        if (_picked isEqualTo "") exitWith {};
+
+        private _topic = _available select (_available findIf {(_x select 0) isEqualTo _picked});
+        [_npc, _player, _topic select 3] call (_topic select 2);
+    };
+
+    [_session] call RPG_fnc_endDialogue;
+};
+_session set ["thread", _thread];
+
+// Watchdog: only for participants that vanish or die (the dialogue cannot continue then).
+[_npc, _player, _session] spawn {
+    params ["_npc", "_player", "_session"];
+    while {!(_session get "ended")} do {
+        sleep 0.5;
+        if (
+            isNull _npc || {!alive _npc} || {isNull _player} || {!alive _player} 
+        ) exitWith {
+            [_session, true] call RPG_fnc_endDialogue;
+        };
+    };
+};

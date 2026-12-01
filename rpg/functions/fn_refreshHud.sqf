@@ -1,0 +1,49 @@
+if (!hasInterface || {isNull player}) exitWith {};
+private _display = uiNamespace getVariable ["RPG_HUDDisplay", displayNull];
+if (isNull _display) exitWith {};
+
+private _character = missionNamespace getVariable ["RPG_clientCharacterState", [0, 1, 0, 0, [], [], []]];
+private _stateReceived = missionNamespace getVariable ["RPG_clientStateReceived", false];
+private _downed = (player getVariable ["RPG_isDowned", false]) || {player getVariable ["RPG_localDowned", false]};
+private _health = if (alive player) then {1 - (damage player)} else {0};
+(_display displayCtrl 9103) progressSetPosition (_health max 0 min 1);
+(_display displayCtrl 9104) ctrlSetText (if (_downed) then {"DOWN"} else {format ["HP %1%%", round (_health * 100)]});
+if (_downed) then {
+    (_display displayCtrl 9104) ctrlSetTextColor [0.92, 0.28, 0.18, 1];
+} else {
+    (_display displayCtrl 9104) ctrlSetTextColor [0.88, 0.92, 0.8, 1];
+};
+
+private _firstAidKits = { _x isEqualTo "FirstAidKit" } count (items player);
+(_display displayCtrl 9105) ctrlSetText format ["MED %1", _firstAidKits];
+
+if (_stateReceived) then {
+    (_display displayCtrl 9106) ctrlSetText format [
+        "LV %1  SP %2",
+        _character param [1, 1],
+        _character param [2, 0]
+    ];
+    (_display displayCtrl 9107) ctrlSetText format ["¤ %1", _character param [3, 0]];
+} else {
+    (_display displayCtrl 9106) ctrlSetText "LVL --  /  SP --";
+    (_display displayCtrl 9107) ctrlSetText "¤ --";
+};
+
+private _activeQuestIds = (keys RPG_clientQuestStates) select {
+    (RPG_clientQuestStates get _x) isEqualTo "active"
+};
+_activeQuestIds sort true;
+private _operationName = "FREE ROAM";
+if !(_activeQuestIds isEqualTo []) then {
+    private _questId = _activeQuestIds select 0;
+    private _definitionIndex = RPG_questDefinitions findIf {(_x select 0) isEqualTo _questId};
+    _operationName = if (_definitionIndex < 0) then {
+        _questId
+    } else {
+        (RPG_questDefinitions select _definitionIndex) select 1
+    };
+};
+if ((count _operationName) > 18) then {
+    _operationName = format ["%1...", _operationName select [0, 15]];
+};
+(_display displayCtrl 9109) ctrlSetText _operationName;

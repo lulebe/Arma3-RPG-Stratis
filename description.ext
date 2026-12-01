@@ -1,0 +1,1100 @@
+class RPG_RscText
+{
+    access = 0;
+    type = 0;
+    idc = -1;
+    style = 0;
+    colorBackground[] = {0, 0, 0, 0};
+    colorText[] = {0.86, 0.9, 0.87, 1};
+    font = "RobotoCondensed";
+    sizeEx = 0.041;
+    shadow = 1;
+    text = "";
+    x = 0;
+    y = 0;
+    w = 0.1;
+    h = 0.05;
+};
+
+class RPG_RscButton
+{
+    access = 0;
+    type = 1;
+    style = 2;
+    text = "";
+    font = "RobotoCondensed";
+    sizeEx = 0.039;
+    colorText[] = {0.86, 0.9, 0.87, 1};
+    colorDisabled[] = {0.5, 0.53, 0.51, 0.6};
+    colorBackground[] = {0.1, 0.14, 0.13, 0.94};
+    colorBackgroundDisabled[] = {0.1, 0.14, 0.13, 0.5};
+    colorBackgroundActive[] = {0.23, 0.31, 0.25, 1};
+    colorFocused[] = {0.23, 0.31, 0.25, 1};
+    colorShadow[] = {0, 0, 0, 0};
+    colorBorder[] = {0.42, 0.52, 0.4, 1};
+    soundEnter[] = {"", 0.09, 1};
+    soundPush[] = {"", 0.09, 1};
+    soundClick[] = {"", 0.07, 1};
+    soundEscape[] = {"", 0.09, 1};
+    borderSize = 0;
+    offsetX = 0;
+    offsetY = 0;
+    offsetPressedX = 0;
+    offsetPressedY = 0;
+    period = 1.2;
+    periodFocus = 1.2;
+    periodOver = 1.2;
+    x = 0;
+    y = 0;
+    w = 0.1;
+    h = 0.05;
+    action = "";
+};
+
+class RPG_RscListBox
+{
+    access = 0;
+    type = 5;
+    style = 16;
+    idc = -1;
+    rowHeight = 0.055;
+    colorText[] = {0.82, 0.87, 0.83, 1};
+    colorDisabled[] = {0.5, 0.53, 0.51, 0.6};
+    colorSelect[] = {0.96, 0.98, 0.91, 1};
+    colorSelect2[] = {0.96, 0.98, 0.91, 1};
+    colorSelectBackground[] = {0.2, 0.27, 0.21, 0.95};
+    colorSelectBackground2[] = {0.2, 0.27, 0.21, 0.95};
+    colorBackground[] = {0.035, 0.05, 0.052, 0.96};
+    colorScrollbar[] = {0.56, 0.68, 0.42, 1};
+    font = "RobotoCondensed";
+    sizeEx = 0.036;
+    shadow = 0;
+    period = 1.2;
+    maxHistoryDelay = 1;
+    soundSelect[] = {"", 0.1, 1};
+    soundExpand[] = {"", 0.1, 1};
+    soundCollapse[] = {"", 0.1, 1};
+    class ListScrollBar
+    {
+        color[] = {0.56, 0.68, 0.42, 0.8};
+        colorActive[] = {0.72, 0.84, 0.54, 1};
+        colorDisabled[] = {0.35, 0.42, 0.33, 0.4};
+        thumb = "\A3\ui_f\data\gui\cfg\scrollbar\thumb_ca.paa";
+        arrowEmpty = "\A3\ui_f\data\gui\cfg\scrollbar\arrowEmpty_ca.paa";
+        arrowFull = "\A3\ui_f\data\gui\cfg\scrollbar\arrowFull_ca.paa";
+        border = "\A3\ui_f\data\gui\cfg\scrollbar\border_ca.paa";
+        shadow = 0;
+        autoScrollEnabled = 0;
+    };
+    x = 0;
+    y = 0;
+    w = 0.1;
+    h = 0.1;
+};
+
+class RPG_RscStructuredText
+{
+    access = 0;
+    type = 13;
+    idc = -1;
+    style = 0;
+    colorText[] = {0.86, 0.9, 0.87, 1};
+    class Attributes
+    {
+        font = "RobotoCondensed";
+        color = "#dbe6cf";
+        align = "left";
+        valign = "top";
+        shadow = 0;
+    };
+    x = 0;
+    y = 0;
+    w = 0.1;
+    h = 0.1;
+    size = 0.038;
+    text = "";
+};
+
+class RPG_RscProgress
+{
+    access = 0;
+    type = 8;
+    style = 0;
+    idc = -1;
+    colorFrame[] = {0.3, 0.37, 0.31, 0.9};
+    colorBar[] = {0.6, 0.74, 0.42, 1};
+    texture = "#(argb,8,8,3)color(0.6,0.74,0.42,1)";
+    x = 0;
+    y = 0;
+    w = 0.1;
+    h = 0.02;
+};
+
+class RPG_Hub
+{
+    idd = 8450;
+    movingEnable = 0;
+    enableSimulation = 1;
+    onLoad = "uiNamespace setVariable ['RPG_display', _this select 0]; [] call RPG_fnc_refreshRpgMenu;";
+    onUnload = "uiNamespace setVariable ['RPG_display', displayNull];";
+
+    class controlsBackground
+    {
+        class Backdrop: RPG_RscText
+        {
+            idc = 8451;
+            x = safezoneX + safezoneW * 0.08;
+            y = safezoneY + safezoneH * 0.06;
+            w = safezoneW * 0.84;
+            h = safezoneH * 0.88;
+            colorBackground[] = {0.035, 0.05, 0.055, 0.97};
+            text = "";
+        };
+        class Header: RPG_RscText
+        {
+            idc = 8452;
+            x = safezoneX + safezoneW * 0.08;
+            y = safezoneY + safezoneH * 0.06;
+            w = safezoneW * 0.84;
+            h = safezoneH * 0.12;
+            colorBackground[] = {0.08, 0.12, 0.11, 1};
+            text = "";
+        };
+        class Accent: RPG_RscText
+        {
+            idc = 8453;
+            x = safezoneX + safezoneW * 0.08;
+            y = safezoneY + safezoneH * 0.178;
+            w = safezoneW * 0.84;
+            h = safezoneH * 0.004;
+            colorBackground[] = {0.56, 0.68, 0.42, 1};
+            text = "";
+        };
+        class ContentPanel: RPG_RscText
+        {
+            idc = 8454;
+            x = safezoneX + safezoneW * 0.30;
+            y = safezoneY + safezoneH * 0.19;
+            w = safezoneW * 0.60;
+            h = safezoneH * 0.75;
+            colorBackground[] = {0.055, 0.075, 0.075, 0.9};
+            text = "";
+        };
+        class NavPanel: RPG_RscText
+        {
+            idc = 8455;
+            x = safezoneX + safezoneW * 0.08;
+            y = safezoneY + safezoneH * 0.184;
+            w = safezoneW * 0.22;
+            h = safezoneH * 0.756;
+            colorBackground[] = {0.045, 0.061, 0.06, 0.98};
+            text = "";
+        };
+        class OverviewCardCampaign: RPG_RscText
+        {
+            idc = 8500;
+            x = safezoneX + safezoneW * 0.32;
+            y = safezoneY + safezoneH * 0.27;
+            w = safezoneW * 0.11;
+            h = safezoneH * 0.1;
+            colorBackground[] = {0.09, 0.125, 0.105, 0.98};
+            text = "";
+        };
+        class OverviewCardOperations: OverviewCardCampaign { idc = 8501; x = safezoneX + safezoneW * 0.438; };
+        class OverviewCardLevel: OverviewCardCampaign { idc = 8502; x = safezoneX + safezoneW * 0.556; };
+        class OverviewCardSkillPoints: OverviewCardCampaign { idc = 8503; x = safezoneX + safezoneW * 0.674; };
+        class OverviewCardFunds: OverviewCardCampaign { idc = 8504; x = safezoneX + safezoneW * 0.792; };
+        class StatAccentCampaign: RPG_RscText
+        {
+            idc = 8590;
+            x = safezoneX + safezoneW * 0.32;
+            y = safezoneY + safezoneH * 0.27;
+            w = safezoneW * 0.006;
+            h = safezoneH * 0.1;
+            colorBackground[] = {0.45, 0.75, 0.48, 1};
+            text = "";
+        };
+        class StatAccentOperations: StatAccentCampaign { idc = 8591; x = safezoneX + safezoneW * 0.438; colorBackground[] = {0.38, 0.68, 0.82, 1}; };
+        class StatAccentLevel: StatAccentCampaign { idc = 8592; x = safezoneX + safezoneW * 0.556; colorBackground[] = {0.82, 0.72, 0.36, 1}; };
+        class StatAccentSkills: StatAccentCampaign { idc = 8593; x = safezoneX + safezoneW * 0.674; colorBackground[] = {0.76, 0.5, 0.72, 1}; };
+        class StatAccentFunds: StatAccentCampaign { idc = 8594; x = safezoneX + safezoneW * 0.792; colorBackground[] = {0.95, 0.67, 0.28, 1}; };
+        class QuestStatusBadge: RPG_RscText
+        {
+            idc = 8595;
+            x = safezoneX + safezoneW * 0.62;
+            y = safezoneY + safezoneH * 0.4;
+            w = safezoneW * 0.12;
+            h = safezoneH * 0.04;
+            colorBackground[] = {0.2, 0.34, 0.25, 1};
+            text = "";
+        };
+        class OverviewOperationsPanel: RPG_RscText
+        {
+            idc = 8505;
+            x = safezoneX + safezoneW * 0.32;
+            y = safezoneY + safezoneH * 0.43;
+            w = safezoneW * 0.28;
+            h = safezoneH * 0.43;
+            colorBackground[] = {0.035, 0.05, 0.052, 0.96};
+            text = "";
+        };
+        class OverviewTasksPanel: OverviewOperationsPanel
+        {
+            idc = 8506;
+            x = safezoneX + safezoneW * 0.61;
+            w = safezoneW * 0.29;
+        };
+        class QuestListPanel: OverviewOperationsPanel
+        {
+            idc = 8550;
+            y = safezoneY + safezoneH * 0.27;
+            h = safezoneH * 0.59;
+        };
+        class QuestDetailPanel: OverviewTasksPanel
+        {
+            idc = 8551;
+            y = safezoneY + safezoneH * 0.27;
+            h = safezoneH * 0.59;
+        };
+        class CharacterSkillsPanel: QuestListPanel
+        {
+            idc = 8560;
+            y = safezoneY + safezoneH * 0.43;
+            h = safezoneH * 0.43;
+        };
+        class CharacterSkillDetailPanel: QuestDetailPanel
+        {
+            idc = 8561;
+            y = safezoneY + safezoneH * 0.43;
+            h = safezoneH * 0.43;
+        };
+        class FactionListPanel: QuestListPanel { idc = 8570; };
+        class FactionDetailPanel: QuestDetailPanel { idc = 8571; };
+        class JournalListPanel: QuestListPanel { idc = 8580; };
+        class JournalDetailPanel: QuestDetailPanel { idc = 8581; };
+    };
+
+    class controls
+    {
+        class Brand: RPG_RscText
+        {
+            idc = 8460;
+            x = safezoneX + safezoneW * 0.11;
+            y = safezoneY + safezoneH * 0.075;
+            w = safezoneW * 0.5;
+            h = safezoneH * 0.055;
+            sizeEx = 0.047;
+            colorText[] = {0.78, 0.86, 0.64, 1};
+            text = "STRATIS  /  CAMPAIGN";
+        };
+        class Subtitle: RPG_RscText
+        {
+            idc = 8461;
+            x = safezoneX + safezoneW * 0.11;
+            y = safezoneY + safezoneH * 0.135;
+            w = safezoneW * 0.62;
+            h = safezoneH * 0.035;
+            sizeEx = 0.031;
+            colorText[] = {0.61, 0.68, 0.64, 1};
+            text = "COMMAND OVERVIEW  /  SERVER SYNCHRONIZED";
+        };
+        class OverviewButton: RPG_RscButton
+        {
+            idc = 8470;
+            x = safezoneX + safezoneW * 0.105;
+            y = safezoneY + safezoneH * 0.25;
+            w = safezoneW * 0.17;
+            h = safezoneH * 0.065;
+            text = "OVERVIEW";
+            action = "['overview'] call RPG_fnc_setRpgPage;";
+        };
+        class QuestsButton: RPG_RscButton
+        {
+            idc = 8471;
+            x = safezoneX + safezoneW * 0.105;
+            y = safezoneY + safezoneH * 0.33;
+            w = safezoneW * 0.17;
+            h = safezoneH * 0.065;
+            text = "OPERATIONS";
+            action = "['quests'] call RPG_fnc_setRpgPage;";
+        };
+        class CharacterButton: RPG_RscButton
+        {
+            idc = 8472;
+            x = safezoneX + safezoneW * 0.105;
+            y = safezoneY + safezoneH * 0.41;
+            w = safezoneW * 0.17;
+            h = safezoneH * 0.065;
+            text = "CHARACTER";
+            action = "['character'] call RPG_fnc_setRpgPage;";
+        };
+        class FactionsButton: RPG_RscButton
+        {
+            idc = 8473;
+            x = safezoneX + safezoneW * 0.105;
+            y = safezoneY + safezoneH * 0.49;
+            w = safezoneW * 0.17;
+            h = safezoneH * 0.065;
+            text = "FACTIONS";
+            action = "['factions'] call RPG_fnc_setRpgPage;";
+        };
+        class JournalButton: RPG_RscButton
+        {
+            idc = 8474;
+            x = safezoneX + safezoneW * 0.105;
+            y = safezoneY + safezoneH * 0.57;
+            w = safezoneW * 0.17;
+            h = safezoneH * 0.065;
+            text = "JOURNAL";
+            action = "['journal'] call RPG_fnc_setRpgPage;";
+        };
+        class ContentTitle: RPG_RscText
+        {
+            idc = 8480;
+            x = safezoneX + safezoneW * 0.33;
+            y = safezoneY + safezoneH * 0.205;
+            w = safezoneW * 0.55;
+            h = safezoneH * 0.05;
+            sizeEx = 0.05;
+            colorText[] = {0.78, 0.86, 0.64, 1};
+            text = "";
+        };
+        class Content: RPG_RscText
+        {
+            idc = 8481;
+            show = 0;
+            x = safezoneX + safezoneW * 0.33;
+            y = safezoneY + safezoneH * 0.27;
+            w = safezoneW * 0.55;
+            h = safezoneH * 0.59;
+            sizeEx = 0.036;
+            colorText[] = {0.82, 0.86, 0.83, 1};
+            text = "";
+        };
+        class Footer: RPG_RscText
+        {
+            idc = 8482;
+            x = safezoneX + safezoneW * 0.33;
+            y = safezoneY + safezoneH * 0.895;
+            w = safezoneW * 0.55;
+            h = safezoneH * 0.03;
+            sizeEx = 0.03;
+            colorText[] = {0.55, 0.62, 0.59, 1};
+            text = "CAMPAIGN DATA IS CONTROLLED BY THE SERVER";
+        };
+        class CloseButton: RPG_RscButton
+        {
+            idc = 8490;
+            x = safezoneX + safezoneW * 0.78;
+            y = safezoneY + safezoneH * 0.085;
+            w = safezoneW * 0.11;
+            h = safezoneH * 0.055;
+            text = "CLOSE";
+            action = "closeDialog 0;";
+        };
+        class StatLabel1: RPG_RscText
+        {
+            idc = 8510;
+            x = safezoneX + safezoneW * 0.328;
+            y = safezoneY + safezoneH * 0.278;
+            w = safezoneW * 0.1;
+            h = safezoneH * 0.03;
+            sizeEx = 0.03;
+            style = 2;
+            colorText[] = {0.72, 0.81, 0.71, 1};
+            text = "";
+        };
+        class StatLabel2: StatLabel1 { idc = 8511; x = safezoneX + safezoneW * 0.446; };
+        class StatLabel3: StatLabel1 { idc = 8512; x = safezoneX + safezoneW * 0.564; };
+        class StatLabel4: StatLabel1 { idc = 8513; x = safezoneX + safezoneW * 0.682; };
+        class StatLabel5: StatLabel1 { idc = 8514; x = safezoneX + safezoneW * 0.8; };
+        class StatValue1: RPG_RscText
+        {
+            idc = 8520;
+            x = safezoneX + safezoneW * 0.328;
+            y = safezoneY + safezoneH * 0.307;
+            w = safezoneW * 0.1;
+            h = safezoneH * 0.055;
+            sizeEx = 0.052;
+            style = 2;
+            colorText[] = {0.98, 0.96, 0.83, 1};
+            text = "--";
+        };
+        class StatValue2: StatValue1 { idc = 8521; x = safezoneX + safezoneW * 0.446; };
+        class StatValue3: StatValue1 { idc = 8522; x = safezoneX + safezoneW * 0.564; };
+        class StatValue4: StatValue1 { idc = 8523; x = safezoneX + safezoneW * 0.682; };
+        class StatValue5: StatValue1 { idc = 8524; x = safezoneX + safezoneW * 0.8; };
+        class OverviewOperationsTitle: RPG_RscText
+        {
+            idc = 8530;
+            x = safezoneX + safezoneW * 0.335;
+            y = safezoneY + safezoneH * 0.445;
+            w = safezoneW * 0.25;
+            h = safezoneH * 0.035;
+            sizeEx = 0.036;
+            colorText[] = {0.78, 0.86, 0.64, 1};
+            text = "CAMPAIGN OPERATIONS";
+        };
+        class OverviewTasksTitle: OverviewOperationsTitle
+        {
+            idc = 8531;
+            x = safezoneX + safezoneW * 0.625;
+            w = safezoneW * 0.26;
+            text = "CURRENT OBJECTIVES";
+        };
+        class OverviewOperations: RPG_RscListBox
+        {
+            idc = 8532;
+            x = safezoneX + safezoneW * 0.33;
+            y = safezoneY + safezoneH * 0.48;
+            w = safezoneW * 0.26;
+            h = safezoneH * 0.36;
+            onLBSelChanged = "['quest', _this, 8555] call RPG_fnc_selectRpgRecord;";
+        };
+        class OverviewTasks: RPG_RscListBox
+        {
+            idc = 8533;
+            x = safezoneX + safezoneW * 0.62;
+            y = safezoneY + safezoneH * 0.48;
+            w = safezoneW * 0.27;
+            h = safezoneH * 0.36;
+            onLBSelChanged = "['task', _this, 8555] call RPG_fnc_selectRpgRecord;";
+        };
+        class QuestOperationsTitle: OverviewOperationsTitle
+        {
+            idc = 8552;
+            x = safezoneX + safezoneW * 0.335;
+            y = safezoneY + safezoneH * 0.29;
+            text = "OPERATIONS";
+        };
+        class QuestDetailsTitle: OverviewOperationsTitle
+        {
+            idc = 8553;
+            x = safezoneX + safezoneW * 0.625;
+            y = safezoneY + safezoneH * 0.29;
+            text = "MISSION BRIEF";
+        };
+        class QuestOperations: RPG_RscListBox
+        {
+            idc = 8554;
+            x = safezoneX + safezoneW * 0.33;
+            y = safezoneY + safezoneH * 0.33;
+            w = safezoneW * 0.26;
+            h = safezoneH * 0.5;
+            onLBSelChanged = "['quest', _this, 8555] call RPG_fnc_selectRpgRecord;";
+        };
+        class QuestDetails: RPG_RscText
+        {
+            idc = 8555;
+            x = safezoneX + safezoneW * 0.62;
+            y = safezoneY + safezoneH * 0.335;
+            w = safezoneW * 0.27;
+            h = safezoneH * 0.055;
+            sizeEx = 0.043;
+            colorText[] = {0.96, 0.92, 0.75, 1};
+            text = "";
+        };
+        class QuestStatus: RPG_RscText
+        {
+            idc = 8596;
+            x = safezoneX + safezoneW * 0.62;
+            y = safezoneY + safezoneH * 0.4;
+            w = safezoneW * 0.12;
+            h = safezoneH * 0.04;
+            sizeEx = 0.03;
+            style = 2;
+            colorText[] = {0.95, 0.97, 0.9, 1};
+            text = "";
+        };
+        class QuestObjectivesTitle: OverviewOperationsTitle
+        {
+            idc = 8557;
+            x = safezoneX + safezoneW * 0.625;
+            y = safezoneY + safezoneH * 0.63;
+            text = "CURRENT OBJECTIVES";
+        };
+        class QuestObjectives: RPG_RscListBox
+        {
+            idc = 8556;
+            x = safezoneX + safezoneW * 0.62;
+            y = safezoneY + safezoneH * 0.67;
+            w = safezoneW * 0.27;
+            h = safezoneH * 0.16;
+            onLBSelChanged = "['task', _this, 8555] call RPG_fnc_selectRpgRecord;";
+        };
+        class QuestBriefing: RPG_RscStructuredText
+        {
+            idc = 8601;
+            x = safezoneX + safezoneW * 0.62;
+            y = safezoneY + safezoneH * 0.52;
+            w = safezoneW * 0.27;
+            h = safezoneH * 0.1;
+            size = 0.034;
+            text = "";
+        };
+        class QuestMetadata: RPG_RscStructuredText
+        {
+            idc = 8600;
+            x = safezoneX + safezoneW * 0.62;
+            y = safezoneY + safezoneH * 0.45;
+            w = safezoneW * 0.27;
+            h = safezoneH * 0.065;
+            size = 0.032;
+            text = "";
+        };
+        class CharacterSkillsTitle: OverviewOperationsTitle
+        {
+            idc = 8562;
+            x = safezoneX + safezoneW * 0.335;
+            y = safezoneY + safezoneH * 0.445;
+            text = "SKILL PROGRESSION";
+        };
+        class CharacterSkills: RPG_RscListBox
+        {
+            idc = 8563;
+            x = safezoneX + safezoneW * 0.33;
+            y = safezoneY + safezoneH * 0.48;
+            w = safezoneW * 0.26;
+            h = safezoneH * 0.35;
+            onLBSelChanged = "['skill', _this, 8565] call RPG_fnc_selectRpgRecord;";
+        };
+        class CharacterSkillDetailTitle: OverviewOperationsTitle
+        {
+            idc = 8564;
+            x = safezoneX + safezoneW * 0.625;
+            y = safezoneY + safezoneH * 0.445;
+            text = "TRAINING PROFILE";
+        };
+        class CharacterSkillDetails: RPG_RscText
+        {
+            idc = 8565;
+            x = safezoneX + safezoneW * 0.62;
+            y = safezoneY + safezoneH * 0.48;
+            w = safezoneW * 0.27;
+            h = safezoneH * 0.055;
+            sizeEx = 0.046;
+            colorText[] = {0.96, 0.92, 0.75, 1};
+            text = "PICK A SKILL";
+        };
+        class CharacterSkillRank: RPG_RscText
+        {
+            idc = 8597;
+            x = safezoneX + safezoneW * 0.62;
+            y = safezoneY + safezoneH * 0.55;
+            w = safezoneW * 0.27;
+            h = safezoneH * 0.04;
+            sizeEx = 0.036;
+            colorText[] = {0.82, 0.9, 0.62, 1};
+            text = "";
+        };
+        class CharacterSkillBar: RPG_RscProgress
+        {
+            idc = 8598;
+            x = safezoneX + safezoneW * 0.62;
+            y = safezoneY + safezoneH * 0.6;
+            w = safezoneW * 0.27;
+            h = safezoneH * 0.018;
+        };
+        class CharacterSkillInfo: RPG_RscStructuredText
+        {
+            idc = 8599;
+            x = safezoneX + safezoneW * 0.62;
+            y = safezoneY + safezoneH * 0.64;
+            w = safezoneW * 0.27;
+            h = safezoneH * 0.19;
+            size = 0.039;
+            text = "";
+        };
+        class CharacterXPLabel: RPG_RscText
+        {
+            idc = 8566;
+            x = safezoneX + safezoneW * 0.32;
+            y = safezoneY + safezoneH * 0.374;
+            w = safezoneW * 0.58;
+            h = safezoneH * 0.03;
+            sizeEx = 0.03;
+            colorText[] = {0.65, 0.75, 0.64, 1};
+            text = "";
+        };
+        class CharacterXPBar: RPG_RscProgress
+        {
+            idc = 8567;
+            x = safezoneX + safezoneW * 0.32;
+            y = safezoneY + safezoneH * 0.407;
+            w = safezoneW * 0.58;
+            h = safezoneH * 0.016;
+        };
+        class FactionTitle: OverviewOperationsTitle
+        {
+            idc = 8572;
+            x = safezoneX + safezoneW * 0.335;
+            y = safezoneY + safezoneH * 0.29;
+            text = "KNOWN FACTIONS";
+        };
+        class FactionList: RPG_RscListBox
+        {
+            idc = 8573;
+            x = safezoneX + safezoneW * 0.33;
+            y = safezoneY + safezoneH * 0.33;
+            w = safezoneW * 0.26;
+            h = safezoneH * 0.5;
+            onLBSelChanged = "['faction', _this, 8575] call RPG_fnc_selectRpgRecord;";
+        };
+        class FactionDetailsTitle: OverviewOperationsTitle
+        {
+            idc = 8574;
+            x = safezoneX + safezoneW * 0.625;
+            y = safezoneY + safezoneH * 0.29;
+            text = "RELATIONSHIP";
+        };
+        class FactionDetails: RPG_RscStructuredText
+        {
+            idc = 8575;
+            x = safezoneX + safezoneW * 0.62;
+            y = safezoneY + safezoneH * 0.33;
+            w = safezoneW * 0.27;
+            h = safezoneH * 0.5;
+            size = 0.039;
+            text = "";
+        };
+        class JournalTitle: OverviewOperationsTitle
+        {
+            idc = 8582;
+            x = safezoneX + safezoneW * 0.335;
+            y = safezoneY + safezoneH * 0.29;
+            text = "FIELD NOTES";
+        };
+        class JournalList: RPG_RscListBox
+        {
+            idc = 8583;
+            x = safezoneX + safezoneW * 0.33;
+            y = safezoneY + safezoneH * 0.33;
+            w = safezoneW * 0.26;
+            h = safezoneH * 0.5;
+            onLBSelChanged = "['journal', _this, 8585] call RPG_fnc_selectRpgRecord;";
+        };
+        class JournalDetailsTitle: OverviewOperationsTitle
+        {
+            idc = 8584;
+            x = safezoneX + safezoneW * 0.625;
+            y = safezoneY + safezoneH * 0.29;
+            text = "ENTRY";
+        };
+        class JournalDetails: RPG_RscStructuredText
+        {
+            idc = 8585;
+            x = safezoneX + safezoneW * 0.62;
+            y = safezoneY + safezoneH * 0.33;
+            w = safezoneW * 0.27;
+            h = safezoneH * 0.5;
+            size = 0.039;
+            text = "";
+        };
+    };
+};
+
+class RscTitles
+{
+    class RPG_HUD
+    {
+        idd = -1;
+        duration = 1e+10;
+        fadeIn = 0.2;
+        fadeOut = 0.2;
+        movingEnable = 0;
+        onLoad = "uiNamespace setVariable ['RPG_HUDDisplay', _this select 0];";
+        onUnload = "uiNamespace setVariable ['RPG_HUDDisplay', displayNull];";
+
+        class controls
+        {
+            class HUDPanel: RPG_RscText
+            {
+                idc = 9100;
+                x = safezoneX;
+                y = safezoneY + safezoneH * 0.97;
+                w = safezoneW * 0.575;
+                h = safezoneH * 0.03;
+                colorBackground[] = {0.035, 0.055, 0.05, 0.92};
+                text = "";
+            };
+            class HUDAccent: RPG_RscText
+            {
+                idc = 9101;
+                x = safezoneX;
+                y = safezoneY + safezoneH * 0.97;
+                w = safezoneW * 0.006;
+                h = safezoneH * 0.03;
+                colorBackground[] = {0.95, 0.68, 0.27, 1};
+                text = "";
+            };
+            class HUDHealthTrack: RPG_RscText
+            {
+                idc = 9102;
+                x = safezoneX + safezoneW * 0.006;
+                y = safezoneY + safezoneH * 0.97;
+                w = safezoneW * 0.105;
+                h = safezoneH * 0.03;
+                colorBackground[] = {0.015, 0.025, 0.022, 1};
+                text = "";
+            };
+            class HUDHealthBar: RPG_RscProgress
+            {
+                idc = 9103;
+                x = safezoneX + safezoneW * 0.006;
+                y = safezoneY + safezoneH * 0.97;
+                w = safezoneW * 0.105;
+                h = safezoneH * 0.03;
+            };
+            class HUDHealthValue: RPG_RscText
+            {
+                idc = 9104;
+                x = safezoneX + safezoneW * 0.006;
+                y = safezoneY + safezoneH * 0.97;
+                w = safezoneW * 0.105;
+                h = safezoneH * 0.03;
+                sizeEx = 0.03;
+                style = 2;
+                font = "RobotoCondensedBold";
+                colorText[] = {0.98, 0.96, 0.83, 1};
+                shadow = 1;
+                text = "HP --%";
+            };
+            class HUDMedical: RPG_RscText
+            {
+                idc = 9105;
+                x = safezoneX + safezoneW * 0.116;
+                y = safezoneY + safezoneH * 0.97;
+                w = safezoneW * 0.065;
+                h = safezoneH * 0.03;
+                sizeEx = 0.03;
+                colorText[] = {0.97, 0.84, 0.55, 1};
+                text = "MED --";
+            };
+            class HUDLevel: RPG_RscText
+            {
+                idc = 9106;
+                x = safezoneX + safezoneW * 0.186;
+                y = safezoneY + safezoneH * 0.97;
+                w = safezoneW * 0.11;
+                h = safezoneH * 0.03;
+                sizeEx = 0.03;
+                colorText[] = {0.76, 0.87, 0.98, 1};
+                text = "LV --  SP --";
+            };
+            class HUDFunds: RPG_RscText
+            {
+                idc = 9107;
+                x = safezoneX + safezoneW * 0.301;
+                y = safezoneY + safezoneH * 0.97;
+                w = safezoneW * 0.104;
+                h = safezoneH * 0.03;
+                sizeEx = 0.03;
+                font = "RobotoCondensedBold";
+                colorText[] = {0.98, 0.78, 0.38, 1};
+                text = "¤ --";
+            };
+            class HUDOperation: RPG_RscText
+            {
+                idc = 9109;
+                x = safezoneX + safezoneW * 0.41;
+                y = safezoneY + safezoneH * 0.97;
+                w = safezoneW * 0.165;
+                h = safezoneH * 0.03;
+                sizeEx = 0.03;
+                colorText[] = {0.96, 0.91, 0.73, 1};
+                text = "FREE ROAM";
+            };
+            class HUDInteractPrompt: RPG_RscText
+            {
+                idc = 9110;
+                x = safezoneX;
+                y = safezoneY + safezoneH * 0.935;
+                w = safezoneW * 0.3;
+                h = safezoneH * 0.03;
+                sizeEx = 0.034;
+                font = "RobotoCondensedBold";
+                colorText[] = {0.98, 0.9, 0.55, 1};
+                colorBackground[] = {0, 0, 0, 0};
+                text = "";
+            };
+            class HUDSubtitle: RPG_RscStructuredText
+            {
+                idc = 9120;
+                x = safezoneX + safezoneW * 0.22;
+                y = safezoneY + safezoneH * 0.8;
+                w = safezoneW * 0.56;
+                h = safezoneH * 0.1;
+                size = 0.042;
+                colorBackground[] = {0, 0, 0, 0};
+                class Attributes
+                {
+                    font = "RobotoCondensed";
+                    color = "#F4F1E4";
+                    align = "center";
+                    valign = "middle";
+                    shadow = 1;
+                };
+            };
+        };
+    };
+};
+
+class RPG_DialogueMenu
+{
+    idd = 8470;
+    movingEnable = 0;
+    enableSimulation = 1;
+    onKeyDown = "_this call RPG_fnc_dialogueKey";
+    onUnload = "_this call RPG_fnc_dialogueUnload";
+
+    class controls
+    {
+        class DialoguePanel: RPG_RscText
+        {
+            idc = -1;
+            x = safezoneX + safezoneW * 0.17;
+            y = safezoneY + safezoneH * 0.56;
+            w = safezoneW * 0.66;
+            h = safezoneH * 0.4;
+            colorBackground[] = {0.035, 0.055, 0.05, 0.92};
+        };
+        class DialogueName: RPG_RscText
+        {
+            idc = 9401;
+            x = safezoneX + safezoneW * 0.18;
+            y = safezoneY + safezoneH * 0.57;
+            w = safezoneW * 0.64;
+            h = safezoneH * 0.045;
+            sizeEx = 0.045;
+            font = "RobotoCondensedBold";
+            colorText[] = {0.98, 0.9, 0.55, 1};
+        };
+        class DialogueLine: RPG_RscStructuredText
+        {
+            idc = 9402;
+            x = safezoneX + safezoneW * 0.18;
+            y = safezoneY + safezoneH * 0.62;
+            w = safezoneW * 0.64;
+            h = safezoneH * 0.12;
+            size = 0.042;
+        };
+        class DialogueOptions: RPG_RscListBox
+        {
+            idc = 9403;
+            x = safezoneX + safezoneW * 0.18;
+            y = safezoneY + safezoneH * 0.75;
+            w = safezoneW * 0.64;
+            h = safezoneH * 0.2;
+            sizeEx = 0.04;
+            rowHeight = 0.05;
+            onMouseButtonClick = "if ((_this select 1) == 0) then {[] call RPG_fnc_dialogueSelect}";
+        };
+    };
+};
+
+class RPG_InteractMenu
+{
+    idd = 8460;
+    movingEnable = 0;
+    enableSimulation = 1;
+
+    class controls
+    {
+        class InteractTitle: RPG_RscText
+        {
+            idc = 9300;
+            x = safezoneX + safezoneW * 0.39;
+            y = safezoneY + safezoneH * 0.36;
+            w = safezoneW * 0.22;
+            h = safezoneH * 0.045;
+            style = 2;
+            sizeEx = 0.045;
+            font = "RobotoCondensedBold";
+            colorText[] = {0.98, 0.9, 0.55, 1};
+            colorBackground[] = {0.035, 0.055, 0.05, 0.96};
+            text = "Interact";
+        };
+        class InteractList: RPG_RscListBox
+        {
+            idc = 9301;
+            x = safezoneX + safezoneW * 0.39;
+            y = safezoneY + safezoneH * 0.405;
+            w = safezoneW * 0.22;
+            h = 0.2;
+            sizeEx = 0.045;
+            rowHeight = 0.055;
+            onLBSelChanged = "_this call RPG_fnc_chooseInteraction;";
+        };
+    };
+};
+
+class CfgFunctions
+{
+    class RPG
+    {
+        tag = "RPG";
+
+        class Quests
+        {
+            file = "rpg\functions";
+            class initQuestSystem {};
+            class startQuest {};
+            class addQuestOfferTopic {};
+            class addQuestDialogueTopic {};
+            class removeQuestDialogueTopic {};
+            class refreshQuestOfferMarkers {};
+            class registerQuestGiver {};
+            class questStartResult {};
+            class spawnQuestSet {};
+            class cleanupQuest {};
+            class activateQuestTrigger {};
+            class bindQuestTriggers {};
+            class resumeActiveQuests {};
+            class runQuestInitScripts {};
+            class initCivilians {};
+            class spawnCivilian {};
+            class findCivilianSpawn {};
+            class updateCivilians {};
+            class persistCivilian {};
+            class createQuestMarker {};
+            class removeQuestMarker {};
+            class completeQuest {};
+            class failQuest {};
+            class mapToPairs {};
+            class loadCampaignState {};
+            class saveCampaignState {};
+            class markCampaignDirty {};
+            class makeStateSnapshot {};
+            class receiveStateSnapshot {};
+            class publishState {};
+            class getCharacterId {};
+            class initPlayerServer {};
+            class initMedicalUnit {};
+            class initHud {};
+            class refreshHud {};
+            class registerDowned {};
+            class requestRevive {};
+            class consumeReviveKit {};
+            class confirmReviveKit {};
+            class applyMedicalState {};
+            class refreshRpgMenu {};
+            class selectRpgRecord {};
+            class awardExperience {};
+            class adjustMoney {};
+            class addMoney {};
+            class removeMoney {};
+            class requestMoneyChange {};
+            class moneyChangeResult {};
+            class transferMoney {};
+            class purchaseSkill {};
+            class getSkillRank {};
+            class getWeaponSkill {};
+            class enforceWeaponAccess {};
+            class initSkillSystem {};
+            class registerSkillTeacher {};
+            class skillPurchaseResult {};
+            class setQuestCheckpoint {};
+            class setTask {};
+            class removeTask {};
+            class addJournalEntry {};
+            class removeJournalEntry {};
+            class setFactionReputation {};
+            class syncTaskPresentation {};
+            class openRpgMenu {};
+            class setRpgPage {};
+            class addPlayerMenuAction {};
+            class addInteractionOption {};
+            class removeInteractionOption {};
+            class requestInteraction {};
+            class initInteraction {};
+            class useInteraction {};
+            class triggerInteraction {};
+            class chooseInteraction {};
+            class addDialogueTopic {};
+            class removeDialogueTopic {};
+            class startDialogue {};
+            class dialogueSay {};
+            class dialogueAsk {};
+            class endDialogue {};
+            class dialogueBroadcast {};
+            class dialogueChoose {};
+            class dialogueEndOption {};
+            class dialogueClientEvent {};
+            class dialogueSendChoice {};
+            class dialogueSelect {};
+            class dialogueKey {};
+            class dialogueUnload {};
+            class dialogueSkillTraining {};
+            class dialogueQuestOffer {};
+            class protectDialogueUnit {};
+            class getDialogueName {};
+            class questAudio {};
+            class getSkillCost {};
+        };
+    };
+};
+
+class CfgRemoteExec
+{
+    class Functions
+    {
+        mode = 1;
+        jip = 0;
+        class RPG_fnc_receiveStateSnapshot
+        {
+            allowedTargets = 1;
+        };
+        class RPG_fnc_registerDowned
+        {
+            allowedTargets = 2;
+        };
+        class RPG_fnc_requestRevive
+        {
+            allowedTargets = 2;
+        };
+        class RPG_fnc_consumeReviveKit
+        {
+            allowedTargets = 1;
+        };
+        class RPG_fnc_confirmReviveKit
+        {
+            allowedTargets = 2;
+        };
+        class RPG_fnc_applyMedicalState
+        {
+            allowedTargets = 1;
+        };
+        class RPG_fnc_requestMoneyChange
+        {
+            allowedTargets = 2;
+        };
+        class RPG_fnc_moneyChangeResult
+        {
+            allowedTargets = 1;
+        };
+        class RPG_fnc_skillPurchaseResult
+        {
+            allowedTargets = 1;
+        };
+        class RPG_fnc_dialogueChoose
+        {
+            allowedTargets = 2;
+        };
+        class RPG_fnc_dialogueClientEvent
+        {
+            allowedTargets = 0;
+        };
+        class RPG_fnc_protectDialogueUnit
+        {
+            allowedTargets = 0;
+        };
+        class RPG_fnc_requestInteraction
+        {
+            allowedTargets = 2;
+        };
+        class RPG_fnc_questStartResult
+        {
+            allowedTargets = 1;
+        };
+    };
+};

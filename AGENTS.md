@@ -1,0 +1,203 @@
+# AGENTS.md
+
+Orientation for AI agents (and humans) working on this repository. Read this
+first, then the docs listed at the bottom.
+
+## What this is
+
+An Arma 3 mission (`RPG.Stratis`, an `mpmissions` folder) that is one
+continuous open-world RPG campaign for co-op and single player. The model is a
+Ghost Recon-style campaign (story missions, side quests) plus RPG systems:
+money, merchants, faction alliances, character progression and skills, and
+multiple ways to play.
+
+Key design decision: **every quest is authored as its own small scenario in the
+Eden editor**, exported with Eden's "Export as SQF", and a **build script
+combines all quests into this single mission**. Players can drop new quest
+folders in and rebuild to assemble their own campaign.
+
+## Hard constraints and decisions
+
+- **No dependencies for end users.** The build tool is PowerShell
+  (`build.ps1`, launched by `build.cmd`) because it runs on any Windows machine
+  without installing Python/Node/etc. Do not introduce Python or other runtimes
+  into the build. A Rust/Go binary would be the only acceptable alternative.
+- **The user trusts clients.** Cheat-resistance is not a goal. Still, state is
+  server-authoritative for consistency, and clients ask the server to change it.
+- **Co-op and single player must both work.** Single-player and hosted games
+  run the server in the player's own process: `remoteExecutedOwner` is `0` for
+  local calls and `remoteExecCall` to the server may not behave as for a
+  dedicated server. Server-local code paths call functions directly when
+  `isServer`. (This was the cause of a single-player revive bug.)
+- **Nothing has been tested in Arma yet.** The environment has no Arma
+  installed or runnable. All code is written from knowledge of SQF and
+  statically checked. Treat engine-behaviour claims as unverified and flag
+  them. The BI wiki returned 403 to our fetch tool.
+- Keep quests isolated from each other (limited active quests, tracked assets,
+  cleanup on fail) and keep resource usage low (deferred spawning, lightweight
+  agents, a single loop instead of per-entity threads).
+
+## Layout
+
+```text
+build.ps1 / build.cmd        The compiler. Validates quests, copies them, generates the registry.
+description.ext              CfgFunctions (every runtime function), CfgRemoteExec allowlist, UI classes.
+initServer.sqf               Server start: loads config + registry, inits quest system, civilians, L_ambiDrive.
+initPlayerLocal.sqf          Client start: client state vars, HUD, medical/skill init, quest-giver sync.
+initPlayerServer.sqf, onPlayerRespawn.sqf
+mission.sqm                  Eden mission; one playable slot with RPG_characterId = stratis_operator_1.
+rpg\config.sqf               All tuning constants and RPG_skillDefinitions.
+rpg\functions\fn_*.sqf       Runtime functions, called as RPG_fnc_<name>.
+rpg\generated\               BUILD OUTPUT (questRegistry.sqf and copied quests). Never edit.
+quests\<id>\                 Authored quests: quest.json, quest.sqf, optional init.sqf, resume.sqf, audio\ (voice files).
+quest-template\              Starting files for a new quest.
+L_ambiDrive\                 Third-party ambient road traffic by LAxemann (github.com/LAxemann/L_ambiDrive); config in L_ambiDrive\config.sqf. Do not modify beyond config.
+docs\                        systems-overview.md, runtime-api.md, quest-authoring.md.
+```
+
+## Build and verify
+
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File .\build.ps1
+```
+
+Run this after changing any quest folder or `build.ps1`. (Calling `.\build.ps1`
+directly is blocked by the default execution policy; `build.cmd` wraps the
+command above.) The build fails loudly on invalid manifests. There is no test
+suite and no SQF linter. After edits, do static checks:
+
+- Every `class X {};` in `CfgFunctions` (`description.ext`) needs
+  `rpg\functions\fn_X.sqf`, and every new function must be declared there.
+- Remote calls must be allowed in `CfgRemoteExec`; keep that allowlist tight.
+  `RPG_fnc_startQuest` is deliberately not remote-callable.
+- Search for stale references when removing a feature (it has been done for
+  `rewardPolicy`, damage constants, etc.).
+
+## Architecture in brief
+
+**Quest pipeline.** `quests\<id>\quest.json` is the manifest (id, name,
+briefing, requires, minProgress, progressReward, xpReward, moneyReward,
+spawnSets). `quest.sqf` is the Eden export. The builder emits
+`rpg\generated\questRegistry.sqf`, an array of positional records:
+`[id, name, requires, minProgress, progressReward, xp, money, scriptPath,
+spawnSets, resumePath, briefing, initPath]`. **If you change the record shape,
+update the builder and every `select N` consumer** (`fn_startQuest`,
+`fn_spawnQuestSet`, `fn_bindQuestTriggers`, `fn_activateQuestTrigger`,
+`fn_resumeActiveQuests`, `fn_runQuestInitScripts`, `fn_registerQuestGiver`,
+client code).
+
+**Spawn sets.** A manifest spawn set is `{ id, layer, trigger }`. `layer` is an
+Eden layer **numeric ID or layer name string**, whichever the export's
+whitelist check uses (e.g. `"bootstrap"`, `"[def] main"`). An empty `trigger`
+spawns when the quest starts; a named trigger (placed in the bootstrap layer)
+spawns that set when a player enters it. The export is called with a layer
+whitelist, which is how the runtime spawns one layer at a time. Do not put
+player units in a quest export (`selectPlayer` is rejected).
+
+**Quest lifecycle.** States: `available`, `active`, `completed`, `failed`
+(failed and completed are final; both clean up the quest's Eden assets). Server-only: `RPG_fnc_startQuest`,
+`completeQuest`, `failQuest`. Quests are offered by explicitly attached NPC topics
+(`RPG_fnc_registerQuestGiver` or `RPG_fnc_addQuestOfferTopic` -> `dialogueQuestOffer`
+-> `startQuest`) or may be started by quest author code in `init.sqf`. In-progress
+and final quest dialogue use `RPG_fnc_addQuestDialogueTopic`; its condition controls
+whether the automatic quest sphere is shown.
+Rewards always go to all online players with a character ID (no reward policy).
+
+**init.sqf (optional, per quest).** Runs on the server at every mission start,
+after saved active quests are restored, in its own scheduled thread with
+`params ["_questId"]`. It attaches quest-offer topics to NPCs, creates a trigger, or waits on other
+quests. It must be idempotent (check `RPG_questStates`).
+
+**Persistence and sync.** The server owns campaign state (quest states,
+checkpoints, tasks, journal, faction reputation, character records, world
+entities, transaction IDs), saves it debounced via `RPG_fnc_markCampaignDirty`,
+and pushes snapshots to clients (also for JIP). Characters are keyed by a
+stable `RPG_characterId` object variable. Character record layout:
+`[totalXP, level, skillPoints, money, [[skillId, rank], ...], unlocks, inventory]`.
+
+**Economy and skills.** Money changes go through `RPG_fnc_adjustMoney` on the
+server (deduped by transaction ID, rejects overdraft); clients use
+`RPG_fnc_addMoney` / `removeMoney`. Skill points are spent only with teacher
+NPCs (`RPG_fnc_registerSkillTeacher`), never in the Hub. Skill effects
+(vehicle seat gating, weapon gating, fatigue) live in the skill-system
+functions; ranks: driving/piloting 1 = driver/pilot, 2 = gunner/commander,
+3 = engineer; endurance/strength reduce fatigue.
+
+**Interaction.** One key (vanilla "Use Action 1" slot, no default binding, no
+CBA) interacts with the nearest object that has options in the public variable
+`RPG_interactions`. Add options on the server with
+`RPG_fnc_addInteractionOption` (handler gets `[object, player, args]`, e.g. a
+document's quest ID). Do not add new `addAction` scroll-menu entries for NPCs.
+
+**Dialogue.** NPCs get topics via `RPG_fnc_addDialogueTopic` (runtime-only,
+re-registered from quest `init.sqf`); handlers are scheduled server scripts using
+`RPG_fnc_dialogueSay` / `dialogueAsk` / `endDialogue`. Session state is a hashmap
+on NPC and player (`RPG_dialogueSession`); the server broadcasts UI events to
+`RPG_fnc_dialogueClientEvent` (initiator: `RPG_DialogueMenu` dialog; others: HUD
+subtitles; voice via `playSound3D`, files from `quests\<id>\audio\`). Both parties
+are protected and held in place during a conversation (`protectDialogueUnit`); there is no
+Esc/force-cancel or distance watchdog, so offer `RPG_fnc_dialogueEndOption` in option lists. Skill teaching and
+quest offers are prebuilt handlers; skill prices are `RPG_skillCosts` in config
+(definitions are `[id, maxRank, prerequisites]`). All client->server dialogue
+input goes through `RPG_fnc_dialogueChoose`, which revalidates against the
+session's current options.
+
+**Medical.** A casual downed/revive system in `fn_initMedicalUnit.sqf`: damage
+is scaled and capped, a lethal hit becomes a "downed" state, a First Aid Kit
+revives (self or teammate), and health regenerates slowly. Tunables are in
+`rpg\config.sqf`.
+
+**UI.** `description.ext` defines the Campaign Hub dialog (Overview, Operations,
+Character pages) and a compact bottom-anchored HUD. User feedback has been
+consistent: **big text, minimal margins/padding, playful game look, nothing in
+the screen centre, no "website" feel**. Avoid aligning text with spaces; use
+real controls.
+
+**Ambient civilians.** `RPG_fnc_initCivilians` runs a single server loop that
+spawns up to 16 (hard cap 20) lightweight agent civilians near players out of
+sight, makes about two thirds wander between houses, despawns far ones, and
+flags a share of standing ones as quest sources with a floating sphere
+(`RPG_fnc_createQuestMarker`). They are intentionally **not** linked to authored
+quests; a future random-quest generator and conversation system will use the
+flag and `RPG_fnc_persistCivilian`.
+Authored quest-offer and quest-dialogue topics use
+`RPG_fnc_createQuestMarker` automatically and remove it when no quest-specific
+dialogue remains visible.
+
+## Conventions
+
+- SQF style: `params` with types and defaults, early `exitWith` guards,
+  `isServer` checks at the top of server functions, no multiple-space
+  alignment. Prefix all globals and functions with `RPG_`.
+- New runtime function: create `rpg\functions\fn_name.sqf`, add
+  `class name {};` to the right `CfgFunctions` category, and add a
+  `CfgRemoteExec` entry only if it must be called remotely.
+- Tunables go in `rpg\config.sqf`. Both server and clients compile it
+  (`initServer.sqf`, `initPlayerLocal.sqf`).
+- Never hand-edit `rpg\generated`. Re-run the build.
+- Keep docs in sync with code: update `docs\` when behaviour or APIs change.
+- Make surgical changes; do not refactor unrelated code.
+
+## Status and open work
+
+Implemented: build system, quest lifecycle, spawn sets/triggers, quest givers,
+per-quest init scripts, persistence/JIP sync, tasks/journal, XP/levels/skills,
+money, skill teachers, Hub and HUD, medical, ambient civilians and markers.
+
+Not yet built: merchants, random civilian quest
+generator, loadouts, vehicle ownership/garage, faction effects, money transfer
+UI. No quest-giver or teacher NPCs are placed in the main mission yet; the
+sample quest `lurpg_quest_stratis_kh1` has no `init.sqf`.
+
+Needs in-game validation: `HandleDamage` blocking lethal hits, revive in
+hosted/dedicated MP, seat/weapon gating, JIP actions, money RPCs, civilian
+agent `moveTo` behaviour and marker attachment, the dialogue window/subtitles,
+`disableAI`/`allowDamage` on dialogue NPCs (incl. agents), `playSound3D` of
+mission files, and `CfgRemoteExec` target 0 on a hosted server.
+
+## Further reading
+
+- `docs\systems-overview.md` - architecture and system behaviour.
+- `docs\runtime-api.md` - function reference.
+- `docs\quest-authoring.md` - how to author and package quests (Eden steps,
+  manifest, layers/triggers, init and resume scripts).

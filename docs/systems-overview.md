@@ -1,0 +1,286 @@
+# RPG Mission Systems
+
+**Status:** Implemented foundations and known gaps. This document distinguishes
+working framework code from proposed systems that still need implementation or
+in-game validation.
+
+## Goals and authority model
+
+The campaign is one continuous Arma mission. Eden-authored quests are content
+packages copied into the main mission by `build.ps1`; they are not sub-missions
+loaded at runtime. The server is authoritative for campaign quest state,
+character records, tasks, journal entries, faction reputation, and transactions.
+Clients receive snapshots for presentation.
+
+Single-player uses the same server-side rules. Client requests must go through
+allowlisted remote-execution entry points; do not make a client authoritative
+for campaign state, money, rewards, or quest completion.
+
+## Implemented foundation
+
+### Campaign persistence and joining
+
+- Server state is saved to `missionProfileNamespace` as a versioned snapshot
+  (`RPG_stateSchemaVersion`, currently 1), with a debounced save after changes
+  and a save on mission end.
+- Saving retains one previous snapshot in the profile, but automatic recovery
+  from that snapshot is not implemented.
+- A joining player receives a fresh state snapshot. The quest-start request is
+  not queued for JIP; the current state is sent instead.
+- Character data is keyed by a stable character ID, not the client owner ID.
+  Set `RPG_characterId` on each playable unit or give the unit a stable Eden
+  Variable Name. If neither exists, durable character data cannot be assigned.
+- The save is local to the host/server profile. There is no cross-server
+  database, backup rotation, schema migration, or full serialization of live
+  script stacks and arbitrary quest variables.
+- Savegame restore, hosted multiplayer, dedicated servers, and JIP still need
+  validation in Arma. The engine's savegame restore behavior must not be
+  assumed to be identical to JIP.
+
+### Quest lifecycle and asset management
+
+Quest state is campaign-global: `available`, `active`, `completed`, or `failed`.
+Start requests check prerequisites, campaign progress, duplicate state, and
+the active-quest limit. Completion applies the configured progress reward and
+awards configured XP and money to every online player with a stable character
+ID. This is fixed behavior and cannot be changed per quest.
+
+Quest-author-created NPCs or objects can be attached to one or more specific
+quests with `RPG_fnc_registerQuestGiver`, `RPG_fnc_addQuestOfferTopic` or
+`RPG_fnc_addQuestDialogueTopic`. These are explicit helpers: they do not search
+for or offer every available quest. The quest author chooses the source, quest
+ID and optional availability condition.
+
+The sphere is automatic for quest-specific dialogue. It appears when at least one
+attached offer or in-progress/final quest topic is currently visible and removes
+it when no such dialogue remains available. The offered quest and all quest
+dialogue therefore share the same player-facing marker behavior.
+
+The builder creates a registry from each quest manifest. Runtime spawn sets are
+executed on the server and tracked by quest and set ID. Failed and completed quests
+clean up their tracked objects, groups, triggers, logics, and markers. A failed
+quest also clears its checkpoint and cannot be restarted (reload a savegame).
+
+Persistence is intentionally not a promise to restore every AI's exact
+behavior or every object's runtime state. On generic resume, the framework
+recreates the start sets and previously spawned trigger sets. This can reset
+NPCs, props, and combat. An optional quest `resume.sqf` can rebuild a more exact
+checkpoint, but the author must make that script idempotent and ensure it
+recreates needed triggers/assets. Checkpoint values should be simple serializable
+data; deep type/size validation is not yet implemented.
+
+Downloaded SQF is executable code, not sandboxed content. The builder validates
+structure and references but cannot establish that a package is safe. Review
+and trust quest sources before installing them.
+
+### Tasks, journal, and campaign hub
+
+The server stores task and journal records and includes APIs to set/remove
+tasks and add/remove journal entries. Task records are projected into local
+Arma simple tasks and rebuilt from snapshots. The custom Campaign Hub currently
+shows overview, quest/task, character, faction, and journal information. Its
+bottom HUD displays health/downed status, First Aid Kits, level, skill points,
+funds, the first active operation, and its first assigned objective. The
+character page also shows XP progress toward the next level. These displays are
+client-side projections of local health/inventory and the latest server
+snapshot; they do not own campaign state.
+
+The hub displays skill ranks but does not spend skill points; configured
+teacher NPCs handle training through a dialogue path. Merchant and loadout
+workflows are still outstanding; the interaction and dialogue layers they will
+use exist (see below).
+In-game dialog layout and task deletion/reconstruction still need testing.
+
+### Character progression and money
+
+Character records currently hold XP, level, skill points, money, skill ranks,
+and reserved data. Server-side primitives award XP/money, transfer money,
+purchase a skill rank, and prevent duplicate XP/money transactions by
+transaction ID. Quest reward transactions use stable IDs. `RPG_fnc_addMoney`
+and `RPG_fnc_removeMoney` also accept `[amount, transactionId]` on clients;
+the server resolves the caller's character, applies the change, broadcasts the
+updated state, and queues persistence. Client-provided amounts are trusted in
+this co-op mission, so quest rewards should still be granted by server-side
+quest logic.
+
+The skill page displays skill ranks but does not spend skill points. Configured
+teacher NPCs offer a "learn a skill" dialogue topic listing only the next learnable
+rank of each skill, with skill-point and money prices (`RPG_skillCosts`); the server
+checks the character, prerequisites, points and money before training.
+Driving and piloting rank 1 gate driver seats, rank 2 gates turret/gunner/
+commander seats, and rank 3 in either line grants vehicle-repair capability
+through Arma's engineer trait. Endurance reduces fatigue gained by 10% per rank;
+Strength adds 5% per rank (up to 75% combined) and requires Endurance rank 1.
+Rifle, machine gun, sniper, launcher, and explosive categories are enforced on
+the local player. Unauthorized vehicle seats are exited immediately; restricted
+weapons are switched away from and denied shots are suppressed. Medical rank
+shortens revive duration.
+
+Weapon category detection uses Arma weapon type and common class-name prefixes;
+mission authors can override nonstandard classes in `RPG_weaponSkillOverrides`.
+Skill purchasing is validated on the server against the requesting player's
+character ID. The transfer primitive still has no player-facing flow.
+
+### Factions, world state, and medical
+
+Faction reputation and world-entity maps are persisted and synchronized as
+data. They do not yet drive hostility, prices, patrols, or quest availability.
+Vehicle ownership, durable vehicle identity, cleanup policy, and garage flows
+are also outstanding.
+
+The medical layer targets vanilla Arma only. Non-explosive damage is scaled to
+25% with per-hitpoint increments capped at 0.25; explosive ammo is scaled to
+10% and capped at 0.2 per increment. When damage would cross the 0.9 downed
+threshold, that increment is rejected and further damage is blocked while the
+player is down. The handler classifies ammo using `CfgAmmo`
+explosive/indirect-damage properties. These values aim to make small-arms fire
+less lethal while keeping nearby shell blasts survivable; actual results still
+depend on ammo definitions and Arma's damage events and need in-game tuning.
+Downed players remain alive for 120 seconds. Another player can revive them
+within 3 metres by consuming a First Aid Kit.
+Revives take 10 seconds at medical skill rank 0; rank 1 halves the time, higher
+ranks reduce it further, with a 2-second minimum. A revive restores the player
+at 50% damage. If no capable teammate is within 3 metres, the downed player can
+self-revive with their own consumed First Aid Kit using the same duration and
+skill rules. If not revived before the 120-second timer expires, the player dies.
+
+Health regenerates slowly after 60 seconds without taking damage: 1% damage
+reduction every 20 seconds. These values are configurable in
+`rpg\config.sqf`. This is a first implementation, not yet validated in Arma;
+especially verify `HandleDamage` behavior, locality, item consumption,
+unconscious-state replication, respawn, and bleedout on hosted and dedicated
+servers. Endurance/strength fatigue tuning and vehicle/weapon skill gates are
+implemented but likewise need in-game validation.
+
+### Interaction system
+
+One player-bound key (the vanilla "Use Action 1" slot, `RPG_interactAction`)
+interacts with the nearest object within 3 m that has options. Options are a
+public object variable (`RPG_interactions`: `[[optionId, label], ...]`), set on
+the server by `RPG_fnc_addInteractionOption`, so they sync to all clients and
+JIP without remote calls. A client loop (`RPG_fnc_initInteraction`) picks the
+target and drives a HUD prompt; one option fires immediately, several open a
+list menu. Every option runs a server-side handler `[object, player, args]` through
+`RPG_fnc_requestInteraction` (the args let e.g. a document carry its quest ID). All
+requests are revalidated on the server. See
+`runtime-api.md`. Replaces the old scroll-menu actions.
+
+### Dialogue system
+
+NPCs get dialogue **topics** (`RPG_fnc_addDialogueTopic`); a "Talk" interaction opens
+a topic menu, and each topic's handler is a scheduled server script using
+`RPG_fnc_dialogueSay` (line with optional voice file) and `RPG_fnc_dialogueAsk`
+(answer choices), ending with `RPG_fnc_endDialogue` or by returning to the menu.
+Server state per conversation is a session hashmap stored on the NPC and player
+(`RPG_dialogueSession`, server-local); the server broadcasts UI events
+(`RPG_fnc_dialogueClientEvent`): the initiating player gets the `RPG_DialogueMenu`
+dialog (idd 8470), everyone else gets a subtitle control on the HUD (idc 9120) and
+hears voice lines (`playSound3D` of files copied to `rpg\generated\audio\<quest>\`).
+Player and NPC are made invincible/captive and the NPC frozen
+(`RPG_fnc_protectDialogueUnit`, locality-aware, restores the prior state); a
+watchdog cancels conversations whose NPC/player vanished or died. The player is held in place and has no force-cancel key; leaving is a dialogue option (`RPG_fnc_dialogueEndOption`). Skill teaching
+(`dialogueSkillTraining`) and quest offers (`dialogueQuestOffer`) are prebuilt
+topic handlers. Topics are runtime-only and re-registered from quest `init.sqf`.
+See `runtime-api.md`.
+
+### Ambient civilians and quest markers
+
+The server keeps a small population of ambient civilians around players
+(`RPG_fnc_initCivilians`, started from `initServer.sqf`; settings live in the
+"Ambient civilians" block of `rpg\config.sqf`).
+
+- Every `RPG_civilianTickSeconds` the server removes civilians farther than
+  `RPG_civilianDespawnDistance` from every player, then spawns up to 2 new ones
+  while below `RPG_civilianMaxCount` (hard-capped at 20 in code).
+- Spawn spots are on the street side of an enterable house, between
+  `RPG_civilianSpawnMinDistance` and `RPG_civilianSpawnMaxDistance` from a
+  random player, and never in any player's line of sight.
+- About `RPG_civilianWanderChance` (66%) walk between nearby houses, pause
+  8-40 s at each, then pick a new one. A single server loop drives all of them
+  (no thread per civilian). The rest stand facing the street.
+- Civilians are lightweight agents (no group) set to careless and forced to
+  walk, with targeting, cover, suppression, FSM and aiming AI disabled, so they
+  ignore combat. They are unarmed and can still be killed.
+- A fraction (`RPG_civilianQuestChance`) of the standing civilians, at most
+  `RPG_civilianMaxQuestGivers` at once, are flagged as quest sources
+  (`RPG_civilianOffersQuest`) and get a yellow floating sphere
+  (`RPG_questMarkerColor`). Civilians are deliberately **not** connected to
+  manifest-authored quests: they never offer them. The flag is the hook for the
+  future random-quest generator and conversation system; until that exists, the
+  marked civilians have no interaction. Set `RPG_civilianQuestChance = 0` to hide
+  the markers meanwhile.
+- **Persistence:** `[_civilian] call RPG_fnc_persistCivilian` (server) is meant
+  to be called once a player accepts a generated quest: the civilian stops, loses
+  the marker, is no longer despawned or counted against the limit, and is saved
+  in `RPG_worldEntityStates` (key `civilian:<random id>`) and recreated at that
+  spot on load. Persisted civilians that were killed are not restored.
+- A civilian that dies loses the flag and the marker.
+
+The marker is generic: `[_object] call RPG_fnc_createQuestMarker` attaches the
+sphere to any object (NPC, document, prop) and `RPG_fnc_removeQuestMarker`
+removes it. Authored quest-offer and quest-dialogue topics use it automatically;
+the helper remains available for civilian/random-quest sources or sources
+without quest dialogue.
+
+### Ambient traffic (L_ambiDrive)
+
+`L_ambiDrive` is a self-contained third-party script folder by
+[LAxemann](https://github.com/LAxemann/L_ambiDrive) that spawns
+ambient civilian road traffic around players. It is started by the
+`#include "L_ambiDrive\init.sqf"` line in `initServer.sqf` and is independent
+of the RPG and quest systems (the builder does not touch it).
+
+Configure it in `L_ambiDrive\config.sqf`:
+
+| Variable | Default | Meaning |
+| --- | --- | --- |
+| `L_ambiDrive_maxCivs` | 25 | Maximum civilian vehicles at any time |
+| `L_ambiDrive_minSpawnDistance` | 500 | Minimum distance to players when spawning |
+| `L_ambiDrive_maxDistanceToPlayers` | 1500 | Maximum distance to players for spawning and deleting |
+| `L_ambiDrive_speedLimitCity` | 30 | Speed limit (km/h) in cities |
+| `L_ambiDrive_speedLimit` | 70 | Speed limit (km/h) outside cities |
+| `L_ambiDrive_increaseWithElevation` | true | Increase spawn/delete range for elevated players |
+| `L_ambiDrive_elevationMultiplier` | 3 | Maximum range multiplier from elevation |
+| `L_ambiDrive_maxElevationDifference` | 2000 | Height at which the maximum multiplier applies |
+| `L_ambiDrive_enabled` | true | Whether traffic is active from the start |
+
+To remove it, delete the `#include` line from `initServer.sqf` and the
+`L_ambiDrive` folder.
+
+## Quest authoring contract
+
+See [Quest Authoring](quest-authoring.md) for the manifest, Eden layer/trigger
+rules, APIs, checkpoint/resume contract, and current limitations. See
+[Core Runtime API](runtime-api.md) for progression, economy, factions, UI, and
+medical function signatures. In brief:
+
+- Keep all quest units AI-only; do not use Player or Playable units.
+- Use a bootstrap layer for the quest-area trigger. Optional independent pickup
+  assets can use their own immediate or trigger-bound layer.
+- Prefix trigger variables with `RPG_quest_<questId>_`.
+- Keep quest state transitions and reward logic on the server.
+- Keep checkpoints explicit; do not rely on arbitrary local variables surviving
+  save/load.
+
+## Decisions and next implementation steps
+
+| Area | Current baseline | Still to decide/build |
+| --- | --- | --- |
+| Quest scope | Global campaign state | Optional character-specific quest type |
+| Cleanup | Failure and completion clean tracked assets; failure is final | Per-quest cleanup/persistence exceptions |
+| Persistence | Versioned server-profile snapshot | Migration, backups, external storage |
+| JIP | Full state snapshot, then refreshed state | Load/performance test with many records |
+| Character identity | Stable authored slot ID | Policy for renamed/replaced slots |
+| Rewards | Explicit per-quest policy | Shared campaign rewards and disconnect timing |
+| UI | First-pass Campaign Hub | Interactive menus and usability testing |
+| NPCs/merchants | Quest-giver and skill-teacher NPC registration/actions | Shared interaction, merchant, and transaction UI |
+| Factions | Persisted values only | Choice/vote policy and gameplay effects |
+| Medical | Vanilla downed/revive/regen and solo self-revive | Arma MP validation and balance |
+| Vehicles | No ownership framework | Seat gates, garages, persistence, cleanup |
+
+Minimum validation matrix: single-player, hosted co-op, dedicated co-op, two
+simultaneous quest-start requests, JIP during a quest, restore during a
+checkpointed quest, respawn with a stable character ID, failed-quest cleanup,
+reward replay, missing quest trigger, and occupied-vehicle cleanup. The Arma
+runtime is not available in the build environment, so these checks remain
+outstanding.

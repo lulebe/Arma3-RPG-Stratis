@@ -1,0 +1,18 @@
+{
+  "id": "lurpg_quest_stratis_kh1",
+  "name": "Test Quest at Killhouse",
+  "briefing": "Kill all the enemies.",
+  "requires": [],
+  "minProgress": 0,
+  "progressReward": 1,
+  "xpReward": 100,
+  "moneyReward": 250,
+  "spawnSets": [
+    { "id": "bootstrap", "layer": "bootstrap", "trigger": "" },
+    {
+      "id": "main",
+      "layer": "[def] main",
+      "trigger": "RPG_quest_lurpg_quest_stratis_kh1_main"
+    }
+  ]
+}

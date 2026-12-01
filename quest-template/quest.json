@@ -1,0 +1,27 @@
+{
+  "id": "replace_me",
+  "name": "Replace with a quest name",
+  "briefing": "Add a short mission briefing (optional, up to 120 characters).",
+  "requires": [],
+  "minProgress": 0,
+  "progressReward": 1,
+  "xpReward": 100,
+  "moneyReward": 250,
+  "spawnSets": [
+    {
+      "id": "bootstrap",
+      "layer": 0,
+      "trigger": ""
+    },
+    {
+      "id": "main",
+      "layer": 1,
+      "trigger": "RPG_quest_replace_me_area"
+    },
+    {
+      "id": "pickup",
+      "layer": 2,
+      "trigger": ""
+    }
+  ]
+}

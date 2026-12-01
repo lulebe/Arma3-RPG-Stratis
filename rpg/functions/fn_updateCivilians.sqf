@@ -5,7 +5,7 @@ private _players = allPlayers select {alive _x};
 {
     private _civilian = _x;
     private _inDialogue = !isNull _civilian && {(_civilian getVariable ["RPG_dialogueSession", 0]) isEqualType createHashMap};
-    private _remove = isNull _civilian || {
+    private _remove = isNull _civilian || {!alive _civilian} || {
         !_inDialogue &&
         {(_players findIf {(_x distance2D _civilian) <= RPG_civilianDespawnDistance}) < 0}
     };

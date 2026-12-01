@@ -162,6 +162,9 @@ flags a share of standing ones as quest sources with a floating sphere
 (`RPG_fnc_createQuestMarker`). They are intentionally **not** linked to authored
 quests; a future random-quest generator and conversation system will use the
 flag and `RPG_fnc_persistCivilian`.
+Runtime civilian quests are not recreated from world state after load. Existing
+savegame-loaded civilian units are detected and remain until normal distance
+maintenance removes them.
 Authored quest-offer and quest-dialogue topics use
 `RPG_fnc_createQuestMarker` automatically and remove it when no quest-specific
 dialogue remains visible.

@@ -212,10 +212,13 @@ The server keeps a small population of ambient civilians around players
   marked civilians have no interaction. Set `RPG_civilianQuestChance = 0` to hide
   the markers meanwhile.
 - **Persistence:** `[_civilian] call RPG_fnc_persistCivilian` (server) is meant
-  to be called once a player accepts a generated quest: the civilian stops, loses
-  the marker, is no longer despawned or counted against the limit, and is saved
-  in `RPG_worldEntityStates` (key `civilian:<random id>`) and recreated at that
-  spot on load. Persisted civilians that were killed are not restored.
+  to be called once a player accepts a generated quest: the civilian stops,
+  loses the marker and stops counting as an ambient/quest-giver unit, but remains
+  tracked for normal distance cleanup. It is not recreated from
+  `RPG_worldEntityStates`; civilian quests are runtime-only. Savegame-loaded
+  copies remain in place and are then removed normally when they are too far
+  from every player or die. Obsolete `civilian:<id>` world-state keys are removed
+  during civilian initialization.
 - A civilian that dies loses the flag and the marker.
 
 The marker is generic: `[_object] call RPG_fnc_createQuestMarker` attaches the

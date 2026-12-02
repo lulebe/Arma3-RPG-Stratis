@@ -21,17 +21,15 @@ for campaign state, money, rewards, or quest completion.
 ### Campaign persistence and joining
 
 - Server state is saved to `missionProfileNamespace` as a versioned snapshot
-  (`RPG_stateSchemaVersion`, currently 1), with a debounced save after changes
+  (`RPG_stateSchemaVersion`, currently 4), with a debounced save after changes
   and a save on mission end.
-- Saving retains one previous snapshot in the profile, but automatic recovery
-  from that snapshot is not implemented.
 - A joining player receives a fresh state snapshot. The quest-start request is
   not queued for JIP; the current state is sent instead.
 - Character data is keyed by a stable character ID, not the client owner ID.
   Set `RPG_characterId` on each playable unit or give the unit a stable Eden
   Variable Name. If neither exists, durable character data cannot be assigned.
 - The save is local to the host/server profile. There is no cross-server
-  database, backup rotation, schema migration, or full serialization of live
+  database, backup rotation, or full serialization of live
   script stacks and arbitrary quest variables.
 - Savegame restore, hosted multiplayer, dedicated servers, and JIP still need
   validation in Arma. The engine's savegame restore behavior must not be
@@ -95,8 +93,8 @@ In-game dialog layout and task deletion/reconstruction still need testing.
 
 ### Character progression and money
 
-Character records currently hold XP, level, skill points, money, skill ranks,
-and reserved data. Server-side primitives award XP/money, transfer money,
+Character records currently hold XP, level, skill points, money and skill ranks.
+Server-side primitives award XP/money, transfer money,
 purchase a skill rank, and prevent duplicate XP/money transactions by
 transaction ID. Quest reward transactions use stable IDs. `RPG_fnc_addMoney`
 and `RPG_fnc_removeMoney` also accept `[amount, transactionId]` on clients;
@@ -214,11 +212,9 @@ The server keeps a small population of ambient civilians around players
 - **Persistence:** `[_civilian] call RPG_fnc_persistCivilian` (server) is meant
   to be called once a player accepts a generated quest: the civilian stops,
   loses the marker and stops counting as an ambient/quest-giver unit, but remains
-  tracked for normal distance cleanup. It is not recreated from
-  `RPG_worldEntityStates`; civilian quests are runtime-only. Savegame-loaded
-  copies remain in place and are then removed normally when they are too far
-  from every player or die. Obsolete `civilian:<id>` world-state keys are removed
-  during civilian initialization.
+  tracked for normal distance cleanup. Civilian quests are runtime-only.
+  Savegame-loaded copies remain in place and are then removed normally when
+  they are too far from every player or die.
 - A civilian that dies loses the flag and the marker.
 
 The marker is generic: `[_object] call RPG_fnc_createQuestMarker` attaches the
@@ -273,7 +269,7 @@ medical function signatures. In brief:
 | --- | --- | --- |
 | Quest scope | Global campaign state | Optional character-specific quest type |
 | Cleanup | Failure and completion clean tracked assets; failure is final | Per-quest cleanup/persistence exceptions |
-| Persistence | Versioned server-profile snapshot | Migration, backups, external storage |
+| Persistence | Versioned server-profile snapshot | Backups, external storage |
 | JIP | Full state snapshot, then refreshed state | Load/performance test with many records |
 | Character identity | Stable authored slot ID | Policy for renamed/replaced slots |
 | Rewards | Explicit per-quest policy | Shared campaign rewards and disconnect timing |

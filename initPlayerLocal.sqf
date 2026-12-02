@@ -4,9 +4,8 @@ RPG_clientQuestCheckpoints = createHashMap;
 RPG_clientTaskRecords = createHashMap;
 RPG_clientJournalEntries = createHashMap;
 RPG_clientFactionReputation = createHashMap;
-RPG_clientWorldEntityStates = createHashMap;
 RPG_clientQuestSpawnSetStates = createHashMap;
-RPG_clientCharacterState = [0, 1, 0, 0, [], [], []];
+RPG_clientCharacterState = [] call RPG_fnc_characterRecordNew;
 call compile preprocessFileLineNumbers "rpg\config.sqf";
 call compile preprocessFileLineNumbers "rpg\generated\questRegistry.sqf";
 

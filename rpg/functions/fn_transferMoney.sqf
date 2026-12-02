@@ -31,14 +31,14 @@ if ((_fromUnit distance _toUnit) > 5) exitWith {
     [false, "Players must be within 5 metres to transfer money."]
 };
 
-private _fromRecord = RPG_characterStates getOrDefault [_fromCharacterId, [0, 1, 0, 0, [], [], []]];
-private _toRecord = RPG_characterStates getOrDefault [_toCharacterId, [0, 1, 0, 0, [], [], []]];
-if ((_fromRecord select 3) < _amount) exitWith {
+private _fromRecord = RPG_characterStates getOrDefault [_fromCharacterId, [] call RPG_fnc_characterRecordNew];
+private _toRecord = RPG_characterStates getOrDefault [_toCharacterId, [] call RPG_fnc_characterRecordNew];
+if (([_fromRecord, "money", 0] call RPG_fnc_characterRecordGet) < _amount) exitWith {
     [false, "Insufficient funds."]
 };
 
-_fromRecord set [3, (_fromRecord select 3) - _amount];
-_toRecord set [3, (_toRecord select 3) + _amount];
+[_fromRecord, "money", ([_fromRecord, "money", 0] call RPG_fnc_characterRecordGet) - _amount] call RPG_fnc_characterRecordSet;
+[_toRecord, "money", ([_toRecord, "money", 0] call RPG_fnc_characterRecordGet) + _amount] call RPG_fnc_characterRecordSet;
 RPG_characterStates set [_fromCharacterId, _fromRecord];
 RPG_characterStates set [_toCharacterId, _toRecord];
 RPG_transactionIds set [_transactionId, true];

@@ -155,8 +155,8 @@ switch (_category) do {
             [(_display displayCtrl 8599), ["No training definition is available."]] call _setTextBlock;
         } else {
             private _definition = RPG_skillDefinitions select _definitionIndex;
-            private _characterState = missionNamespace getVariable ["RPG_clientCharacterState", [0, 1, 0, 0, [], [], []]];
-            private _skillRanks = _characterState param [4, []];
+            private _characterState = missionNamespace getVariable ["RPG_clientCharacterState", [] call RPG_fnc_characterRecordNew];
+            private _skillRanks = [_characterState, "skills", []] call RPG_fnc_characterRecordGet;
             private _rankIndex = _skillRanks findIf {(_x select 0) isEqualTo _key};
             private _rank = if (_rankIndex < 0) then {0} else {(_skillRanks select _rankIndex) select 1};
             private _skillName = RPG_skillNames getOrDefault [_key, _key];

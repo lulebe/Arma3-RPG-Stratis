@@ -1,7 +1,7 @@
 params [["_snapshot", [], [[]]]];
 
 if (remoteExecutedOwner > 0 && {remoteExecutedOwner isNotEqualTo 2}) exitWith {};
-if !(_snapshot isEqualType [] && {count _snapshot isEqualTo 11}) exitWith {
+if !(_snapshot isEqualType [] && {count _snapshot isEqualTo 10}) exitWith {
     diag_log "[RPG] Ignored malformed state snapshot.";
 };
 if ((_snapshot select 0) isNotEqualTo RPG_stateSchemaVersion) exitWith {
@@ -14,14 +14,13 @@ RPG_clientQuestCheckpoints = createHashMapFromArray (_snapshot select 3);
 RPG_clientTaskRecords = createHashMapFromArray (_snapshot select 4);
 RPG_clientJournalEntries = createHashMapFromArray (_snapshot select 5);
 RPG_clientFactionReputation = createHashMapFromArray (_snapshot select 6);
-RPG_clientWorldEntityStates = createHashMapFromArray (_snapshot select 7);
-RPG_clientQuestSpawnSetStates = createHashMapFromArray (_snapshot select 10);
+RPG_clientQuestSpawnSetStates = createHashMapFromArray (_snapshot select 9);
 [] call RPG_fnc_syncTaskPresentation;
 
-private _characterId = _snapshot select 8;
+private _characterId = _snapshot select 7;
 if (_characterId isNotEqualTo "") then {
     RPG_clientCharacterId = _characterId;
-    RPG_clientCharacterState = _snapshot select 9;
+    RPG_clientCharacterState = [_snapshot select 8] call RPG_fnc_characterRecordFromArray;
 };
 
 RPG_clientStateReceived = true;

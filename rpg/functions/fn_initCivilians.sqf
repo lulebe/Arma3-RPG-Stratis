@@ -1,19 +1,10 @@
-// Server: starts ambient civilians. It removes obsolete civilian world-state
-// records, recovers savegame-loaded ambient units, and runs the spawn/cleanup loop.
+// Server: starts ambient civilians. It recovers savegame-loaded ambient units
+// and runs the spawn/cleanup loop.
 // Runtime civilian quests and persistent quest-giver units are not recreated here.
 if (!isServer) exitWith {};
 if (!isNil "RPG_civilians") exitWith {};
 
 RPG_civilians = [];
-
-// World recreation is intentionally not used for civilian quest givers.
-// Remove stale records left by older builds.
-private _obsoleteCivilianKeys = (keys RPG_worldEntityStates) select {
-    (_x find "civilian:") isEqualTo 0
-};
-{
-    RPG_worldEntityStates deleteAt _x;
-} forEach _obsoleteCivilianKeys;
 
 // A mission/savegame may already contain agents or units from before restore.
 // Track them instead of recreating or deleting them immediately.
@@ -38,10 +29,6 @@ private _existingUnits = (allUnits + (entities "CAManBase") + agents);
         };
     };
 } forEach _existingUnits;
-
-if (_obsoleteCivilianKeys isNotEqualTo []) then {
-    [] call RPG_fnc_markCampaignDirty;
-};
 
 if (!RPG_civilianEnabled) exitWith {};
 

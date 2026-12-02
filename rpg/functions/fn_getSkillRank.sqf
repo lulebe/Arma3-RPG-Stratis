@@ -2,10 +2,11 @@ params [["_skillId", "", [""]]];
 
 if (_skillId isEqualTo "") exitWith {0};
 
-private _skillRanks = (missionNamespace getVariable [
+private _character = missionNamespace getVariable [
     "RPG_clientCharacterState",
-    [0, 1, 0, 0, [], [], []]
-]) param [4, []];
+    [] call RPG_fnc_characterRecordNew
+];
+private _skillRanks = [_character, "skills", []] call RPG_fnc_characterRecordGet;
 private _skillIndex = _skillRanks findIf {
     (_x param [0, ""]) isEqualTo _skillId
 };

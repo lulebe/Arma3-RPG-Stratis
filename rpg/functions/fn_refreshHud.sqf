@@ -2,7 +2,7 @@ if (!hasInterface || {isNull player}) exitWith {};
 private _display = uiNamespace getVariable ["RPG_HUDDisplay", displayNull];
 if (isNull _display) exitWith {};
 
-private _character = missionNamespace getVariable ["RPG_clientCharacterState", [0, 1, 0, 0, [], [], []]];
+private _character = missionNamespace getVariable ["RPG_clientCharacterState", [] call RPG_fnc_characterRecordNew];
 private _stateReceived = missionNamespace getVariable ["RPG_clientStateReceived", false];
 private _downed = (player getVariable ["RPG_isDowned", false]) || {player getVariable ["RPG_localDowned", false]};
 private _health = if (alive player) then {1 - (damage player)} else {0};
@@ -20,10 +20,10 @@ private _firstAidKits = { _x isEqualTo "FirstAidKit" } count (items player);
 if (_stateReceived) then {
     (_display displayCtrl 9106) ctrlSetText format [
         "LV %1  SP %2",
-        _character param [1, 1],
-        _character param [2, 0]
+        [_character, "level", 1] call RPG_fnc_characterRecordGet,
+        [_character, "skillPoints", 0] call RPG_fnc_characterRecordGet
     ];
-    (_display displayCtrl 9107) ctrlSetText format ["¤ %1", _character param [3, 0]];
+    (_display displayCtrl 9107) ctrlSetText format ["¤ %1", [_character, "money", 0] call RPG_fnc_characterRecordGet];
 } else {
     (_display displayCtrl 9106) ctrlSetText "LVL --  /  SP --";
     (_display displayCtrl 9107) ctrlSetText "¤ --";

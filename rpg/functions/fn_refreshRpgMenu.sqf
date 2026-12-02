@@ -34,7 +34,7 @@ private _buttonPages = [
     _button ctrlSetBackgroundColor _color;
 } forEach _buttonPages;
 
-private _character = missionNamespace getVariable ["RPG_clientCharacterState", [0, 1, 0, 0, [], [], []]];
+private _character = missionNamespace getVariable ["RPG_clientCharacterState", [] call RPG_fnc_characterRecordNew];
 private _characterId = missionNamespace getVariable ["RPG_clientCharacterId", ""];
 private _progress = missionNamespace getVariable ["RPG_clientCampaignProgress", 0];
 private _stateReceived = missionNamespace getVariable ["RPG_clientStateReceived", false];
@@ -42,7 +42,7 @@ private _activeQuestIds = (keys RPG_clientQuestStates) select {
     (RPG_clientQuestStates get _x) isEqualTo "active"
 };
 private _activeCount = count _activeQuestIds;
-private _skillRanks = _character param [4, []];
+private _skillRanks = [_character, "skills", []] call RPG_fnc_characterRecordGet;
 private _trainedSkillCount = {(_x param [1, 0]) > 0} count _skillRanks;
 
 private _statLabels = [];
@@ -51,10 +51,10 @@ switch (_page) do {
     case "character": {
         _statLabels = ["LEVEL", "TOTAL XP", "SKILL POINTS", "CREDITS", "SKILLS"];
         _statValues = [
-            str (_character param [1, 1]),
-            str (_character param [0, 0]),
-            str (_character param [2, 0]),
-            str (_character param [3, 0]),
+            str ([_character, "level", 1] call RPG_fnc_characterRecordGet),
+            str ([_character, "xp", 0] call RPG_fnc_characterRecordGet),
+            str ([_character, "skillPoints", 0] call RPG_fnc_characterRecordGet),
+            str ([_character, "money", 0] call RPG_fnc_characterRecordGet),
             str _trainedSkillCount
         ];
         (_display displayCtrl 8480) ctrlSetText "CHARACTER PROFILE";
@@ -65,9 +65,9 @@ switch (_page) do {
         _statValues = [
             str _progress,
             str _activeCount,
-            str (_character param [1, 1]),
-            str (_character param [2, 0]),
-            str (_character param [3, 0])
+            str ([_character, "level", 1] call RPG_fnc_characterRecordGet),
+            str ([_character, "skillPoints", 0] call RPG_fnc_characterRecordGet),
+            str ([_character, "money", 0] call RPG_fnc_characterRecordGet)
         ];
         (_display displayCtrl 8480) ctrlSetText "CAMPAIGN OVERVIEW";
         (_display displayCtrl 8461) ctrlSetText "COMMAND OVERVIEW  /  SERVER SYNCHRONIZED";
@@ -78,8 +78,8 @@ for "_index" from 0 to 4 do {
     (_display displayCtrl (8520 + _index)) ctrlSetText (if (_stateReceived) then {_statValues select _index} else {"--"});
 };
 
-private _level = _character param [1, 1];
-private _xp = _character param [0, 0];
+private _level = [_character, "level", 1] call RPG_fnc_characterRecordGet;
+private _xp = [_character, "xp", 0] call RPG_fnc_characterRecordGet;
 private _xpForCurrentLevel = (_level - 1) * RPG_xpPerLevel;
 private _xpForNextLevel = _level * RPG_xpPerLevel;
 private _xpProgress = if (_level >= RPG_maxCharacterLevel) then {

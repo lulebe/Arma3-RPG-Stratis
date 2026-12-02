@@ -41,8 +41,8 @@ private _kitCountBefore = _target getVariable ["RPG_reviveKitCountBefore", 0];
     };
 
     private _characterId = [_reviver] call RPG_fnc_getCharacterId;
-    private _character = RPG_characterStates getOrDefault [_characterId, []];
-    private _skills = _character param [4, []];
+    private _character = RPG_characterStates getOrDefault [_characterId, [] call RPG_fnc_characterRecordNew];
+    private _skills = [_character, "skills", []] call RPG_fnc_characterRecordGet;
     private _medicalIndex = _skills findIf {(_x select 0) isEqualTo "medical"};
     private _medicalRank = if (_medicalIndex < 0) then {0} else {(_skills select _medicalIndex) select 1};
     private _reviveDuration = (RPG_reviveBaseSeconds * (0.5 ^ _medicalRank)) max RPG_reviveMinimumSeconds;

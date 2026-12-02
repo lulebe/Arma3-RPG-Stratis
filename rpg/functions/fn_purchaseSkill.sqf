@@ -13,8 +13,8 @@ if (_definitionIndex < 0) exitWith {[false, format ["Unknown skill '%1'.", _skil
 
 private _skillDefinition = RPG_skillDefinitions select _definitionIndex;
 _skillDefinition params ["_id", "_maxRank", "_prerequisites"];
-private _record = RPG_characterStates getOrDefault [_characterId, [0, 1, 0, 0, [], [], []]];
-private _skills = _record select 4;
+private _record = RPG_characterStates getOrDefault [_characterId, [] call RPG_fnc_characterRecordNew];
+private _skills = [_record, "skills", []] call RPG_fnc_characterRecordGet;
 private _skillIndex = _skills findIf {(_x select 0) isEqualTo _id};
 private _currentRank = if (_skillIndex < 0) then {0} else {(_skills select _skillIndex) select 1};
 
@@ -28,17 +28,17 @@ if (_missingPrerequisite >= 0) exitWith {
     [false, format ["A prerequisite for '%1' is not unlocked.", _id]]
 };
 ([_id, _currentRank + 1] call RPG_fnc_getSkillCost) params ["_pointCost", "_moneyCost"];
-if ((_record select 2) < _pointCost) exitWith {[false, "Not enough skill points."]};
-if ((_record select 3) < _moneyCost) exitWith {[false, "Not enough money."]};
+if (([_record, "skillPoints", 0] call RPG_fnc_characterRecordGet) < _pointCost) exitWith {[false, "Not enough skill points."]};
+if (([_record, "money", 0] call RPG_fnc_characterRecordGet) < _moneyCost) exitWith {[false, "Not enough money."]};
 
-_record set [2, (_record select 2) - _pointCost];
-_record set [3, (_record select 3) - _moneyCost];
+[_record, "skillPoints", ([_record, "skillPoints", 0] call RPG_fnc_characterRecordGet) - _pointCost] call RPG_fnc_characterRecordSet;
+[_record, "money", ([_record, "money", 0] call RPG_fnc_characterRecordGet) - _moneyCost] call RPG_fnc_characterRecordSet;
 if (_skillIndex < 0) then {
     _skills pushBack [_id, 1];
 } else {
     (_skills select _skillIndex) set [1, _currentRank + 1];
 };
-_record set [4, _skills];
+[_record, "skills", _skills] call RPG_fnc_characterRecordSet;
 RPG_characterStates set [_characterId, _record];
 
 diag_log format ["[RPG] Character '%1' purchased skill '%2' rank %3.", _characterId, _id, _currentRank + 1];

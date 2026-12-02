@@ -3,7 +3,7 @@ if (!isServer) exitWith {false};
 private _snapshot = missionProfileNamespace getVariable ["RPG_campaignSnapshot", []];
 if (_snapshot isEqualTo []) exitWith {true};
 
-if !(_snapshot isEqualType [] && {count _snapshot isEqualTo 12}) exitWith {
+if !(_snapshot isEqualType [] && {count _snapshot isEqualTo 11}) exitWith {
     diag_log "[RPG] Saved campaign data has an invalid shape; starting with fresh state.";
     false
 };
@@ -22,7 +22,7 @@ if !((_snapshot select 1) isEqualType 0) exitWith {
     false
 };
 
-private _pairSets = _snapshot select [2, 10];
+private _pairSets = _snapshot select [2, 9];
 private _invalidPairSet = _pairSets findIf {
     !(_x isEqualType [] && {
         (_x findIf {
@@ -47,13 +47,12 @@ RPG_questStates = createHashMapFromArray (_snapshot select 2);
 RPG_questCheckpoints = createHashMapFromArray (_snapshot select 3);
 RPG_savedSpawnSetStates = createHashMapFromArray (_snapshot select 4);
 RPG_questSpawnSetStates = createHashMap;
-RPG_characterStates = createHashMapFromArray (_snapshot select 5);
+RPG_characterStates = [_snapshot select 5] call RPG_fnc_characterRecordsFromPairs;
 RPG_taskRecords = createHashMapFromArray (_snapshot select 6);
 RPG_journalEntries = createHashMapFromArray (_snapshot select 7);
 RPG_factionReputation = createHashMapFromArray (_snapshot select 8);
-RPG_worldEntityStates = createHashMapFromArray (_snapshot select 9);
-RPG_transactionIds = createHashMapFromArray (_snapshot select 10);
-RPG_questParticipants = createHashMapFromArray (_snapshot select 11);
+RPG_transactionIds = createHashMapFromArray (_snapshot select 9);
+RPG_questParticipants = createHashMapFromArray (_snapshot select 10);
 
 diag_log format ["[RPG] Loaded campaign state (schema %1).", RPG_stateSchemaVersion];
 true

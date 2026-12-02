@@ -20,7 +20,8 @@ private _visibleJournal = [];
     };
 } forEach (keys RPG_journalEntries);
 
-private _characterRecord = RPG_characterStates getOrDefault [_characterId, []];
+private _characterRecord = RPG_characterStates getOrDefault [_characterId, [] call RPG_fnc_characterRecordNew];
+_characterRecord = [_characterRecord] call RPG_fnc_characterRecordToArray;
 
 [
     RPG_stateSchemaVersion,
@@ -30,7 +31,6 @@ private _characterRecord = RPG_characterStates getOrDefault [_characterId, []];
     _visibleTasks,
     _visibleJournal,
     [RPG_factionReputation] call RPG_fnc_mapToPairs,
-    [RPG_worldEntityStates] call RPG_fnc_mapToPairs,
     _characterId,
     _characterRecord,
     [RPG_questSpawnSetStates] call RPG_fnc_mapToPairs

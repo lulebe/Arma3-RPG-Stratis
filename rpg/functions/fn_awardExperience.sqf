@@ -15,18 +15,18 @@ if !(isNil {RPG_transactionIds get _transactionId}) exitWith {
     [false, "This XP transaction was already applied."]
 };
 
-private _record = RPG_characterStates getOrDefault [_characterId, [0, 1, 0, 0, [], [], []]];
-private _xp = (_record select 0) + _amount;
-private _level = _record select 1;
-private _skillPoints = _record select 2;
+private _record = RPG_characterStates getOrDefault [_characterId, [] call RPG_fnc_characterRecordNew];
+private _xp = ([_record, "xp", 0] call RPG_fnc_characterRecordGet) + _amount;
+private _level = [_record, "level", 1] call RPG_fnc_characterRecordGet;
+private _skillPoints = [_record, "skillPoints", 0] call RPG_fnc_characterRecordGet;
 while {_level < RPG_maxCharacterLevel && {_xp >= (_level * RPG_xpPerLevel)}} do {
     _level = _level + 1;
     _skillPoints = _skillPoints + 1;
 };
 
-_record set [0, _xp];
-_record set [1, _level];
-_record set [2, _skillPoints];
+[_record, "xp", _xp] call RPG_fnc_characterRecordSet;
+[_record, "level", _level] call RPG_fnc_characterRecordSet;
+[_record, "skillPoints", _skillPoints] call RPG_fnc_characterRecordSet;
 RPG_characterStates set [_characterId, _record];
 RPG_transactionIds set [_transactionId, true];
 

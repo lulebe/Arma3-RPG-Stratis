@@ -938,6 +938,13 @@ class CfgFunctions
         {
             file = "rpg\functions";
             class initQuestSystem {};
+            class characterRecordNew {};
+            class characterRecordGet {};
+            class characterRecordSet {};
+            class characterRecordToArray {};
+            class characterRecordFromArray {};
+            class characterRecordsToPairs {};
+            class characterRecordsFromPairs {};
             class startQuest {};
             class cancelQuestOffer {};
             class addQuestOfferTopic {};

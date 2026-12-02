@@ -14,10 +14,10 @@ params [
 private _characterId = _player getVariable ["RPG_characterId", ""];
 if (_characterId isEqualTo "") exitWith {};
 
-private _record = RPG_characterStates getOrDefault [_characterId, [0, 1, 0, 0, [], [], []]];
-private _points = _record select 2;
-private _money = _record select 3;
-private _skills = _record select 4;
+private _record = RPG_characterStates getOrDefault [_characterId, [] call RPG_fnc_characterRecordNew];
+private _points = [_record, "skillPoints", 0] call RPG_fnc_characterRecordGet;
+private _money = [_record, "money", 0] call RPG_fnc_characterRecordGet;
+private _skills = [_record, "skills", []] call RPG_fnc_characterRecordGet;
 
 private _entries = [];
 {

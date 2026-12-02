@@ -15,13 +15,13 @@ if !(isNil {RPG_transactionIds get _transactionId}) exitWith {
     [false, "This money transaction was already applied."]
 };
 
-private _record = RPG_characterStates getOrDefault [_characterId, [0, 1, 0, 0, [], [], []]];
-private _newBalance = (_record select 3) + _amount;
+private _record = RPG_characterStates getOrDefault [_characterId, [] call RPG_fnc_characterRecordNew];
+private _newBalance = ([_record, "money", 0] call RPG_fnc_characterRecordGet) + _amount;
 if (_newBalance < 0) exitWith {
     [false, "Insufficient funds."]
 };
 
-_record set [3, _newBalance];
+[_record, "money", _newBalance] call RPG_fnc_characterRecordSet;
 RPG_characterStates set [_characterId, _record];
 RPG_transactionIds set [_transactionId, true];
 

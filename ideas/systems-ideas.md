@@ -3,7 +3,7 @@
 This document brainstorms systems that fit the existing server-authoritative,
 saveable, multiplayer RPG foundation. It is deliberately implementation-focused:
 systems should use SQF, the mission profile, existing interaction/dialogue
-topics, the world-state hashmap and the dependency-free build process.
+topics and the dependency-free build process.
 
 The systems are grouped by the work needed now, then the work needed later.
 They should be added incrementally; no system should require a client mod or
@@ -463,7 +463,7 @@ Every new campaign system should define:
 
 - Server-owned state map.
 - Character scope versus campaign scope.
-- Snapshot or world-state key format.
+- Snapshot format for newly persisted state.
 - JIP synchronization.
 - Debounced save behavior.
 - Reload behavior for objects.

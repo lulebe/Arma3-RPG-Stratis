@@ -111,11 +111,17 @@ after saved active quests are restored, in its own scheduled thread with
 quests. It must be idempotent (check `RPG_questStates`).
 
 **Persistence and sync.** The server owns campaign state (quest states,
-checkpoints, tasks, journal, faction reputation, character records, world
-entities, transaction IDs), saves it debounced via `RPG_fnc_markCampaignDirty`,
+checkpoints, tasks, journal, faction reputation, character records, transaction
+IDs), saves it debounced via `RPG_fnc_markCampaignDirty`,
 and pushes snapshots to clients (also for JIP). Characters are keyed by a
-stable `RPG_characterId` object variable. Character record layout:
-`[totalXP, level, skillPoints, money, [[skillId, rank], ...], unlocks, inventory]`.
+stable `RPG_characterId` object variable. Character records are named hashmaps
+(`xp`, `level`, `skillPoints`, `money`, `skills`). Use the character-record
+get/set/new helpers; do not add positional `select`/`set` access for fields.
+Compatibility with previous code layouts or saved states is not a requirement.
+Do not add migration, legacy fallback, dual-format or conversion logic solely
+to preserve old development builds. Keep snapshot and save formats simple and
+current-only; incompatible states should be rejected or reset according to the
+repository's existing validation behavior.
 
 **Economy and skills.** Money changes go through `RPG_fnc_adjustMoney` on the
 server (deduped by transaction ID, rejects overdraft); clients use

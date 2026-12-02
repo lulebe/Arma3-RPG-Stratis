@@ -22,7 +22,7 @@ if (_characterId isEqualTo "") then {
 } else {
     _unit setVariable ["RPG_characterId", _characterId, true];
     if (isNil {RPG_characterStates get _characterId}) then {
-        RPG_characterStates set [_characterId, [0, 1, 0, 0, [], [], []]];
+        RPG_characterStates set [_characterId, [] call RPG_fnc_characterRecordNew];
         [_characterId] call RPG_fnc_markCampaignDirty;
     };
 

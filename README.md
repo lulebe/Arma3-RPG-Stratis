@@ -35,7 +35,7 @@ a first-pass Campaign Hub UI.
 
 Stable per-character persistence requires a unique `RPG_characterId` or Eden
 Variable Name on each playable unit. The current persistence is local to the
-host/server profile, not a shared database. Most skill, faction, and world-state records are not yet connected to gameplay
+host/server profile, not a shared database. Most skill and faction records are not yet connected to gameplay
 effects; medical rank affects revive time.
 
 Merchants, equipment/loadout flows, vehicle

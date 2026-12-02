@@ -13,13 +13,14 @@ respawns. If no stable ID exists, character progression will not persist.
 The current playable Stratis operator uses `stratis_operator_1`; assign a
 different stable ID to every additional playable slot.
 
-The current character record layout is:
+Character records are named hashmaps in server/client runtime state. The named
+fields are `xp`, `level`, `skillPoints`, `money`, and `skills`
+(`[[skillId, rank], ...]`). Persistence converts these records to named
+field-pair arrays; runtime code should use `RPG_fnc_characterRecordGet`,
+`RPG_fnc_characterRecordSet`, and `RPG_fnc_characterRecordNew` rather than
+positional indexes.
 
-```text
-[totalXP, level, skillPoints, money, [[skillId, rank], ...], unlocks, inventory]
-```
-
-`unlocks` and `inventory` are reserved for later systems. Level thresholds use
+Level thresholds use
 `RPG_xpPerLevel` multiplied by the current level; each level gained awards one
 skill point, up to `RPG_maxCharacterLevel`.
 

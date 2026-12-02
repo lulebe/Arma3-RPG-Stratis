@@ -10,7 +10,6 @@ RPG_characterStates = createHashMap;
 RPG_taskRecords = createHashMap;
 RPG_journalEntries = createHashMap;
 RPG_factionReputation = createHashMap;
-RPG_worldEntityStates = createHashMap;
 RPG_transactionIds = createHashMap;
 RPG_questDialogueSources = [];
 {

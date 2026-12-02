@@ -8,7 +8,7 @@ if (!isServer) exitWith {};
         private _resumePath = _definition select 9;
         private _savedSetIds = [];
         {
-            _x params ["_spawnSetId", "_layerId", "_triggerName"];
+            _x params ["_spawnSetId", "_layerName", "_triggerName"];
             private _stateKey = format ["%1:%2", _questId, _spawnSetId];
             if ((RPG_savedSpawnSetStates getOrDefault [_stateKey, ""]) isEqualTo "spawned") then {
                 _savedSetIds pushBack _spawnSetId;
@@ -28,7 +28,7 @@ if (!isServer) exitWith {};
             } forEach _savedSetIds;
         } else {
             {
-                _x params ["_spawnSetId", "_layerId", "_triggerName"];
+                _x params ["_spawnSetId", "_layerName", "_triggerName"];
                 private _stateKey = format ["%1:%2", _questId, _spawnSetId];
                 private _wasSpawned = (RPG_savedSpawnSetStates getOrDefault [_stateKey, ""]) isEqualTo "spawned";
                 if (_triggerName isEqualTo "" || {_wasSpawned}) then {

@@ -104,7 +104,7 @@ if (Test-Path -LiteralPath $questSourceDirectory) {
             }
 
             $spawnSetIds = @()
-            $spawnLayerIds = @()
+            $spawnLayerNames = @()
             foreach ($spawnSet in $manifest.spawnSets) {
                 $spawnSetProperties = @($spawnSet.PSObject.Properties.Name)
                 foreach ($requiredField in @("id", "layer", "trigger")) {
@@ -122,30 +122,21 @@ if (Test-Path -LiteralPath $questSourceDirectory) {
                 }
                 $spawnSetIds += $spawnSetId
 
-                if ($null -eq $spawnSet.layer) {
-                    $layerId = -1
+                if ($spawnSet.layer -isnot [string]) {
+                    throw "$manifestPath`: 'spawnSets.layer' must be a non-empty exported Eden layer name."
                 }
-                else {
-                    if ($spawnSet.layer -is [string]) {
-                        $layerId = [string]$spawnSet.layer
-                        if ([string]::IsNullOrWhiteSpace($layerId)) {
-                            throw "$manifestPath`: 'spawnSets.layer' must be a non-empty exported layer name or a non-negative integer."
-                        }
-                        $layerWhitelistCheck = '(?m)"' + [regex]::Escape($layerId) + '"\s+in\s+_layerWhiteList\b'
-                    }
-                    else {
-                        $layerId = ConvertTo-SqfInteger $spawnSet.layer "spawnSets.layer" $manifestPath
-                        $layerWhitelistCheck = "(?m)\b$layerId\s+in\s+_layerWhiteList\b"
-                    }
+                $layerName = [string]$spawnSet.layer
+                if ([string]::IsNullOrWhiteSpace($layerName)) {
+                    throw "$manifestPath`: 'spawnSets.layer' must be a non-empty exported Eden layer name."
+                }
+                if ($spawnLayerNames -contains $layerName) {
+                    throw "$manifestPath`: layer '$layerName' is assigned to more than one spawn set."
+                }
+                $spawnLayerNames += $layerName
 
-                    if ($spawnLayerIds -contains $layerId) {
-                        throw "$manifestPath`: layer $layerId is assigned to more than one spawn set."
-                    }
-                    $spawnLayerIds += $layerId
-
-                    if ($questScript -notmatch $layerWhitelistCheck) {
-                        throw "$manifestPath`: layer $layerId was not found in the Eden export's layer whitelist checks."
-                    }
+                $layerWhitelistCheck = '(?m)"' + [regex]::Escape($layerName) + '"\s+in\s+_layerWhiteList\b'
+                if ($questScript -notmatch $layerWhitelistCheck) {
+                    throw "$manifestPath`: layer '$layerName' was not found in the Eden export's layer whitelist checks."
                 }
 
                 $triggerName = [string]$spawnSet.trigger
@@ -163,7 +154,7 @@ if (Test-Path -LiteralPath $questSourceDirectory) {
 
                 $spawnSets += [pscustomobject]@{
                     Id      = $spawnSetId
-                    Layer   = $layerId
+                    Layer   = $layerName
                     Trigger = $triggerName
                 }
             }

@@ -50,7 +50,6 @@ if (RPG_campaignProgress < _minProgress) exitWith {
 };
 
 RPG_questStates set [_id, "active"];
-[] call RPG_fnc_refreshQuestOfferMarkers;
 diag_log format ["[RPG] Starting quest '%1' (%2).", _id, _name];
 
 private _participants = RPG_questParticipants getOrDefault [_id, []];
@@ -76,7 +75,7 @@ RPG_questParticipants set [_id, _participants];
 
 private _initialSpawnFailed = false;
 {
-    _x params ["_spawnSetId", "_layerId", "_triggerName"];
+    _x params ["_spawnSetId", "_layerName", "_triggerName"];
     if (_triggerName isEqualTo "") then {
         private _spawnResult = [_id, _spawnSetId] call RPG_fnc_spawnQuestSet;
         if !(_spawnResult select 0) then {
@@ -91,7 +90,6 @@ if (_initialSpawnFailed) exitWith {
     RPG_questCheckpoints deleteAt _id;
     RPG_questParticipants set [_id, []];
     RPG_questStates set [_id, "available"];
-    [] call RPG_fnc_refreshQuestOfferMarkers;
     [] call RPG_fnc_markCampaignDirty;
     [false, format ["Quest '%1' could not start one of its initial spawn sets.", _name]]
 };
@@ -102,7 +100,6 @@ if !(_bindResult select 0) exitWith {
     RPG_questCheckpoints deleteAt _id;
     RPG_questParticipants set [_id, []];
     RPG_questStates set [_id, "available"];
-    [] call RPG_fnc_refreshQuestOfferMarkers;
     [] call RPG_fnc_markCampaignDirty;
     [false, format ["Quest '%1' could not bind trigger '%2'.", _name, _bindResult select 1]]
 };

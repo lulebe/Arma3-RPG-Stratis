@@ -154,20 +154,18 @@ implemented but likewise need in-game validation.
 
 ### Interaction system
 
-One player-bound key (the vanilla "Use Action 1" slot, `RPG_interactAction`)
-interacts with the nearest object within 3 m that has options. Options are a
-public object variable (`RPG_interactions`: `[[optionId, label], ...]`), set on
-the server by `RPG_fnc_addInteractionOption`, so they sync to all clients and
-JIP without remote calls. A client loop (`RPG_fnc_initInteraction`) picks the
-target and drives a HUD prompt; one option fires immediately, several open a
-list menu. Every option runs a server-side handler `[object, player, args]` through
+Each target has a 1-second Arma hold action (`BIS_fnc_holdActionAdd`) within
+1.5 m. Options are a public object variable
+(`RPG_interactions`: `[[optionId, label], ...]`), set on the server by
+`RPG_fnc_addInteractionOption`. One option uses its label; several open a list
+menu. Every option runs a server-side handler `[object, player, args]` through
 `RPG_fnc_requestInteraction` (the args let e.g. a document carry its quest ID). All
 requests are revalidated on the server. See
 `runtime-api.md`. Replaces the old scroll-menu actions.
 
 ### Dialogue system
 
-NPCs get dialogue **topics** (`RPG_fnc_addDialogueTopic`); a "Talk" interaction opens
+NPCs get dialogue **topics** (`RPG_fnc_addDialogueTopic`); an "Interact" interaction opens
 a topic menu, and each topic's handler is a scheduled server script using
 `RPG_fnc_dialogueSay` (line with optional voice file) and `RPG_fnc_dialogueAsk`
 (answer choices), ending with `RPG_fnc_endDialogue` or by returning to the menu.
@@ -183,7 +181,7 @@ watchdog cancels conversations whose NPC/player vanished or died. The player is 
 topic handlers. Topics are runtime-only and re-registered from quest `init.sqf`.
 See `runtime-api.md`.
 
-### Ambient civilians and quest markers
+### Ambient civilians and interaction markers
 
 The server keeps a small population of ambient civilians around players
 (`RPG_fnc_initCivilians`, started from `initServer.sqf`; settings live in the
@@ -191,37 +189,36 @@ The server keeps a small population of ambient civilians around players
 
 - Every `RPG_civilianTickSeconds` the server removes civilians farther than
   `RPG_civilianDespawnDistance` from every player, then spawns up to 2 new ones
-  while below `RPG_civilianMaxCount` (hard-capped at 20 in code).
-- Spawn spots are on the street side of an enterable house, between
+  while below `RPG_civilianMaxCount`.
+- Spawn spots are outside a house, preferably near a nearby road, between
   `RPG_civilianSpawnMinDistance` and `RPG_civilianSpawnMaxDistance` from a
-  random player, and never in any player's line of sight.
+  random player. Candidates inside the building footprint or on the road are
+  rejected; road candidates are offset perpendicular to the road segment.
 - About `RPG_civilianWanderChance` (66%) walk between nearby houses, pause
   8-40 s at each, then pick a new one. A single server loop drives all of them
   (no thread per civilian). The rest stand facing the street.
 - Civilians are lightweight agents (no group) set to careless and forced to
   walk, with targeting, cover, suppression, FSM and aiming AI disabled, so they
   ignore combat. They are unarmed and can still be killed.
-- A fraction (`RPG_civilianQuestChance`) of the standing civilians, at most
-  `RPG_civilianMaxQuestGivers` at once, are flagged as quest sources
+- A fraction (`RPG_civilianQuestChance`) of the standing civilians are flagged as quest sources
   (`RPG_civilianOffersQuest`) and get a yellow floating sphere
-  (`RPG_questMarkerColor`). Civilians are deliberately **not** connected to
-  manifest-authored quests: they never offer them. The flag is the hook for the
-  future random-quest generator and conversation system; until that exists, the
-  marked civilians have no interaction. Set `RPG_civilianQuestChance = 0` to hide
-  the markers meanwhile.
-- **Persistence:** `[_civilian] call RPG_fnc_persistCivilian` (server) is meant
-  to be called once a player accepts a generated quest: the civilian stops,
-  loses the marker and stops counting as an ambient/quest-giver unit, but remains
-  tracked for normal distance cleanup. Civilian quests are runtime-only.
-  Savegame-loaded copies remain in place and are then removed normally when
-  they are too far from every player or die.
+  (`RPG_interactionMarkerColor`). Civilians are deliberately **not** connected to
+  manifest-authored quests: they never offer them. The flag registers an "Interact"
+  interaction and a placeholder civilian-work dialogue until the random quest
+  generator is implemented. Set `RPG_civilianQuestChance = 0` to hide the markers.
+- **Persistence:** the functions `RPG_fnc_persistCivilian` and
+  `RPG_fnc_endCivilianPersistence` are opt-in hooks for future generated civilian
+  quests. They are not called by current ambient-civilian logic. Accepting a
+  quest will call persist; completion, cancellation or failure will call end
+  persistence. A persistent giver stays in place instead of being removed by
+  distance maintenance. Civilian quests are runtime-only and are not recreated
+  from world state after load.
 - A civilian that dies loses the flag and the marker.
 
-The marker is generic: `[_object] call RPG_fnc_createQuestMarker` attaches the
-sphere to any object (NPC, document, prop) and `RPG_fnc_removeQuestMarker`
-removes it. Authored quest-offer and quest-dialogue topics use it automatically;
-the helper remains available for civilian/random-quest sources or sources
-without quest dialogue.
+Markers are generic. `RPG_fnc_addInteractionOption` automatically attaches the
+sphere to every interactable object (NPC, document, prop or vehicle). Removing
+the final interaction option removes it. Quest and dialogue code never calls the
+marker primitives directly.
 
 ### Ambient traffic (L_ambiDrive)
 
@@ -244,6 +241,15 @@ Configure it in `L_ambiDrive\config.sqf`:
 | `L_ambiDrive_elevationMultiplier` | 3 | Maximum range multiplier from elevation |
 | `L_ambiDrive_maxElevationDifference` | 2000 | Height at which the maximum multiplier applies |
 | `L_ambiDrive_enabled` | true | Whether traffic is active from the start |
+| `L_ambiDrive_stuckCheckSeconds` | 20 | Interval for detecting insufficient vehicle movement |
+| `L_ambiDrive_stuckDistance` | 2 | Minimum metres a traffic vehicle must move per stuck check |
+| `L_ambiDrive_exitCleanupSeconds` | 60 | Grace period before orphaned traffic vehicle cleanup |
+
+Spawned vehicles are locked against player entry. Stuck vehicle/driver pairs
+are removed every 20 seconds after moving fewer than 2 metres. If a driver
+leaves, the driver is deleted immediately and the vehicle is deleted after
+60 seconds. Vehicle item, magazine, weapon and backpack cargo are cleared at
+spawn so every traffic vehicle starts empty.
 
 To remove it, delete the `#include` line from `initServer.sqf` and the
 `L_ambiDrive` folder.

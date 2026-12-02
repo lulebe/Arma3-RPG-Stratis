@@ -12,7 +12,6 @@ if ((RPG_questStates getOrDefault [_questId, "available"]) isNotEqualTo "active"
 RPG_questCheckpoints deleteAt _questId;
 RPG_questParticipants set [_questId, []];
 RPG_questStates set [_questId, "failed"];
-[] call RPG_fnc_refreshQuestOfferMarkers;
 diag_log format ["[RPG] Failed quest '%1'.", _questId];
 [] call RPG_fnc_markCampaignDirty;
 

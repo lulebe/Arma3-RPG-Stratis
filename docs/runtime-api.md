@@ -113,12 +113,11 @@ Skill display names are in `RPG_skillNames`. Skill definitions are
 
 ## Interaction system
 
-Players interact with NPCs and objects with one key: the **Use Action 1**
-slot in Options > Controls > Custom Controls (configurable through
-`RPG_interactAction` in `rpg\config.sqf`). No default key is bound; the HUD
-prompt tells the player to bind it. Within `RPG_interactDistance` (3 m) of an
-object that has options, a prompt above the HUD shows `[KEY] <label>`; with
-several options the key opens a small list menu.
+Players interact with NPCs and objects through Arma hold actions attached to
+the target. Holding for 1 second displays the talk icon and executes the option.
+At most 1.5 m from an object, the action is visible and no custom hotkey binding
+is required. One option uses its label as the hold-action title; several options
+use "Interact" and open a local list menu.
 
 Server API (options live in the public object variable `RPG_interactions`, so
 they reach joining players and late-streamed objects automatically):
@@ -137,14 +136,14 @@ they reach joining players and late-streamed objects automatically):
 Options are not saved; add them again from the quest's `init.sqf` at every
 mission start. The server revalidates the caller, distance, and that the option
 exists before running the handler. Any object can be interactable; pair it with
-`[_object] call RPG_fnc_createQuestMarker` only for a manually marked source
-outside the quest-offer topic system. For conversations use dialogue topics
-(below) rather than raw options.
+Markers are automatic. Whenever an object receives at least one interaction
+option, it gets an interaction sphere; removing the final option removes it.
+Quest and dialogue code must not create or remove markers directly.
 
 ## Dialogue system
 
 Conversations are built from **topics**. An NPC with at least one topic gets a
-"Talk" interaction; talking always opens a menu of the NPC's currently
+"Interact" interaction; interacting always opens a menu of the object's currently
 available topics (plus "Goodbye"), so several quests, a skill teacher and an
 explicit quest offer can share one NPC. Picking a topic runs its handler, a scheduled
 server script that drives the conversation line by line. When the handler
@@ -178,7 +177,7 @@ returns, the player is back at the topic menu.
 
 For dialogue that belongs to a quest, use `addQuestDialogueTopic` or pass the
 quest ID as an optional seventh parameter to `addDialogueTopic` instead of
-managing a quest marker yourself. It makes the same topic available through
+without managing a marker yourself. It makes the same topic available through
 the normal dialogue menu and automatically shows the quest sphere while the
 topic is registered:
 
@@ -228,7 +227,7 @@ starts a quest through accept/decline.
   Put audio (`.ogg`, `.wav`, `.wss`) in `quests\<id>\audio\`; the build copies it
   to `rpg\generated\audio\<id>\`. The build wipes and recreates that folder.
 
-Who sees what: the player who used "Talk" gets the dialogue window and makes
+Who sees what: the player who used "Interact" gets the dialogue window and makes
 the choices. Every other player sees speaker lines and the chosen answers as
 subtitles above the HUD and hears the voice lines. Only one conversation per
 NPC and per player at a time ("They are busy talking right now").
@@ -278,7 +277,6 @@ manifest `briefing`, asks accept/decline, starts the quest and closes the dialog
 on success. The floating quest sphere is automatic: it appears whenever at least
 one explicit quest-offer or quest-dialogue topic registered on that object and
 is removed when no quest-specific dialogue remains registered. Quest
-authors do not call `createQuestMarker` or `removeQuestMarker` for quest topics.
 Passing `_allowDecline` as `false` shows only the accept choice. A declined
 offer calls `RPG_fnc_cancelQuestOffer`, persists `"canceled"`, removes the
 offer topic, and closes the dialogue without failure UI. Because cancellation

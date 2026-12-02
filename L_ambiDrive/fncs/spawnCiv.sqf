@@ -27,7 +27,21 @@ _civ setSkill 0;	// Set skill to 0, saves performance :)
 _civ disableAI "RADIOPROTOCOL";
 _civ disableAI "COVER";
 _civ disableAI "AUTOTARGET";
+_civ disableAI "FSM";
+_civ allowFleeing 0;
+_civ setCombatMode "BLUE";
 
+_civ addEventHandler ["GetOutMan", {
+	params ["_unit", "_role", "_vehicle", "_turret"];
+	private _index = L_ambiDrive_civs find _unit;
+	if (_index >= 0) then {L_ambiDrive_civs deleteAt _index};
+	if (!isNull _unit) then {deleteVehicle _unit};
+	[_vehicle] spawn {
+		params ["_vehicle"];
+		sleep L_ambiDrive_exitCleanupSeconds;
+		if (!isNull _vehicle) then {deleteVehicle _vehicle};
+	};
+}];
 [_civ] joinSilent grpNull;
 deleteGroup _grp;
 L_ambiDrive_civs pushBack _civ;

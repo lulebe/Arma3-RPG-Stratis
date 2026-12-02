@@ -29,8 +29,8 @@ if ((RPG_questSpawnSetStates getOrDefault [_stateKey, "available"]) isEqualTo "s
 };
 
 private _spawnSet = _spawnSets select _spawnSetIndex;
-private _layerId = _spawnSet select 1;
-private _layerWhitelist = if (_layerId isEqualType 0 && {_layerId < 0}) then {[]} else {[_layerId]};
+private _layerName = _spawnSet select 1;
+private _layerWhitelist = [_layerName];
 RPG_questSpawnSetStates set [_stateKey, "spawned"];
 
 private _export = compile (preprocessFileLineNumbers (_definition select 7));

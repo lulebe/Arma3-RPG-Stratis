@@ -25,4 +25,7 @@ _object setVariable ["RPG_interactions", _options, true];
 private _handlers = _object getVariable ["RPG_interactionHandlers", createHashMap];
 _handlers set [_optionId, [_handler, _args]];
 _object setVariable ["RPG_interactionHandlers", _handlers];
+[_object] call RPG_fnc_createInteractionMarker;
+
+[_object] remoteExecCall ["RPG_fnc_refreshInteractionHoldAction", 0, _object];
 true

@@ -36,11 +36,13 @@ if ((time > L_ambiDrive_nextSpawn) && {L_ambiDrive_enabled}) then {
 				_car setDir _spawnDir;
 				_civ moveinDriver _car;
 
-				_civ allowDamage true;
 				_civ limitSpeed 60;
 				_car limitSpeed 60;
 				
 				_civ setVariable ["L_ambiDrive_civManagerArray",[time,time,(getPosATL _civ),(getPosATL _car),0,_car,0,[0,0,0]]];
+				_civ setVariable ["L_ambiDrive_lastProgressCheckAt", time];
+				_civ setVariable ["L_ambiDrive_lastProgressPos", getPosATL _car];
+				_civ setVariable ["L_ambiDrive_exitCleanupAt", 0];
 				[L_ambiDrive_fnc_civManager, [_civ], 0.5] call CBA_fnc_waitAndExecute;
 
 			};

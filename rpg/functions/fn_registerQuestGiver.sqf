@@ -64,5 +64,4 @@ private _uniqueQuestIds = _questIds arrayIntersect _questIds;
     [_giver, _questId, "", _allowDecline] call RPG_fnc_addQuestOfferTopic;
 } forEach _uniqueQuestIds;
 
-[] call RPG_fnc_refreshQuestOfferMarkers;
 [true, count _uniqueQuestIds]

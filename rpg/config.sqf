@@ -1,8 +1,6 @@
 RPG_maxActiveQuests = 3;
 
-// Interaction: key is the player's "User Action" slot (Controls > Custom). No default key is bound.
-RPG_interactAction = "User1";
-RPG_interactActionName = "Use Action 1";
+// Interaction
 RPG_interactDistance = 3;
 RPG_stateSchemaVersion = 4;
 RPG_saveDebounceSeconds = 2;
@@ -26,25 +24,24 @@ RPG_fatigueReductionPerStrengthRank = 0.05;
 RPG_maxSkillFatigueReduction = 0.75;
 RPG_weaponSkillOverrides = createHashMapFromArray [];
 
-// Ambient civilians (server). The count is hard-limited to 20 in code.
+// Ambient civilians (server).
 RPG_civilianEnabled = true;
-RPG_civilianMaxCount = 16;
+RPG_civilianMaxCount = 30;
 RPG_civilianTickSeconds = 4;
-RPG_civilianSpawnMinDistance = 120;
+RPG_civilianSpawnMinDistance = 100;
 RPG_civilianSpawnMaxDistance = 300;
 RPG_civilianDespawnDistance = 450;
-RPG_civilianWanderChance = 0.66;
+RPG_civilianWanderChance = 0.6;
 RPG_civilianWanderRadius = 150;
 RPG_civilianWaitMin = 8;
 RPG_civilianWaitMax = 40;
-RPG_civilianQuestChance = 0.25;
-RPG_civilianMaxQuestGivers = 3;
+RPG_civilianQuestChance = 0.1;
 RPG_civilianClasses = [
     "C_man_1", "C_man_polo_1_F", "C_man_polo_2_F", "C_man_polo_3_F",
     "C_man_polo_4_F", "C_man_polo_5_F", "C_man_polo_6_F", "C_man_shorts_1_F",
     "C_man_shorts_2_F", "C_man_hunter_1_F", "C_Man_casual_1_F", "C_Man_casual_2_F"
 ];
-RPG_questMarkerColor = [1, 0.8, 0.1];
+RPG_interactionMarkerColor = [1, 0.8, 0.1];
 
 // Skill definitions: [skillId, maxRank, prerequisiteSkillIds]. Prices live in RPG_skillCosts.
 RPG_skillDefinitions = [

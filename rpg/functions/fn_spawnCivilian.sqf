@@ -39,7 +39,7 @@ _civilian setVariable ["RPG_civilianHome", _position];
 
 if (_offersQuest) then {
     _civilian setVariable ["RPG_civilianOffersQuest", true, true];
-    [_civilian] call RPG_fnc_createQuestMarker;
+    [_civilian] call RPG_fnc_registerCivilianQuestGiver;
 };
 
 _civilian

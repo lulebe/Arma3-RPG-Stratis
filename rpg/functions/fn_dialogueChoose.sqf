@@ -30,6 +30,6 @@ if (_optionId isEqualTo "__resync") exitWith {
 };
 
 private _option = (_session get "options") findIf {(_x select 0) isEqualTo _optionId && {_x select 2}};
-if (_option >= 0 && {!(_session containsKey "answer")}) then {
+if (_option >= 0 && {!("answer" in _session)}) then {
     _session set ["answer", _optionId];
 };

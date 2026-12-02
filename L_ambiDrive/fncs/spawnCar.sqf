@@ -20,5 +20,10 @@ params [
 private _type 		= L_ambiDrive_carClasses call BIS_fnc_selectRandom;
 private _car 		= _type createVehicle _spawnPos;
 _car allowCrewInImmobile true;
+_car lock 2;
+clearItemCargoGlobal _car;
+clearMagazineCargoGlobal _car;
+clearWeaponCargoGlobal _car;
+clearBackpackCargoGlobal _car;
 
 _car;

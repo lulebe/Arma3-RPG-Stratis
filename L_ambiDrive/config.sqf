@@ -16,3 +16,8 @@ L_ambiDrive_maxElevationDifference   = 2000;	// At which height the maximum mult
 	
 /* Enabled from the start? True = Yes, False = No */
 L_ambiDrive_enabled = true;
+
+/* RPG stuck/exit cleanup */
+L_ambiDrive_stuckCheckSeconds = 20;
+L_ambiDrive_stuckDistance = 2;
+L_ambiDrive_exitCleanupSeconds = 60;

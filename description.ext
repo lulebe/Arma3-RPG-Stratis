@@ -804,19 +804,6 @@ class RscTitles
                 colorText[] = {0.96, 0.91, 0.73, 1};
                 text = "FREE ROAM";
             };
-            class HUDInteractPrompt: RPG_RscText
-            {
-                idc = 9110;
-                x = safezoneX;
-                y = safezoneY + safezoneH * 0.935;
-                w = safezoneW * 0.3;
-                h = safezoneH * 0.03;
-                sizeEx = 0.034;
-                font = "RobotoCondensedBold";
-                colorText[] = {0.98, 0.9, 0.55, 1};
-                colorBackground[] = {0, 0, 0, 0};
-                text = "";
-            };
             class HUDSubtitle: RPG_RscStructuredText
             {
                 idc = 9120;
@@ -950,7 +937,6 @@ class CfgFunctions
             class addQuestOfferTopic {};
             class addQuestDialogueTopic {};
             class removeQuestDialogueTopic {};
-            class refreshQuestOfferMarkers {};
             class registerQuestGiver {};
             class questStartResult {};
             class spawnQuestSet {};
@@ -964,8 +950,10 @@ class CfgFunctions
             class findCivilianSpawn {};
             class updateCivilians {};
             class persistCivilian {};
-            class createQuestMarker {};
-            class removeQuestMarker {};
+            class endCivilianPersistence {};
+            class registerCivilianQuestGiver {};
+            class createInteractionMarker {};
+            class removeInteractionMarker {};
             class completeQuest {};
             class failQuest {};
             class mapToPairs {};
@@ -1013,8 +1001,9 @@ class CfgFunctions
             class addPlayerMenuAction {};
             class addInteractionOption {};
             class removeInteractionOption {};
+            class refreshInteractionHoldAction {};
+            class initInteractionHoldActions {};
             class requestInteraction {};
-            class initInteraction {};
             class useInteraction {};
             class triggerInteraction {};
             class chooseInteraction {};
@@ -1099,6 +1088,10 @@ class CfgRemoteExec
         class RPG_fnc_requestInteraction
         {
             allowedTargets = 2;
+        };
+        class RPG_fnc_refreshInteractionHoldAction
+        {
+            allowedTargets = 0;
         };
         class RPG_fnc_questStartResult
         {

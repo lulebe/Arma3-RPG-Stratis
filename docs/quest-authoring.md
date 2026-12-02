@@ -41,13 +41,13 @@ Example manifest:
   "xpReward": 100,
   "moneyReward": 250,
   "spawnSets": [
-    { "id": "bootstrap", "layer": 0, "trigger": "" },
+    { "id": "bootstrap", "layer": "bootstrap", "trigger": "" },
     {
       "id": "main",
-      "layer": 1,
+      "layer": "[def] main",
       "trigger": "RPG_quest_rescue_contact_area"
     },
-    { "id": "pickup", "layer": 2, "trigger": "" }
+    { "id": "pickup", "layer": "pickup", "trigger": "" }
   ]
 }
 ```
@@ -70,10 +70,8 @@ money rewards when the quest completes. There is no per-quest reward policy.
 4. Put assets needed before entering the main area (for example, a pickup
    vehicle) in their own layer. Give that layer an empty `trigger` for immediate
    creation, or a separate quest-prefixed trigger if it should be deferred.
-5. In `spawnSets`, use the exact layer value tested by the exported SQF's
-   `_layerWhiteList`. Eden exports may test numeric IDs (for example,
-   `9 in _layerWhiteList`) or layer names (for example,
-   `"bootstrap" in _layerWhiteList`); use the matching JSON number or string.
+5. In `spawnSets`, use the exact exported Eden layer name tested by the
+   `_layerWhiteList` check (for example, `"bootstrap"` or `"[def] main"`).
    An empty trigger means the layer is spawned when the quest starts. A named
    trigger means it is spawned after that trigger activates.
 6. Configure trigger activation and conditions in Eden. The runtime preserves
@@ -108,7 +106,7 @@ NPC in the persistent campaign mission, or create one from the quest's
 [this, ["lurpg_quest_stratis_kh1"]] call RPG_fnc_registerQuestGiver;
 ```
 
-Players near the giver can talk to it (interaction key); each quest it offers is a
+Players near the giver can interact with it (interaction key); each quest it offers is a
 dialogue topic "Operation: <name>" where the NPC says the manifest `briefing` and
 the player accepts or declines (see the Dialogue system in `runtime-api.md`). The
 server then applies the normal quest
@@ -208,7 +206,7 @@ Passing `false` as the fourth argument makes the offer accept-only:
 ```
 
 Quest offer topics work on non-humans too: documents, vehicles and props are
-valid source objects. They add the normal "Talk" dialogue interaction. A quest
+valid source objects. They add the normal "Interact" dialogue interaction. A quest
 script can also call `_source` through a custom interaction handler and then
 `[_source, _player] call RPG_fnc_startDialogue` to open the same offer directly.
 

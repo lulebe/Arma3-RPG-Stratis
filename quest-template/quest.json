@@ -10,17 +10,17 @@
   "spawnSets": [
     {
       "id": "bootstrap",
-      "layer": 0,
+      "layer": "bootstrap",
       "trigger": ""
     },
     {
       "id": "main",
-      "layer": 1,
+      "layer": "main",
       "trigger": "RPG_quest_replace_me_area"
     },
     {
       "id": "pickup",
-      "layer": 2,
+      "layer": "pickup",
       "trigger": ""
     }
   ]

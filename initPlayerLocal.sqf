@@ -12,7 +12,7 @@ call compile preprocessFileLineNumbers "rpg\generated\questRegistry.sqf";
 [] spawn {
     waitUntil {!isNull player};
     [] call RPG_fnc_addPlayerMenuAction;
-    call RPG_fnc_initInteraction;
+    call RPG_fnc_initInteractionHoldActions;
     [player] call RPG_fnc_initMedicalUnit;
     [player] call RPG_fnc_initSkillSystem;
     call RPG_fnc_initHud;

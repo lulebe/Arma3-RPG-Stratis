@@ -1,5 +1,5 @@
-// Server: starts a conversation between a player and an NPC. Used by the "Talk"
-// interaction that RPG_fnc_addDialogueTopic adds. The conversation always begins
+// Server: starts a conversation between a player and an object. Used by the
+// "Interact" option that RPG_fnc_addDialogueTopic adds. The conversation always begins
 // with a menu of the NPC's currently available topics.
 params [["_npc", objNull, [objNull]], ["_player", objNull, [objNull]]];
 

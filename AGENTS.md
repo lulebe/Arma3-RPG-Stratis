@@ -87,11 +87,11 @@ update the builder and every `select N` consumer** (`fn_startQuest`,
 client code).
 
 **Spawn sets.** A manifest spawn set is `{ id, layer, trigger }`. `layer` is an
-Eden layer **numeric ID or layer name string**, whichever the export's
-whitelist check uses (e.g. `"bootstrap"`, `"[def] main"`). An empty `trigger`
+Eden **layer name string** from the export whitelist check (e.g. `"bootstrap"`,
+`"[def] main"`). An empty `trigger`
 spawns when the quest starts; a named trigger (placed in the bootstrap layer)
-spawns that set when a player enters it. The export is called with a layer
-whitelist, which is how the runtime spawns one layer at a time. Do not put
+spawns that set when a player enters it. The export is called with a named
+layer whitelist, which is how the runtime spawns one Eden layer at a time. Do not put
 player units in a quest export (`selectPlayer` is rejected).
 
 **Quest lifecycle.** States: `available`, `active`, `completed`, `failed`,
@@ -131,9 +131,9 @@ NPCs (`RPG_fnc_registerSkillTeacher`), never in the Hub. Skill effects
 functions; ranks: driving/piloting 1 = driver/pilot, 2 = gunner/commander,
 3 = engineer; endurance/strength reduce fatigue.
 
-**Interaction.** One key (vanilla "Use Action 1" slot, no default binding, no
-CBA) interacts with the nearest object that has options in the public variable
-`RPG_interactions`. Add options on the server with
+**Interaction.** Objects get a 1-second Arma hold action through
+`RPG_fnc_addInteractionOption`; no custom interaction hotkey or CBA is used.
+Options live in the public variable `RPG_interactions`. Add options on the server with
 `RPG_fnc_addInteractionOption` (handler gets `[object, player, args]`, e.g. a
 document's quest ID). Do not add new `addAction` scroll-menu entries for NPCs.
 
@@ -162,18 +162,21 @@ the screen centre, no "website" feel**. Avoid aligning text with spaces; use
 real controls.
 
 **Ambient civilians.** `RPG_fnc_initCivilians` runs a single server loop that
-spawns up to 16 (hard cap 20) lightweight agent civilians near players out of
+spawns up to `RPG_civilianMaxCount` lightweight agent civilians near players out of
 sight, makes about two thirds wander between houses, despawns far ones, and
-flags a share of standing ones as quest sources with a floating sphere
-(`RPG_fnc_createQuestMarker`). They are intentionally **not** linked to authored
+flags a share of standing ones as quest sources with a generic interaction
+floating sphere. They are intentionally **not** linked to authored
 quests; a future random-quest generator and conversation system will use the
 flag and `RPG_fnc_persistCivilian`.
-Runtime civilian quests are not recreated from world state after load. Existing
-savegame-loaded civilian units are detected and remain until normal distance
-maintenance removes them.
-Authored quest-offer and quest-dialogue topics use
-`RPG_fnc_createQuestMarker` automatically and remove it when no quest-specific
-dialogue remains visible.
+Runtime civilian quests are not recreated from world state after load.
+`RPG_fnc_persistCivilian` and `RPG_fnc_endCivilianPersistence` are opt-in hooks
+for future civilian quest logic; they are not called automatically. Quest giver
+civilians normally remain ambient until an accepted quest opts the civilian into
+persistence, which ends on completed/canceled/failed quest outcomes.
+Existing savegame-loaded civilian units are detected and remain until normal
+distance maintenance removes them unless explicitly made persistent.
+Quest-offer and quest-dialogue topics use the generic interaction system.
+Markers appear and disappear with interaction options, never with direct marker calls.
 
 ## Conventions
 

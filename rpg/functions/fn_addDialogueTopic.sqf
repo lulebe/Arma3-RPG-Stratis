@@ -1,5 +1,5 @@
-// Server: adds (or replaces) a dialogue topic on an NPC. The NPC gets a "Talk"
-// interaction; talking always starts with a menu of the topics whose condition
+// Server: adds (or replaces) a dialogue topic on an object. The object gets an
+// "Interact" interaction; use starts a menu of the topics whose condition
 // currently holds. Topics are not saved: register them from the quest's init.sqf.
 //   _topicId   : unique per NPC.
 //   _label     : text of the menu entry.
@@ -40,10 +40,9 @@ if (_questId isNotEqualTo "") then {
         _sources pushBack _npc;
         missionNamespace setVariable ["RPG_questDialogueSources", _sources];
     };
-    [] call RPG_fnc_refreshQuestOfferMarkers;
 };
 
-[_npc, "talk", "Talk", {
+[_npc, "interact", "Interact", {
     params ["_npc", "_player"];
     [_npc, _player] call RPG_fnc_startDialogue;
 }] call RPG_fnc_addInteractionOption;

@@ -8,7 +8,7 @@ mission with the dependency-free Windows PowerShell builder.
 
 1. Copy `quest-template` into a uniquely named folder under `quests`.
 2. Set the manifest `id` to the folder name and configure requirements,
-   campaign progress, reward values, spawn sets, and Eden layer IDs or names.
+   campaign progress, reward values, spawn sets, and Eden layer names.
 3. In Eden, author AI-only quest assets in layers. Do not place Player/Playable
    units. Use a quest-prefixed variable name for each trigger, such as
    `RPG_quest_rescue_contact_area`.
@@ -19,7 +19,7 @@ mission with the dependency-free Windows PowerShell builder.
    Eden/Arma. Rebuild whenever a manifest or export changes.
 
 The builder checks package structure, manifest fields, quest dependencies,
-layer IDs, trigger names, reward values, cycles, and `selectPlayer`. It cannot
+layer names, trigger names, reward values, cycles, and `selectPlayer`. It cannot
 sandbox or prove the safety of downloaded SQF. Inspect and trust packages
 before building. See [Quest Authoring](docs/quest-authoring.md) for the full
 package/runtime contract and [Core Runtime API](docs/runtime-api.md) for

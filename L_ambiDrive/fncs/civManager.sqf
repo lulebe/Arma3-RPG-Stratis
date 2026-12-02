@@ -17,6 +17,7 @@ params [
 	"_civ"
 ];
 private _varArray = _civ getVariable ["L_ambiDrive_civManagerArray",[]];
+if (isNull _civ || {_varArray isEqualTo []}) exitWith {};
 _varArray params [
 	"_lastCheck",
 	"_spawnTime",
@@ -28,8 +29,15 @@ _varArray params [
 	"_goalPos"
 ];
 
+if (isNull _car) exitWith {
+	private _index = L_ambiDrive_civs find _civ;
+	if (_index >= 0) then {L_ambiDrive_civs deleteAt _index};
+	deleteVehicle _civ;
+};
+
 private _delay = 2.5;
 private _timeSinceSpawn = time - _spawnTime;
+private _removed = false;
 
 // Check if object(s) should be deleted
 if ((time - _lastCheck) >= 5) then {
@@ -39,11 +47,12 @@ if ((time - _lastCheck) >= 5) then {
 			private _deleteArray = [[_civ], [_civ, _car]] select ((_civ distance _car) <= 200);
 			private _grp = group _civ;
 			private _index = L_ambiDrive_civs find _civ;
-			L_ambiDrive_civs deleteAt _index;
+			if (_index >= 0) then {L_ambiDrive_civs deleteAt _index};
 			_deleteArray apply {
 				deleteVehicle _x;
 			};
 			deleteGroup _grp;
+			_removed = true;
 		};
 	} else {
 		if ([_car] call L_ambiDrive_fnc_deleteCheck) then {
@@ -54,7 +63,45 @@ if ((time - _lastCheck) >= 5) then {
 };
 
 
-if (alive _civ || alive _car) then {
+if (!_removed && {alive _civ || alive _car}) then {
+	if (alive _car) then {
+		private _checkAt = _civ getVariable ["L_ambiDrive_lastProgressCheckAt", time];
+		if ((time - _checkAt) >= L_ambiDrive_stuckCheckSeconds) then {
+			private _lastPos = _civ getVariable ["L_ambiDrive_lastProgressPos", getPosATL _car];
+			if ((getPosATL _car) distance _lastPos < L_ambiDrive_stuckDistance) then {
+				private _index = L_ambiDrive_civs find _civ;
+				if (_index >= 0) then {L_ambiDrive_civs deleteAt _index};
+				deleteVehicleCrew _car;
+				deleteVehicle _car;
+				_removed = true;
+			};
+			if (!_removed) then {
+				_civ setVariable ["L_ambiDrive_lastProgressCheckAt", time];
+				_civ setVariable ["L_ambiDrive_lastProgressPos", getPosATL _car];
+			};
+		};
+	};
+
+	if (!_removed && {!alive _civ || {vehicle _civ isNotEqualTo _car}}) then {
+		private _cleanupAt = _civ getVariable ["L_ambiDrive_exitCleanupAt", 0];
+		if (_cleanupAt isEqualTo 0) then {
+			_cleanupAt = time + L_ambiDrive_exitCleanupSeconds;
+			_civ setVariable ["L_ambiDrive_exitCleanupAt", _cleanupAt];
+		};
+		if (time >= _cleanupAt) then {
+			private _index = L_ambiDrive_civs find _civ;
+			if (_index >= 0) then {L_ambiDrive_civs deleteAt _index};
+			if (!isNull _civ) then {
+				deleteVehicle _civ;
+			};
+			if (!isNull _car) then {
+				deleteVehicle _car;
+			};
+			_removed = true;
+		};
+	};
+
+	if (!_removed) then {
 	/* Check if the civilian is alive and if so, check if it needs a waypoint (0) or is moving (1) */
 	if (alive _civ) then {
 		// Status 0 = Searching, Status 1 = moving to goal
@@ -99,6 +146,7 @@ if (alive _civ || alive _car) then {
 	
 	_civ setVariable ["L_ambiDrive_civManagerArray",[_lastCheck,_spawnTime,_spawnPos,_lastPosCar,_lastUnstuckTry,_car,_status,_goalPos]];
 	[L_ambiDrive_fnc_civManager, [_civ], _delay] call CBA_fnc_waitAndExecute;
+	};
 };
 
 

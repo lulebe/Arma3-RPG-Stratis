@@ -20,7 +20,6 @@ private _moneyReward = _definition select 6;
 RPG_questStates set [_questId, "completed"];
 [_questId] call RPG_fnc_cleanupQuest;
 RPG_campaignProgress = RPG_campaignProgress + _progressReward;
-[] call RPG_fnc_refreshQuestOfferMarkers;
 
 private _rewardCharacters = [];
 {

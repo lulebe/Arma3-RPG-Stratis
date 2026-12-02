@@ -1,5 +1,5 @@
-// Client: runs the interaction key press on the current target.
-private _target = RPG_interactTarget;
+// Client: runs the completed hold-action interaction for a target.
+params [["_target", objNull, [objNull]]];
 if (isNull _target) exitWith {};
 
 private _options = _target getVariable ["RPG_interactions", []];

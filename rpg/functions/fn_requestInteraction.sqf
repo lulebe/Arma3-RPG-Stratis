@@ -24,7 +24,7 @@ if (
     {!alive _playerUnit} ||
     {_playerUnit getVariable ["RPG_isDowned", false]} ||
     {isNull _object} ||
-    {(_playerUnit distance _object) > 4} ||
+    {(_playerUnit distance _object) > RPG_interactDistance} ||
     {_object isKindOf "CAManBase" && {!alive _object}}
 ) exitWith {};
 

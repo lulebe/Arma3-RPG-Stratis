@@ -25,7 +25,7 @@ if (_definitionIndex < 0) exitWith {
 
 private _spawnSets = (RPG_questDefinitions select _definitionIndex) select 8;
 {
-    _x params ["_spawnSetId", "_layerId", "_configuredTrigger"];
+    _x params ["_spawnSetId", "_layerName", "_configuredTrigger"];
     if (_configuredTrigger isEqualTo _triggerName) then {
         [_questId, _spawnSetId] call RPG_fnc_spawnQuestSet;
     };

@@ -26,5 +26,4 @@ diag_log format [
     _characterId
 ];
 [] call RPG_fnc_markCampaignDirty;
-[] call RPG_fnc_refreshQuestOfferMarkers;
 [true, "canceled"]

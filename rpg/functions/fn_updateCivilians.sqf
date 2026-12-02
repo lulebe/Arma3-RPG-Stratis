@@ -6,20 +6,22 @@ private _players = allPlayers select {alive _x};
     private _civilian = _x;
     private _inDialogue = !isNull _civilian && {(_civilian getVariable ["RPG_dialogueSession", 0]) isEqualType createHashMap};
     private _remove = isNull _civilian || {!alive _civilian} || {
-        !_inDialogue &&
+        !(_civilian getVariable ["RPG_civilianPersistent", false]) &&
+        {!_inDialogue} &&
         {(_players findIf {(_x distance2D _civilian) <= RPG_civilianDespawnDistance}) < 0}
     };
 
     if (_remove) then {
         if (!isNull _civilian) then {
-            [_civilian] call RPG_fnc_removeQuestMarker;
+            [_civilian] call RPG_fnc_removeInteractionMarker;
             deleteVehicle _civilian;
         };
         RPG_civilians set [_forEachIndex, objNull];
     } else {
         if (!alive _civilian && {_civilian getVariable ["RPG_civilianOffersQuest", false]}) then {
             _civilian setVariable ["RPG_civilianOffersQuest", false, true];
-            [_civilian] call RPG_fnc_removeQuestMarker;
+            [_civilian] call RPG_fnc_removeInteractionMarker;
+            [_civilian, "civilianquest:work"] call RPG_fnc_removeDialogueTopic;
         };
 
         if (alive _civilian && {!_inDialogue} && {_civilian getVariable ["RPG_civilianWander", false]}) then {
@@ -40,13 +42,13 @@ private _players = allPlayers select {alive _x};
                     private _houses = (nearestTerrainObjects [
                         _civilian, ["BUILDING", "HOUSE"], RPG_civilianWanderRadius, false, true
                     ]) select {
-                        (_x distance2D _civilian) > 20 && {count (_x buildingPos -1) > 0}
+                        (_x distance2D _civilian) > 20
                     };
                     private _target = [];
                     if (_houses isNotEqualTo []) then {
                         private _house = selectRandom _houses;
-                        _target = (_house getPos [((boundingBoxReal _house) select 2) * 0.6 + 3, random 360])
-                            findEmptyPosition [0, 4, "C_man_1"];
+                        _target = (_house getPos [random [5, 8, 12], random 360])
+                            findEmptyPosition [0, 8, "C_man_1"];
                     };
                     if (_target isNotEqualTo []) then {
                         _civilian moveTo _target;

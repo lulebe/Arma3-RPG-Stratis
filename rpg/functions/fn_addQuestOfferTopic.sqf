@@ -38,5 +38,4 @@ if (!(_source in _sources)) then {
     missionNamespace setVariable ["RPG_questDialogueSources", _sources];
 };
 
-[] call RPG_fnc_refreshQuestOfferMarkers;
 [true, _questId]

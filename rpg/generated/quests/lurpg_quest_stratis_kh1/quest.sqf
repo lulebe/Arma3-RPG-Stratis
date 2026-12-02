@@ -199,13 +199,13 @@ if (_layer8) then {
 	_this setVectorDirAndUp [[0,1,0],[0,0,1]];
 	[_this, 0] remoteExec ['setFeatureType', 0, _this];
 	_this enableSimulation false;
-	_this allowdamage false;;
-	_this enablestamina false;;
+	_this allowdamage false;
+	_this enablestamina false;
 	[_this, false] remoteExec ['allowSprint', _this];
 	if (!is3DEN && !isMultiplayer) then {_this setVariable ['ENH_SPR_Tickets', 0]};
-	_this setname "Dimitiros Maras";;
-	_this setface "GreekHead_A3_04";;
-	_this setspeaker "Male03GRE";;
+	_this setname "Dimitiros Maras";
+	_this setface "GreekHead_A3_04";
+	_this setspeaker "Male03GRE";
 	_this setpitch 1.04;;
 	if (0.5 != 0.5) then {[_this, ['aimingShake', 0.5]] remoteExec ['setSkill', _this]};
 	if (0.5 != 0.5) then {[_this, ['aimingSpeed', 0.5]] remoteExec ['setSkill', _this]};

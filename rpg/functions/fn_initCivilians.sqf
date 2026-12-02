@@ -24,7 +24,7 @@ private _existingUnits = (allUnits + (entities "CAManBase") + agents);
                 !(_civilian getVariable ["RPG_civilianPersistent", false]) &&
                 {_civilian getVariable ["RPG_civilianOffersQuest", false]}
             ) then {
-                [_civilian] call RPG_fnc_createQuestMarker;
+                [_civilian] call RPG_fnc_registerCivilianQuestGiver;
             };
         };
     };
@@ -40,7 +40,7 @@ if (!RPG_civilianEnabled) exitWith {};
         if (_players isNotEqualTo []) then {
             call RPG_fnc_updateCivilians;
 
-            private _cap = RPG_civilianMaxCount min 20;
+            private _cap = RPG_civilianMaxCount;
             private _spawned = 0;
             while {
                 _spawned < 2 &&
@@ -55,12 +55,7 @@ if (!RPG_civilianEnabled) exitWith {};
                 private _wander = random 1 < RPG_civilianWanderChance;
                 private _offersQuest = false;
                 if (!_wander && {random 1 < RPG_civilianQuestChance}) then {
-                    private _giverCount = count (RPG_civilians select {
-                        alive _x &&
-                        {!(_x getVariable ["RPG_civilianPersistent", false])} &&
-                        {_x getVariable ["RPG_civilianOffersQuest", false]}
-                    });
-                    _offersQuest = _giverCount < RPG_civilianMaxQuestGivers;
+                    _offersQuest = true;
                 };
 
                 private _civilian = [_spot select 0, _spot select 1, _wander, _offersQuest] call RPG_fnc_spawnCivilian;

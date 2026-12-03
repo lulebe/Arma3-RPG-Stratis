@@ -1,4 +1,4 @@
-params [["_unit", objNull, [objNull]]];
+params [["_unit", objNull]];
 
 if (!hasInterface || {isNull _unit} || {!local _unit} || {!(_unit isEqualTo player)}) exitWith {};
 

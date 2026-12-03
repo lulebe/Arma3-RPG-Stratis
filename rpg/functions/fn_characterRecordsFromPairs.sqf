@@ -1,5 +1,5 @@
 // Converts snapshot character pairs back into in-memory record hashmaps.
-params [["_pairs", [], [[]]]];
+params [["_pairs", []]];
 
 private _characterStates = createHashMap;
 {

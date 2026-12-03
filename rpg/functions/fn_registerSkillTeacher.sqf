@@ -2,10 +2,7 @@
 // uses the standard skill-learning path (RPG_fnc_dialogueSkillTraining).
 //   [_teacher, ["driving", "stamina"]] call RPG_fnc_registerSkillTeacher
 // Registering again replaces the skills; an empty list removes the topic.
-params [
-    ["_teacher", objNull, [objNull]],
-    ["_skillIds", [], [[]]]
-];
+params [["_teacher", objNull], ["_skillIds", []]];
 
 if (!isServer) exitWith {
     [false, "Skill teachers can only be registered by the server."]

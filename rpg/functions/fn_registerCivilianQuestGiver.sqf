@@ -1,6 +1,6 @@
 // Server: gives an ambient civilian a dialogue topic and interaction source together.
 // The topic is a runtime placeholder until generated civilian quests are implemented.
-params [["_civilian", objNull, [objNull]]];
+params [["_civilian", objNull]];
 
 if (!isServer || {isNull _civilian}) exitWith {false};
 

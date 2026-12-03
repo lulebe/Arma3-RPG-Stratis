@@ -7,3 +7,4 @@ if (_characterId isNotEqualTo "") then {
 [] call RPG_fnc_addPlayerMenuAction;
 [_newUnit] call RPG_fnc_initMedicalUnit;
 [_newUnit] call RPG_fnc_initSkillSystem;
+[_newUnit] call RPG_fnc_refreshReviveHoldActions;

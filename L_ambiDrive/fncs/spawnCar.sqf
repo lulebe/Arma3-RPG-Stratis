@@ -13,9 +13,7 @@
 *	Example: 
 *   [_spawnPos] call L_ambiDrive_fnc_getRoadDir
 * =================================================*/
-params [
-	"_spawnPos"
-];
+params ["_spawnPos"];
 
 private _type 		= L_ambiDrive_carClasses call BIS_fnc_selectRandom;
 private _car 		= _type createVehicle _spawnPos;

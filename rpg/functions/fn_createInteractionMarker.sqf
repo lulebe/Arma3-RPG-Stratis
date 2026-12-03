@@ -1,5 +1,5 @@
 // Server: attaches the generic floating interaction sphere above an object.
-params [["_target", objNull, [objNull]], ["_height", 0.55, [0]]];
+params [["_target", objNull], ["_height", 0.55]];
 
 if (!isServer || {isNull _target}) exitWith { objNull };
 

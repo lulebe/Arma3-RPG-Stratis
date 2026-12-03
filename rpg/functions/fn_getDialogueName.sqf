@@ -1,6 +1,6 @@
 // Returns the name shown for a speaker: the "RPG_dialogueName" object variable
 // (public, set it for named characters) or the unit's own name.
-params [["_speaker", objNull, [objNull]]];
+params [["_speaker", objNull]];
 
 if (isNull _speaker) exitWith {""};
 private _name = _speaker getVariable ["RPG_dialogueName", ""];

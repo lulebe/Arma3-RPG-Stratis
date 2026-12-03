@@ -1,8 +1,4 @@
-params [
-    ["_category", "", [""]],
-    ["_event", [], [[]]],
-    ["_detailId", -1, [0]]
-];
+params [["_category", ""], ["_event", []], ["_detailId", -1]];
 
 if (!hasInterface || {count _event < 2}) exitWith {};
 private _display = uiNamespace getVariable ["RPG_display", displayNull];

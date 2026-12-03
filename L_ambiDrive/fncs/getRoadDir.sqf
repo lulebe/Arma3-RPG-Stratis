@@ -13,9 +13,7 @@
 *	Example: 
 *   [_road] call L_ambiDrive_fnc_getRoadDir
 * =================================================*/
-params [
-	"_road"
-];
+params ["_road"];
 
 private _connectedRoads = roadsConnectedTo _road;
 _connectedRoads params ["_nextRoad"];

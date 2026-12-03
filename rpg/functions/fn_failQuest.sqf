@@ -1,4 +1,4 @@
-params [["_questId", "", [""]]];
+params [["_questId", ""]];
 
 if (!isServer) exitWith {
     [false, "Quests can only be failed on the server."]

@@ -1,4 +1,4 @@
-params [["_target", objNull, [objNull]]];
+params [["_target", objNull]];
 
 if (!isServer || {isNull _target}) exitWith {};
 

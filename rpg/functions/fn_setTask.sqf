@@ -1,12 +1,4 @@
-params [
-    ["_taskId", "", [""]],
-    ["_title", "", [""]],
-    ["_description", "", [""]],
-    ["_state", "assigned", [""]],
-    ["_destination", [], [[]]],
-    ["_scope", "campaign", [""]],
-    ["_ownerId", "", [""]]
-];
+params [["_taskId", ""], ["_title", ""], ["_description", ""], ["_state", "assigned"], ["_destination", []], ["_scope", "campaign"], ["_ownerId", ""]];
 
 if (!isServer) exitWith {[false, "Tasks can only be changed by the server."]};
 if (_taskId isEqualTo "" || {_title isEqualTo ""}) exitWith {

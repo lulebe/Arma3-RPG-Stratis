@@ -7,11 +7,7 @@
 //   _prompt  : optional line shown above the options (e.g. the question).
 // Include [] call RPG_fnc_dialogueEndOption in the options to let the player end the
 // dialogue; picking it ends the dialogue and this function returns "".
-params [
-    ["_player", objNull, [objNull]],
-    ["_options", [], [[]]],
-    ["_prompt", "", [""]]
-];
+params [["_player", objNull], ["_options", []], ["_prompt", ""]];
 
 private _session = _player getVariable ["RPG_dialogueSession", 0];
 if !(_session isEqualType createHashMap) exitWith {""};

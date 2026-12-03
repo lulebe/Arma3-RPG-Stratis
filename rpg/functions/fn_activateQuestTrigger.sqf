@@ -1,8 +1,4 @@
-params [
-    ["_questId", "", [""]],
-    ["_triggerName", "", [""]],
-    ["_units", [], [[]]]
-];
+params [["_questId", ""], ["_triggerName", ""], ["_units", []]];
 
 if (!isServer) exitWith {};
 if ((RPG_questStates getOrDefault [_questId, "available"]) isNotEqualTo "active") exitWith {};

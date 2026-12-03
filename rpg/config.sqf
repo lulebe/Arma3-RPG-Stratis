@@ -2,16 +2,16 @@ RPG_maxActiveQuests = 3;
 
 // Interaction
 RPG_interactDistance = 3;
-RPG_stateSchemaVersion = 4;
+RPG_stateSchemaVersion = 5;
 RPG_saveDebounceSeconds = 2;
 RPG_xpPerLevel = 100;
 RPG_maxCharacterLevel = 50;
-RPG_nonExplosiveDamageMultiplier = 0.25;
-RPG_nonExplosiveDamageIncrementCap = 0.25;
-RPG_explosiveDamageMultiplier = 0.1;
-RPG_explosiveDamageIncrementCap = 0.2;
+RPG_nonExplosiveDamageMultiplier = 0.08;
+RPG_nonExplosiveDamageIncrementCap = 0.08;
+RPG_explosiveDamageMultiplier = 0.05;
+RPG_explosiveDamageIncrementCap = 0.1;
 RPG_downedDamageThreshold = 0.9;
-RPG_downedDurationSeconds = 120;
+RPG_downedDurationSeconds = 40;
 RPG_reviveBaseSeconds = 10;
 RPG_reviveMinimumSeconds = 2;
 RPG_reviveDistance = 3;
@@ -21,6 +21,7 @@ RPG_healthRegenAmount = 0.01;
 RPG_skillEffectInterval = 0.5;
 RPG_fatigueReductionPerStaminaRank = 0.1;
 RPG_fatigueReductionPerStrengthRank = 0.05;
+RPG_downedDurationIncreasePerStrengthRank = 20;
 RPG_maxSkillFatigueReduction = 0.75;
 RPG_weaponSkillOverrides = createHashMapFromArray [];
 
@@ -48,7 +49,7 @@ RPG_skillDefinitions = [
     ["driving", 3, []],
     ["piloting", 3, []],
     ["stamina", 5, []],
-    ["strength", 5, ["stamina"]],
+    ["strength", 5, []],
     ["medical", 3, []],
     ["rifles", 1, []],
     ["machineGuns", 1, []],

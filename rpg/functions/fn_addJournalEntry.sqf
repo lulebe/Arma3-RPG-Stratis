@@ -1,10 +1,4 @@
-params [
-    ["_entryId", "", [""]],
-    ["_title", "", [""]],
-    ["_text", "", [""]],
-    ["_scope", "campaign", [""]],
-    ["_ownerId", "", [""]]
-];
+params [["_entryId", ""], ["_title", ""], ["_text", ""], ["_scope", "campaign"], ["_ownerId", ""]];
 
 if (!isServer) exitWith {[false, "Journal entries can only be added by the server."]};
 if (_entryId isEqualTo "" || {_title isEqualTo ""}) exitWith {

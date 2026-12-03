@@ -1,4 +1,4 @@
-params [["_snapshot", [], [[]]]];
+params [["_snapshot", []]];
 
 if (remoteExecutedOwner > 0 && {remoteExecutedOwner isNotEqualTo 2}) exitWith {};
 if !(_snapshot isEqualType [] && {count _snapshot isEqualTo 10}) exitWith {
@@ -21,6 +21,7 @@ private _characterId = _snapshot select 7;
 if (_characterId isNotEqualTo "") then {
     RPG_clientCharacterId = _characterId;
     RPG_clientCharacterState = [_snapshot select 8] call RPG_fnc_characterRecordFromArray;
+    [player] call RPG_fnc_refreshReviveHoldActions;
 };
 
 RPG_clientStateReceived = true;

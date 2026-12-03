@@ -1,4 +1,4 @@
-params [["_skillId", "", [""]]];
+params [["_skillId", ""]];
 
 if (_skillId isEqualTo "") exitWith {0};
 

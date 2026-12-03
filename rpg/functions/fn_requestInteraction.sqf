@@ -1,9 +1,5 @@
 // Server: runs an interaction option requested by a player.
-params [
-    ["_object", objNull, [objNull]],
-    ["_optionId", "", [""]],
-    ["_localCaller", objNull, [objNull]]
-];
+params [["_object", objNull], ["_optionId", ""], ["_localCaller", objNull]];
 
 if (!isServer) exitWith {};
 

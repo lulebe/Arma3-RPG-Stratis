@@ -1,13 +1,7 @@
 // Server: creates a lightweight civilian agent. Returns the agent or objNull.
 // _offersQuest: marks the civilian as a quest source (floating sphere). Quest
 // content comes from the future random-quest generator, never authored quests.
-params [
-    ["_position", [0, 0, 0], [[]]],
-    ["_direction", 0, [0]],
-    ["_wander", false, [false]],
-    ["_offersQuest", false, [false]],
-    ["_class", "", [""]]
-];
+params [["_position", [0, 0, 0]], ["_direction", 0], ["_wander", false], ["_offersQuest", false], ["_class", ""]];
 
 if (!isServer) exitWith { objNull };
 

@@ -180,7 +180,9 @@ Markers appear and disappear with interaction options, never with direct marker 
 
 ## Conventions
 
-- SQF style: `params` with types and defaults, early `exitWith` guards,
+- SQF style: `params` entries use a name plus a default only, never a third
+  data-type array (for example use `["_unit", objNull]`, not
+  `["_unit", objNull, [objNull]]`); early `exitWith` guards,
   `isServer` checks at the top of server functions, no multiple-space
   alignment. Prefix all globals and functions with `RPG_`.
 - New runtime function: create `rpg\functions\fn_name.sqf`, add

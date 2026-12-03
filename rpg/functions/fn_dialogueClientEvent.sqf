@@ -1,7 +1,7 @@
 // Client: handles dialogue UI events sent by the server (RPG_fnc_dialogueBroadcast).
 // The player in the conversation gets the dialogue window; everyone else sees
 // subtitles. Voice files play for everyone.
-params [["_event", "", [""]], ["_data", []]];
+params [["_event", ""], ["_data", []]];
 
 if (!hasInterface) exitWith {};
 if (remoteExecutedOwner > 0 && {remoteExecutedOwner isNotEqualTo 2}) exitWith {};

@@ -1,4 +1,4 @@
-params [["_entryId", "", [""]]];
+params [["_entryId", ""]];
 
 if (!isServer) exitWith {[false, "Journal entries can only be changed by the server."]};
 if (_entryId isEqualTo "") exitWith {[false, "A journal entry id is required."]};

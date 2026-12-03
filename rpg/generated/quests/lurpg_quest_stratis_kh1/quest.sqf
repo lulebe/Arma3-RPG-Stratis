@@ -2,7 +2,7 @@
 
 ///////////////////////////////////////////////////////////////////////////////////////////
 // Init
-params [["_layerWhiteList",[],[[]]],["_layerBlacklist",[],[[]]],["_posCenter",[0,0,0],[[]]],["_dir",0,[0]],["_idBlacklist",[],[[]]]];
+params [["_layerWhiteList",[]], ["_layerBlacklist",[]], ["_posCenter",[0,0,0]], ["_dir",0], ["_idBlacklist",[]]];
 private _allWhitelisted = _layerWhiteList isEqualTo [];
 private _layerRoot = (_allWhitelisted || {true in _layerWhiteList}) && {!(true in _layerBlackList)};
 private _layer9 = (_allWhitelisted || {"bootstrap" in _layerWhiteList}) && {!("bootstrap" in _layerBlackList)};

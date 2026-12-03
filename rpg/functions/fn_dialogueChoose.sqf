@@ -1,6 +1,6 @@
 // Server: receives the answer a player clicked in the dialogue window.
 // "__resync" asks for the window to be rebuilt after it was closed unexpectedly.
-params [["_optionId", "", [""]], ["_localCaller", objNull, [objNull]]];
+params [["_optionId", ""], ["_localCaller", objNull]];
 
 if (!isServer) exitWith {};
 

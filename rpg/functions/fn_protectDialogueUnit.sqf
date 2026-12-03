@@ -1,6 +1,6 @@
 // Freezes and protects a player or quest source during a dialogue, or restores it.
 // Works for NPC units, vehicles and other objects. Dispatches to the unit locality.
-params [["_unit", objNull, [objNull]], ["_on", true, [true]]];
+params [["_unit", objNull], ["_on", true]];
 
 if (isNull _unit) exitWith {};
 if (!local _unit) exitWith {

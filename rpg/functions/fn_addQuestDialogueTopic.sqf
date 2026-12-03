@@ -3,14 +3,7 @@
 // must add/remove it when the offer or dialogue stage is appropriate.
 //   [_source, _questId, _topicId, _label, _handler, _args]
 //       call RPG_fnc_addQuestDialogueTopic
-params [
-    ["_source", objNull, [objNull]],
-    ["_questId", "", [""]],
-    ["_topicId", "", [""]],
-    ["_label", "", [""]],
-    ["_handler", {}, [{}]],
-    ["_args", []]
-];
+params [["_source", objNull], ["_questId", ""], ["_topicId", ""], ["_label", ""], ["_handler", {}], ["_args", []]];
 
 if (!isServer) exitWith {[false, "Quest dialogue topics must be registered on the server."]};
 if (isNull _source) exitWith {[false, "A dialogue source is required."]};

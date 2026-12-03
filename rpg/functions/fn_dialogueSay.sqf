@@ -9,12 +9,7 @@
 //               it from the text length. Set it to the voice file's length when
 //               a sound is given.
 // Scheduled code waits for the duration; called unscheduled it only displays.
-params [
-    ["_speaker", objNull, [objNull]],
-    ["_text", "", [""]],
-    ["_sound", "", [""]],
-    ["_duration", -1, [0]]
-];
+params [["_speaker", objNull], ["_text", ""], ["_sound", ""], ["_duration", -1]];
 
 if (!isServer || {isNull _speaker} || {_text isEqualTo ""}) exitWith {};
 

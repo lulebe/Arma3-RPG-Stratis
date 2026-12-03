@@ -12,9 +12,7 @@
 *	Example:
 */
 
-params [
-	"_searchPos"
-];
+params ["_searchPos"];
 private _tempArray  = [];
 private _road 		= objNull;
 private _roadList = {

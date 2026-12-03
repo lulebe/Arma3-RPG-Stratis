@@ -13,21 +13,10 @@
 *	Example: 
 *   call L_ambiDrive_fnc_civManager
 * =================================================*/
-params [
-	"_civ"
-];
+params ["_civ"];
 private _varArray = _civ getVariable ["L_ambiDrive_civManagerArray",[]];
 if (isNull _civ || {_varArray isEqualTo []}) exitWith {};
-_varArray params [
-	"_lastCheck",
-	"_spawnTime",
-	"_spawnPos",
-	"_lastPosCar",
-	"_lastUnstuckTry",
-	"_car",
-	"_status",
-	"_goalPos"
-];
+_varArray params ["_lastCheck", "_spawnTime", "_spawnPos", "_lastPosCar", "_lastUnstuckTry", "_car", "_status", "_goalPos"];
 
 if (isNull _car) exitWith {
 	private _index = L_ambiDrive_civs find _civ;

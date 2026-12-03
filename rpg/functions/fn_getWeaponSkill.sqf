@@ -1,4 +1,4 @@
-params [["_weapon", "", [""]]];
+params [["_weapon", ""]];
 
 if (_weapon isEqualTo "") exitWith {""};
 

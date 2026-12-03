@@ -1,18 +1,9 @@
-params [
-    ["_fromCharacterId", "", [""]],
-    ["_toCharacterId", "", [""]],
-    ["_amount", 0, [0]],
-    ["_transactionId", "", [""]]
-];
+params [["_fromCharacterId", ""], ["_toCharacterId", ""], ["_amount", 0]];
 
 if (!isServer) exitWith {[false, "Money transfers can only be processed by the server."]};
 if (_fromCharacterId isEqualTo "" || {_toCharacterId isEqualTo ""} ||
-    {_fromCharacterId isEqualTo _toCharacterId} || {_transactionId isEqualTo ""} ||
-    {_amount <= 0} || {(floor _amount) isNotEqualTo _amount}) exitWith {
-    [false, "A valid sender, recipient, positive whole amount, and transaction id are required."]
-};
-if !(isNil {RPG_transactionIds get _transactionId}) exitWith {
-    [false, "This transfer was already applied."]
+    {_fromCharacterId isEqualTo _toCharacterId} || {_amount <= 0}) exitWith {
+    [false, "A valid sender, recipient and positive amount are required."]
 };
 
 private _fromIndex = allPlayers findIf {
@@ -41,7 +32,6 @@ if (([_fromRecord, "money", 0] call RPG_fnc_characterRecordGet) < _amount) exitW
 [_toRecord, "money", ([_toRecord, "money", 0] call RPG_fnc_characterRecordGet) + _amount] call RPG_fnc_characterRecordSet;
 RPG_characterStates set [_fromCharacterId, _fromRecord];
 RPG_characterStates set [_toCharacterId, _toRecord];
-RPG_transactionIds set [_transactionId, true];
 
 [_fromCharacterId] call RPG_fnc_markCampaignDirty;
 [_toCharacterId] call RPG_fnc_publishState;

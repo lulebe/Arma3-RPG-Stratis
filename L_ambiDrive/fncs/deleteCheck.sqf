@@ -14,9 +14,7 @@
 *   call L_ambiDrive_fnc_objectManager
 * =================================================*/
 private ["_maxDist"];
-params [
-	"_object"
-];
+params ["_object"];
 private _delete = true;
 private _maxDistReal = L_ambiDrive_maxDistanceToPlayers;
 private _multiplierValue = (L_ambiDrive_elevationMultiplier - 1) max 0;

@@ -97,7 +97,7 @@ Character records currently hold XP, level, skill points, money and skill ranks.
 Server-side primitives award XP/money, transfer money,
 purchase a skill rank, and prevent duplicate XP/money transactions by
 transaction ID. Quest reward transactions use stable IDs. `RPG_fnc_addMoney`
-and `RPG_fnc_removeMoney` also accept `[amount, transactionId]` on clients;
+and `RPG_fnc_removeMoney` use direct server-resolved signed amounts on clients;
 the server resolves the caller's character, applies the change, broadcasts the
 updated state, and queues persistence. Client-provided amounts are trusted in
 this co-op mission, so quest rewards should still be granted by server-side
@@ -110,7 +110,7 @@ checks the character, prerequisites, points and money before training.
 Driving and piloting rank 1 gate driver seats, rank 2 gates turret/gunner/
 commander seats, and rank 3 in either line grants vehicle-repair capability
 through Arma's engineer trait. Endurance reduces fatigue gained by 10% per rank;
-Strength adds 5% per rank (up to 75% combined) and requires Endurance rank 1.
+Strength adds 5% per rank (up to 75% combined) and has no skill prerequisite.
 Rifle, machine gun, sniper, launcher, and explosive categories are enforced on
 the local player. Unauthorized vehicle seats are exited immediately; restricted
 weapons are switched away from and denied shots are suppressed. Medical rank
@@ -129,20 +129,23 @@ Vehicle ownership, durable vehicle identity, cleanup policy, and garage flows
 are also outstanding.
 
 The medical layer targets vanilla Arma only. Non-explosive damage is scaled to
-25% with per-hitpoint increments capped at 0.25; explosive ammo is scaled to
-10% and capped at 0.2 per increment. When damage would cross the 0.9 downed
+8% with per-hitpoint increments capped at 0.08; explosive ammo is scaled to
+5% and capped at 0.1 per increment. When damage would cross the 0.9 downed
 threshold, that increment is rejected and further damage is blocked while the
 player is down. The handler classifies ammo using `CfgAmmo`
 explosive/indirect-damage properties. These values aim to make small-arms fire
 less lethal while keeping nearby shell blasts survivable; actual results still
 depend on ammo definitions and Arma's damage events and need in-game tuning.
-Downed players remain alive for 120 seconds. Another player can revive them
+Downed players remain alive for `RPG_downedDurationSeconds` plus
+`RPG_downedDurationIncreasePerStrengthRank * Strength rank` seconds. Another player can revive them
 within 3 metres by consuming a First Aid Kit.
-Revives take 10 seconds at medical skill rank 0; rank 1 halves the time, higher
-ranks reduce it further, with a 2-second minimum. A revive restores the player
-at 50% damage. If no capable teammate is within 3 metres, the downed player can
-self-revive with their own consumed First Aid Kit using the same duration and
-skill rules. If not revived before the 120-second timer expires, the player dies.
+The revive hold action duration is
+`RPG_reviveBaseSeconds * (0.5 ^ medicalRank)`, with
+`RPG_reviveMinimumSeconds` as the minimum. Hold completion revives immediately;
+the independent bleedout timer continues during the hold. A revive restores the
+player at 95% damage. If no capable teammate is within 3 metres, the downed
+player can self-revive with their own consumed First Aid Kit. If not revived
+before the Strength-scaled timer expires, the player dies.
 
 Health regenerates slowly after 60 seconds without taking damage: 1% damage
 reduction every 20 seconds. These values are configurable in
@@ -282,7 +285,7 @@ medical function signatures. In brief:
 | UI | First-pass Campaign Hub | Interactive menus and usability testing |
 | NPCs/merchants | Quest-giver and skill-teacher NPC registration/actions | Shared interaction, merchant, and transaction UI |
 | Factions | Persisted values only | Choice/vote policy and gameplay effects |
-| Medical | Vanilla downed/revive/regen and solo self-revive | Arma MP validation and balance |
+ Arma MP validation and balance |
 | Vehicles | No ownership framework | Seat gates, garages, persistence, cleanup |
 
 Minimum validation matrix: single-player, hosted co-op, dedicated co-op, two

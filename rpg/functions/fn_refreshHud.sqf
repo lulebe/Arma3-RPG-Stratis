@@ -14,6 +14,31 @@ if (_downed) then {
     (_display displayCtrl 9104) ctrlSetTextColor [0.88, 0.92, 0.8, 1];
 };
 
+private _bleedoutBar = _display displayCtrl 9111;
+private _bleedoutText = _display displayCtrl 9112;
+if (_downed) then {
+    private _expiresAt = player getVariable ["RPG_downedUntil", -1];
+    if (_expiresAt isEqualType 0 && {_expiresAt > 0}) then {
+        private _remaining = (_expiresAt - serverTime) max 0;
+        private _downedDuration = player getVariable ["RPG_downedDuration", RPG_downedDurationSeconds];
+        private _fraction = (_remaining / _downedDuration) max 0 min 1;
+        _bleedoutBar progressSetPosition _fraction;
+        _bleedoutText ctrlSetText format ["BLEEDOUT  %1 S", ceil _remaining];
+        _bleedoutBar ctrlShow true;
+        _bleedoutText ctrlShow true;
+    } else {
+        _bleedoutBar progressSetPosition 0;
+        _bleedoutText ctrlSetText "BLEEDOUT";
+        _bleedoutBar ctrlShow true;
+        _bleedoutText ctrlShow true;
+    };
+} else {
+    _bleedoutBar progressSetPosition 0;
+    _bleedoutText ctrlSetText "";
+    _bleedoutBar ctrlShow false;
+    _bleedoutText ctrlShow false;
+};
+
 private _firstAidKits = { _x isEqualTo "FirstAidKit" } count (items player);
 (_display displayCtrl 9105) ctrlSetText format ["MED %1", _firstAidKits];
 

@@ -1,4 +1,4 @@
-params [["_characterId", "", [""]]];
+params [["_characterId", ""]];
 
 private _visibleTasks = [];
 {

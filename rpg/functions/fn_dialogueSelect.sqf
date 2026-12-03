@@ -1,6 +1,6 @@
 // Client: the player picks the answer at _index (default: the highlighted row)
 // in the dialogue window. Disabled rows are ignored.
-params [["_index", -1, [0]]];
+params [["_index", -1]];
 
 private _display = findDisplay 8470;
 if (isNull _display) exitWith {};

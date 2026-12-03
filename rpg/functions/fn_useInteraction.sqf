@@ -1,5 +1,5 @@
 // Client: runs the completed hold-action interaction for a target.
-params [["_target", objNull, [objNull]]];
+params [["_target", objNull]];
 if (isNull _target) exitWith {};
 
 private _options = _target getVariable ["RPG_interactions", []];

@@ -5,11 +5,7 @@
 // the player cannot afford are greyed out. Picking one trains it, closes the dialogue
 // and shows a "skill learned" notification.
 //   [_npc, _player, _skillIds] call RPG_fnc_dialogueSkillTraining
-params [
-    ["_npc", objNull, [objNull]],
-    ["_player", objNull, [objNull]],
-    ["_skillIds", [], [[]]]
-];
+params [["_npc", objNull], ["_player", objNull], ["_skillIds", []]];
 
 private _characterId = _player getVariable ["RPG_characterId", ""];
 if (_characterId isEqualTo "") exitWith {};

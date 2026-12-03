@@ -10,15 +10,7 @@
 //   _args      : anything; handed to the handler and the condition.
 //   _condition : optional code [_npc, _player, _args] -> bool; false hides the topic.
 //   _questId   : optional quest ID for automatic quest-sphere behavior.
-params [
-    ["_npc", objNull, [objNull]],
-    ["_topicId", "", [""]],
-    ["_label", "", [""]],
-    ["_handler", {}, [{}]],
-    ["_args", []],
-    ["_condition", {true}, [{}]],
-    ["_questId", "", [""]]
-];
+params [["_npc", objNull], ["_topicId", ""], ["_label", ""], ["_handler", {}], ["_args", []], ["_condition", {true}], ["_questId", ""]];
 
 if (!isServer || {isNull _npc} || {_topicId isEqualTo ""}) exitWith {false};
 

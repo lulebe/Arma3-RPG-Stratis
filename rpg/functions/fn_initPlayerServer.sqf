@@ -1,7 +1,4 @@
-params [
-    ["_unit", objNull, [objNull]],
-    ["_didJIP", false, [true]]
-];
+params [["_unit", objNull], ["_didJIP", false]];
 
 if (!isServer || {isNull _unit}) exitWith {};
 waitUntil {!isNil "RPG_questStates"};

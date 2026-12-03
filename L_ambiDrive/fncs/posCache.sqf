@@ -10,9 +10,7 @@
 *	[_searchPos] call L_ambiDrive_fnc_posCache;
 */
 
-params [
-	"_pos"
-];
+params ["_pos"];
 
 if ((count L_ambiDrive_posCache) > 7) then {
 	L_ambiDrive_posCache deleteAt 0;

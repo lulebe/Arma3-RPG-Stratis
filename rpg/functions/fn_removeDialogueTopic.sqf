@@ -1,5 +1,5 @@
 // Server: removes a dialogue topic; removes the "Interact" option with the last one.
-params [["_npc", objNull, [objNull]], ["_topicId", "", [""]]];
+params [["_npc", objNull], ["_topicId", ""]];
 
 if (!isServer || {isNull _npc}) exitWith {};
 

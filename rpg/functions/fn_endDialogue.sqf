@@ -4,7 +4,7 @@
 // fleeing; later dialogueAsk calls return "" and dialogueSay shows a plain subtitle).
 //   _target    : the player in the dialogue (or the internal session map).
 //   _terminate : internal; also kills the dialogue script (used on cancel/abort).
-params ["_target", ["_terminate", false, [true]]];
+params ["_target", ["_terminate", false]];
 
 if (!isServer) exitWith {};
 

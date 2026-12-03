@@ -10,10 +10,7 @@
 *	Example:
 */
 
-params [
-	"_searchPos",
-	["_minDist", 0]
-];
+params ["_searchPos", ["_minDist", 0]];
 
 private _minDistReal = _minDist;
 private _suitable 	= true;

@@ -1,8 +1,4 @@
-params [
-    ["_questId", "", [""]],
-    ["_stageId", "", [""]],
-    ["_data", [], [[]]]
-];
+params [["_questId", ""], ["_stageId", ""], ["_data", []]];
 
 if (!isServer) exitWith {[false, "Quest checkpoints can only be written by the server."]};
 if (_questId isEqualTo "" || {_stageId isEqualTo ""}) exitWith {

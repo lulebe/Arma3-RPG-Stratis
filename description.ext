@@ -804,6 +804,29 @@ class RscTitles
                 colorText[] = {0.96, 0.91, 0.73, 1};
                 text = "FREE ROAM";
             };
+            class HUDBleedoutBar: RPG_RscProgress
+            {
+                idc = 9111;
+                x = safezoneX + safezoneW * 0.35;
+                y = safezoneY + safezoneH * 0.75;
+                w = safezoneW * 0.30;
+                h = safezoneH * 0.018;
+                colorFrame[] = {0.3, 0.37, 0.31, 0.9};
+                colorBar[] = {0.92, 0.28, 0.18, 1};
+            };
+            class HUDBleedoutText: RPG_RscText
+            {
+                idc = 9112;
+                x = safezoneX + safezoneW * 0.35;
+                y = safezoneY + safezoneH * 0.72;
+                w = safezoneW * 0.30;
+                h = safezoneH * 0.03;
+                style = 2;
+                sizeEx = 0.042;
+                font = "RobotoCondensedBold";
+                colorText[] = {0.98, 0.72, 0.62, 1};
+                text = "";
+            };
             class HUDSubtitle: RPG_RscStructuredText
             {
                 idc = 9120;
@@ -966,12 +989,11 @@ class CfgFunctions
             class getCharacterId {};
             class initPlayerServer {};
             class initMedicalUnit {};
+            class refreshReviveHoldActions {};
             class initHud {};
             class refreshHud {};
             class registerDowned {};
             class requestRevive {};
-            class consumeReviveKit {};
-            class confirmReviveKit {};
             class applyMedicalState {};
             class refreshRpgMenu {};
             class selectRpgRecord {};
@@ -980,7 +1002,6 @@ class CfgFunctions
             class addMoney {};
             class removeMoney {};
             class requestMoneyChange {};
-            class moneyChangeResult {};
             class transferMoney {};
             class purchaseSkill {};
             class getSkillRank {};
@@ -1049,14 +1070,6 @@ class CfgRemoteExec
         {
             allowedTargets = 2;
         };
-        class RPG_fnc_consumeReviveKit
-        {
-            allowedTargets = 1;
-        };
-        class RPG_fnc_confirmReviveKit
-        {
-            allowedTargets = 2;
-        };
         class RPG_fnc_applyMedicalState
         {
             allowedTargets = 1;
@@ -1064,10 +1077,6 @@ class CfgRemoteExec
         class RPG_fnc_requestMoneyChange
         {
             allowedTargets = 2;
-        };
-        class RPG_fnc_moneyChangeResult
-        {
-            allowedTargets = 1;
         };
         class RPG_fnc_skillPurchaseResult
         {

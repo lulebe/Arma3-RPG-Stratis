@@ -1,7 +1,4 @@
-params [
-    ["_factionId", "", [""]],
-    ["_reputation", 0, [0]]
-];
+params [["_factionId", ""], ["_reputation", 0]];
 
 if (!isServer) exitWith {[false, "Faction reputation can only be changed by the server."]};
 if (_factionId isEqualTo "") exitWith {[false, "A faction id is required."]};

@@ -1,9 +1,4 @@
-params [
-	"_pos1",
-	"_pos2",
-	"_value",
-	"_multiplierValue"
-];
+params ["_pos1", "_pos2", "_value", "_multiplierValue"];
 private _z1 = _pos1 param [2,0];
 private _z2 = _pos2 param [2,0];
 

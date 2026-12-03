@@ -10,7 +10,6 @@ private _snapshot = [
     [RPG_taskRecords] call RPG_fnc_mapToPairs,
     [RPG_journalEntries] call RPG_fnc_mapToPairs,
     [RPG_factionReputation] call RPG_fnc_mapToPairs,
-    [RPG_transactionIds] call RPG_fnc_mapToPairs,
     [RPG_questParticipants] call RPG_fnc_mapToPairs
 ];
 

@@ -1,6 +1,6 @@
 // Returns [skillPoints, money] for learning a skill rank, from RPG_skillCosts
 // (config.sqf) or RPG_skillCostDefault.
-params [["_skillId", "", [""]], ["_rank", 1, [0]]];
+params [["_skillId", ""], ["_rank", 1]];
 
 private _override = RPG_skillCosts findIf {
     (_x select 0) isEqualTo _skillId && {(_x select 1) isEqualTo _rank}

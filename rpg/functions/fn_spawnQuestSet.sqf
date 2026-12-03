@@ -1,7 +1,4 @@
-params [
-    ["_questId", "", [""]],
-    ["_spawnSetId", "", [""]]
-];
+params [["_questId", ""], ["_spawnSetId", ""]];
 
 if (!isServer) exitWith {
     [false, "Spawn sets can only run on the server."]

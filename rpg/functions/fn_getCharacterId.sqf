@@ -1,4 +1,4 @@
-params [["_unit", objNull, [objNull]]];
+params [["_unit", objNull]];
 
 if (isNull _unit) exitWith {""};
 

@@ -3,11 +3,7 @@
 // source and the IDs. Use fn_addQuestOfferTopic for one custom-labeled quest.
 //   [_source, ["quest_id_a", "quest_id_b"], true] call RPG_fnc_registerQuestGiver
 // Registering again replaces that source's earlier quest topics.
-params [
-    ["_giver", objNull, [objNull]],
-    ["_questIds", [], [[]]],
-    ["_allowDecline", true, [true]]
-];
+params [["_giver", objNull], ["_questIds", []], ["_allowDecline", true]];
 
 if (!isServer) exitWith {
     [false, "Quest givers can only be registered by the server."]

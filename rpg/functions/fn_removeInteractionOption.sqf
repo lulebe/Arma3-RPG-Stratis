@@ -1,5 +1,5 @@
 // Server: removes one interaction option from an object.
-params [["_object", objNull, [objNull]], ["_optionId", "", [""]]];
+params [["_object", objNull], ["_optionId", ""]];
 
 if (!isServer || {isNull _object}) exitWith {};
 

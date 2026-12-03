@@ -1,4 +1,4 @@
-params [["_unit", objNull, [objNull]]];
+params [["_unit", objNull]];
 
 if (!hasInterface || {isNull _unit} || {!local _unit}) exitWith {};
 
@@ -9,9 +9,8 @@ if !("FirstAidKit" in items _unit) then {
 if !(_unit getVariable ["RPG_medicalHandlerAdded", false]) then {
     _unit setVariable ["RPG_medicalHandlerAdded", true];
     _unit addEventHandler ["HandleDamage", {
-        params ["_unit", "_selection", "_damage"];
+        params ["_unit", "_selection", "_damage", "_source", "_projectile"];
 
-        private _projectile = _this param [4, ""];
         private _isExplosive = false;
         if (_projectile isEqualType "" && {_projectile isNotEqualTo ""}) then {
             private _ammoConfig = configFile >> "CfgAmmo" >> _projectile;
@@ -23,8 +22,9 @@ if !(_unit getVariable ["RPG_medicalHandlerAdded", false]) then {
             };
         };
 
-        private _oldDamage = if (_selection isEqualTo "") then {
-            damage _unit
+        private _oldUnitDamage = damage _unit;
+        private _oldSelectionDamage = if (_selection isEqualTo "") then {
+            _oldUnitDamage
         } else {
             _unit getHitPointDamage _selection
         };
@@ -33,39 +33,55 @@ if !(_unit getVariable ["RPG_medicalHandlerAdded", false]) then {
         } else {
             RPG_nonExplosiveDamageMultiplier
         };
-        private _damageIncrease = ((_damage - _oldDamage) max 0) * _damageMultiplier;
+        if (_damage < _oldSelectionDamage) exitWith {
+            _damage
+        };
+        private _damageIncrease = ((_damage - _oldSelectionDamage) max 0) * _damageMultiplier;
         if (_isExplosive) then {
             _damageIncrease = _damageIncrease min RPG_explosiveDamageIncrementCap;
         } else {
             _damageIncrease = _damageIncrease min RPG_nonExplosiveDamageIncrementCap;
         };
-        private _adjustedDamage = _oldDamage + _damageIncrease;
-        if (_adjustedDamage > _oldDamage) then {
+        private _adjustedSelectionDamage = (_oldSelectionDamage + _damageIncrease) min 1;
+        private _adjustedUnitDamage = if (_selection isEqualTo "") then {
+            _adjustedSelectionDamage
+        } else {
+            (_oldUnitDamage + _damageIncrease) min 1
+        };
+        if (_adjustedUnitDamage > _oldUnitDamage) then {
             _unit setVariable ["RPG_lastDamageAt", diag_tickTime];
         };
 
         if (_unit getVariable ["RPG_dialogueProtected", false]) exitWith {
-            _oldDamage
+            _oldSelectionDamage
         };
 
         if (_unit getVariable ["RPG_localDowned", false]) exitWith {
-            _oldDamage
+            _oldSelectionDamage
         };
 
         if (
-            _adjustedDamage >= RPG_downedDamageThreshold ||
-            {damage _unit >= RPG_downedDamageThreshold}
+            _adjustedUnitDamage >= RPG_downedDamageThreshold ||
+            {_oldUnitDamage >= RPG_downedDamageThreshold} ||
+            {_damage >= 1}
         ) then {
             _unit setVariable ["RPG_localDowned", true];
+            _unit allowDamage false;
+            if !(_unit getVariable ["RPG_downedCaptiveSaved", false]) then {
+                _unit setVariable ["RPG_downedCaptiveBefore", captive _unit];
+                _unit setVariable ["RPG_downedCaptiveSaved", true];
+            };
+            _unit setCaptive true;
             _unit setUnconscious true;
+            _unit setDamage 0.95;
             if (isServer) then {
                 [_unit] call RPG_fnc_registerDowned;
             } else {
                 [_unit] remoteExecCall ["RPG_fnc_registerDowned", 2];
             };
-            _oldDamage
+            _oldSelectionDamage
         } else {
-            _adjustedDamage
+            _adjustedSelectionDamage
         };
     }];
 };
@@ -97,10 +113,19 @@ if (_unit getVariable ["RPG_isDowned", false]) then {
     _unit setUnconscious true;
 };
 
-if !(_unit getVariable ["RPG_selfReviveActionAdded", false]) then {
-    _unit setVariable ["RPG_selfReviveActionAdded", true];
-    _unit addAction [
+if !(_unit getVariable ["RPG_selfReviveHoldActionAdded", false]) then {
+    _unit setVariable ["RPG_selfReviveHoldActionAdded", true];
+    private _medicalRank = ["medical"] call RPG_fnc_getSkillRank;
+    private _reviveDuration = (RPG_reviveBaseSeconds * (0.5 ^ _medicalRank)) max RPG_reviveMinimumSeconds;
+    private _holdActionId = [
+        _unit,
         "<t color='#C5D79B'>Self-revive</t>",
+        "\a3\ui_f\data\IGUI\Cfg\holdactions\holdAction_revive_ca.paa",
+        "\a3\ui_f\data\IGUI\Cfg\holdactions\holdAction_revive_ca.paa",
+        "_target getVariable ['RPG_isDowned', false] && {_this isEqualTo _target} && {'FirstAidKit' in items _this}",
+        "true",
+        {},
+        {},
         {
             params ["_target", "_caller"];
             if (isServer) then {
@@ -109,14 +134,20 @@ if !(_unit getVariable ["RPG_selfReviveActionAdded", false]) then {
                 [_caller, _target] remoteExecCall ["RPG_fnc_requestRevive", 2];
             };
         },
-        nil,
-        1.5,
+        {},
+        [],
+        _reviveDuration,
+        1000,
         false,
         true,
+        true,
+        1.5,
         "",
-        "alive _target && {_target getVariable ['RPG_isDowned', false]} && {!(_target getVariable ['RPG_reviveInProgress', false])} && {player isEqualTo _target} && {'FirstAidKit' in items player} && {(allPlayers findIf {_x isNotEqualTo player && {alive _x} && {!(_x getVariable ['RPG_isDowned', false])} && {_x distance player <= RPG_reviveDistance}}) < 0}"
-    ];
+        ""
+    ] call BIS_fnc_holdActionAdd;
+    _unit setVariable ["RPG_selfReviveHoldActionId", _holdActionId];
 };
+[_unit] call RPG_fnc_refreshReviveHoldActions;
 
 if (isNil "RPG_medicalActionScanStarted") then {
     RPG_medicalActionScanStarted = true;
@@ -126,26 +157,40 @@ if (isNil "RPG_medicalActionScanStarted") then {
                 {
                     if (
                         _x isNotEqualTo player &&
-                        {!(_x getVariable ["RPG_reviveActionAdded", false])}
+                        {_x getVariable ["RPG_isDowned", false]} &&
+                        {_x getVariable ["RPG_teammateReviveHoldActionId", -1] < 0}
                     ) then {
-                        _x setVariable ["RPG_reviveActionAdded", true];
-                        _x addAction [
+                        private _medicalRank = ["medical"] call RPG_fnc_getSkillRank;
+                        private _reviveDuration = (RPG_reviveBaseSeconds * (0.5 ^ _medicalRank)) max RPG_reviveMinimumSeconds;
+                        private _holdActionId = [
+                            _x,
                             "<t color='#C5D79B'>Revive teammate</t>",
+                            "\a3\ui_f\data\IGUI\Cfg\holdactions\holdAction_revive_ca.paa",
+                            "\a3\ui_f\data\IGUI\Cfg\holdactions\holdAction_revive_ca.paa",
+                            "alive _target && {_target getVariable ['RPG_isDowned', false]} && {alive _caller} && {!(_caller getVariable ['RPG_isDowned', false])} && {_caller distance _target <= RPG_reviveDistance} && {'FirstAidKit' in items _caller}",
+                            "alive _caller && {!(_caller getVariable ['RPG_isDowned', false])} && {_caller distance _target <= RPG_reviveDistance} && {'FirstAidKit' in items _caller}",
+                            {},
+                            {},
                             {
-                                params ["_target", "_caller"];
+                                params ["_target", "_caller", "_actionId", "_arguments"];
                                 if (isServer) then {
                                     [_caller, _target] call RPG_fnc_requestRevive;
                                 } else {
                                     [_caller, _target] remoteExecCall ["RPG_fnc_requestRevive", 2];
                                 };
                             },
-                            nil,
-                            1.5,
+                            {},
+                            [],
+                            _reviveDuration,
+                            1000,
                             false,
                             true,
+                            true,
+                            1.5,
                             "",
-                            "alive _target && {_target getVariable ['RPG_isDowned', false]} && {!(_target getVariable ['RPG_reviveInProgress', false])} && {alive player} && {!(player getVariable ['RPG_isDowned', false])} && {player distance _target <= RPG_reviveDistance} && {'FirstAidKit' in items player}"
-                        ];
+                            ""
+                        ] call BIS_fnc_holdActionAdd;
+                        _x setVariable ["RPG_teammateReviveHoldActionId", _holdActionId];
                     };
                 } forEach allPlayers;
             };

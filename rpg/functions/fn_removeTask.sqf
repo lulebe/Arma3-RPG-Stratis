@@ -1,4 +1,4 @@
-params [["_taskId", "", [""]]];
+params [["_taskId", ""]];
 
 if (!isServer) exitWith {[false, "Tasks can only be changed by the server."]};
 if (_taskId isEqualTo "") exitWith {[false, "A task id is required."]};

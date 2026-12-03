@@ -1,4 +1,4 @@
-params [["_result", [], [[]]]];
+params [["_result", []]];
 
 if (!hasInterface) exitWith {};
 if (remoteExecutedOwner > 0 && {remoteExecutedOwner isNotEqualTo 2}) exitWith {};

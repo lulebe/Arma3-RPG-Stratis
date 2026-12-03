@@ -13,9 +13,7 @@
 *	Example: 
 *   [_spawnPos] call L_ambiDrive_fnc_getRoadDir
 * =================================================*/
-params [
-	"_spawnPos"
-];
+params ["_spawnPos"];
 
 private _type 	= selectRandom L_ambiDrive_civClasses;
 private _grp 	= createGroup civilian;

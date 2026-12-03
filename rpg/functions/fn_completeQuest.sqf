@@ -1,4 +1,4 @@
-params [["_questId", "", [""]]];
+params [["_questId", ""]];
 
 if (!isServer) exitWith {
     [false, "Quests can only be completed on the server."]
@@ -32,18 +32,10 @@ private _rewardCharacters = [];
 {
     private _characterId = _x;
     if (_xpReward > 0) then {
-        [
-            _characterId,
-            _xpReward,
-            format ["quest:%1:complete:xp:%2", _questId, _characterId]
-        ] call RPG_fnc_awardExperience;
+        [_characterId, _xpReward] call RPG_fnc_awardExperience;
     };
     if (_moneyReward > 0) then {
-        [
-            _characterId,
-            _moneyReward,
-            format ["quest:%1:complete:money:%2", _questId, _characterId]
-        ] call RPG_fnc_adjustMoney;
+        [_characterId, _moneyReward] call RPG_fnc_adjustMoney;
     };
 } forEach _rewardCharacters;
 

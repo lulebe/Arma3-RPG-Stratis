@@ -2,10 +2,7 @@
 // This is campaign state, not a failure. It runs before quest start, so no Eden
 // assets were spawned and no cleanup is required.
 //   [_questId, _player] call RPG_fnc_cancelQuestOffer
-params [
-    ["_questId", "", [""]],
-    ["_player", objNull, [objNull]]
-];
+params [["_questId", ""], ["_player", objNull]];
 
 if (!isServer) exitWith {[false, "Canceled quest offers must be recorded by the server."]};
 if (_questId isEqualTo "") exitWith {[false, "A quest ID is required."]};

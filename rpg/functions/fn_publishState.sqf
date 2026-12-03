@@ -1,4 +1,4 @@
-params [["_characterId", "", [""]]];
+params [["_characterId", ""]];
 
 if (!isServer) exitWith {};
 

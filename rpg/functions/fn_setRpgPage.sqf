@@ -1,4 +1,4 @@
-params [["_page", "overview", [""]]];
+params [["_page", "overview"]];
 
 if !(_page in ["overview", "quests", "character", "factions", "journal"]) exitWith {};
 uiNamespace setVariable ["RPG_selectedPage", _page];

@@ -1,4 +1,4 @@
-params [["_questId", "", [""]]];
+params [["_questId", ""]];
 
 if (!isServer) exitWith {[false, "Quest assets can only be cleaned up by the server."]};
 if (_questId isEqualTo "") exitWith {[false, "A quest id is required."]};

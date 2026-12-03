@@ -6,13 +6,7 @@
 //               scheduled, so it may sleep.
 //   _args     : anything; handed to the handler (e.g. a questId or document id).
 // Options are not saved: re-add them from the quest's init.sqf at every start.
-params [
-    ["_object", objNull, [objNull]],
-    ["_optionId", "", [""]],
-    ["_label", "", [""]],
-    ["_handler", {}, [{}]],
-    ["_args", []]
-];
+params [["_object", objNull], ["_optionId", ""], ["_label", ""], ["_handler", {}], ["_args", []]];
 
 if (!isServer || {isNull _object} || {_optionId isEqualTo ""}) exitWith { false };
 

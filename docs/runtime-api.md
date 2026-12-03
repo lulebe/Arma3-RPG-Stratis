@@ -41,13 +41,12 @@ skill point, up to `RPG_maxCharacterLevel`.
 ["character_id", "medical"] call RPG_fnc_purchaseSkill;
 ```
 
-XP and money amounts must be whole numbers. `RPG_fnc_addMoney` and
-`RPG_fnc_removeMoney` accept positive amounts and require a unique transaction
-ID. On the server, call them as `[characterId, amount, transactionId]`. On a
-client, call them as `[amount, transactionId]`; the server resolves the caller's
-character from its network owner, applies the change, publishes the updated
-snapshot, and queues persistence. The client receives an asynchronous result.
-Repeated transaction IDs are rejected, and removals cannot reduce a balance
+XP and money amounts should be whole numbers. `RPG_fnc_addMoney` and
+`RPG_fnc_removeMoney` change a character's balance directly on the server.
+Server code calls `[characterId, amount]`; clients call
+`[amount] call RPG_fnc_addMoney` or `[amount] call RPG_fnc_removeMoney`.
+The server resolves the caller's character, applies the change, publishes the
+updated snapshot and queues persistence. Removals cannot reduce a balance
 below zero. Client-provided amounts are trusted in this co-op mission; quest
 rewards should still be granted by server-side quest logic. Transfers require both
 characters to be online, within 5 metres, and have enough funds. Skill purchase
@@ -57,9 +56,11 @@ maximum rank, and prerequisites in
 player's network owner rather than trusting a client-supplied character ID.
 Skill purchases do not yet have a dedicated transaction ID.
 
-The current medical skill has three ranks at one skill point per rank. It
-shortens revive duration; rank 0 takes 10 seconds, rank 1 takes 5 seconds,
-rank 2 takes 2.5 seconds, and rank 3 is limited to 2 seconds.
+The medical skill has three ranks at one skill point per rank. It controls the
+revive hold-action duration:
+`RPG_reviveBaseSeconds * (0.5 ^ rank)`, limited to
+`RPG_reviveMinimumSeconds`. Hold completion revives immediately; the independent
+bleedout timer continues while a teammate is holding the revive action.
 
 ## Skill effects
 
@@ -69,8 +70,8 @@ rank 2 takes 2.5 seconds, and rank 3 is limited to 2 seconds.
   ships use Driving. Arma reports seat entry after it occurs, so an unauthorized
   player is immediately moved back out.
 - **Endurance:** each rank reduces fatigue gained while exerting yourself by
-  10%. **Strength** adds 5% per rank, requires at least one Endurance rank, and
-  combines with Endurance up to a 75% reduction. These values are tunable in
+  10%. **Strength** adds 5% per rank and has no skill prerequisite. It combines
+  with Endurance up to a 75% reduction. These values are tunable in
   `rpg\config.sqf`.
 - **Rifles, Machine Gunner, Marksman, Heavy Weapons, Demolitions:** gate
   standard rifles, machine guns, sniper rifles, launchers, and explosive
@@ -314,18 +315,17 @@ provide money transfer, merchant, inventory, loadout, or dialogue workflows.
 
 The medical values in `rpg\config.sqf` are:
 
-- Non-explosive/bullet damage multiplier: `0.25`, with each per-hitpoint
-  increment capped at `0.25`.
-- Explosive damage multiplier: `0.1`, with each explosive hitpoint-damage
-  increment capped at `0.2`.
+- Non-explosive/bullet damage multiplier: `0.08`, with each per-hitpoint
+  increment capped at `0.08`.
+- Explosive damage multiplier: `0.05`, with each explosive hitpoint-damage
+  increment capped at `0.1`.
 - Downed threshold: `0.9`; the damage increment that would cross the threshold
   is rejected, and further damage is ignored while downed.
-- Downed duration: `120` seconds.
+- Downed duration: `RPG_downedDurationSeconds`, plus
+  `RPG_downedDurationIncreasePerStrengthRank * strengthRank` seconds.
 - Revive distance: `3` metres.
 - Revive item: one consumed vanilla `FirstAidKit`; player units receive one
   during medical initialization if they do not already carry one.
-- Base revive duration: `10` seconds, modified by medical skill, with a
-  `2`-second minimum.
 - Health regeneration: after `60` seconds without damage, reduce damage by
   `0.01` every `20` seconds.
 
@@ -336,6 +336,6 @@ threshold, it is blocked before the engine applies lethal damage, so the player
 remains alive for the revive flow.
 
 If no capable teammate is within revive range, the downed player can self-revive
-with their own First Aid Kit. The action and inventory commands, damage
-locality, and unconscious-state transitions have not been tested in an Arma
-multiplayer runtime.
+with their own First Aid Kit (`FirstAidKit`). The hold action is the revive
+duration; hold completion consumes the kit and revives immediately. Bleedout
+continues independently, and holding the revive action does not stop it.

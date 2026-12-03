@@ -1,5 +1,5 @@
 // Client: sends the chosen interaction option to the server.
-params [["_target", objNull, [objNull]], ["_optionId", "", [""]]];
+params [["_target", objNull], ["_optionId", ""]];
 
 if (isNull _target || {_optionId isEqualTo ""}) exitWith {};
 

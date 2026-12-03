@@ -1,4 +1,4 @@
-params [["_questId", "", [""]]];
+params [["_questId", ""]];
 
 if (!isServer) exitWith {[false, "Quest triggers can only be bound on the server."]};
 

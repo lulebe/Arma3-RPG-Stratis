@@ -1,6 +1,6 @@
 // Server: finds [position, direction] outside a house, preferably near a road,
 // and outside the player distance band. Returns [] on failure.
-params [["_players", [], [[]]]];
+params [["_players", []]];
 
 if (_players isEqualTo []) exitWith { [] };
 

@@ -1,12 +1,7 @@
 // Server, scheduled: the standard "offer a quest" dialogue path (briefing line,
 // accept / optionally decline). registerQuestGiver uses it as a topic handler.
 //   [_source, _player, _questId, _allowDecline] call RPG_fnc_dialogueQuestOffer
-params [
-    ["_source", objNull, [objNull]],
-    ["_player", objNull, [objNull]],
-    ["_questId", "", [""]],
-    ["_allowDecline", true, [true]]
-];
+params [["_source", objNull], ["_player", objNull], ["_questId", ""], ["_allowDecline", true]];
 
 private _definitionIndex = RPG_questDefinitions findIf {(_x select 0) isEqualTo _questId};
 if (_definitionIndex < 0) exitWith {};

@@ -3,12 +3,7 @@
 // source is chosen by the quest author.
 //   [_source, _questId, _label, _allowDecline] call RPG_fnc_addQuestOfferTopic
 // Quest code must add/remove this topic when it is appropriate.
-params [
-    ["_source", objNull, [objNull]],
-    ["_questId", "", [""]],
-    ["_label", "", [""]],
-    ["_allowDecline", true, [true]]
-];
+params [["_source", objNull], ["_questId", ""], ["_label", ""], ["_allowDecline", true]];
 
 if (!isServer) exitWith {[false, "Quest offer topics must be registered on the server."]};
 if (isNull _source || {_questId isEqualTo ""}) exitWith {[false, "A quest source and quest ID are required."]};

@@ -1,4 +1,4 @@
-params [["_questId", "", [""]], ["_starter", objNull, [objNull]]];
+params [["_questId", ""], ["_starter", objNull]];
 
 if (!isServer) exitWith {
     [false, "Quest starts must be requested on the server."]
@@ -10,18 +10,7 @@ if (_definitionIndex < 0) exitWith {
 };
 
 private _definition = RPG_questDefinitions select _definitionIndex;
-_definition params [
-    "_id",
-    "_name",
-    "_requirements",
-    "_minProgress",
-    "_progressReward",
-    "_xpReward",
-    "_moneyReward",
-    "_scriptPath",
-    "_spawnSets",
-    "_resumePath"
-];
+_definition params ["_id", "_name", "_requirements", "_minProgress", "_progressReward", "_xpReward", "_moneyReward", "_scriptPath", "_spawnSets", "_resumePath"];
 
 private _state = RPG_questStates getOrDefault [_id, "available"];
 if (_state in ["active", "completed", "failed", "canceled"]) exitWith {

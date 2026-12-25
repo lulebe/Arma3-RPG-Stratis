@@ -11,6 +11,7 @@ RPG_taskRecords = createHashMap;
 RPG_journalEntries = createHashMap;
 RPG_factionReputation = createHashMap;
 RPG_questDialogueSources = [];
+RPG_civilianQuestSerial = 0;
 {
     _x params ["_questId"];
     RPG_questStates set [_questId, "available"];

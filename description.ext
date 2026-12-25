@@ -975,6 +975,12 @@ class CfgFunctions
             class persistCivilian {};
             class endCivilianPersistence {};
             class registerCivilianQuestGiver {};
+            class offerCivilianQuest {};
+            class startCivilianQuest {};
+            class finishCivilianQuest {};
+            class failCivilianQuest {};
+            class cancelCivilianQuest {};
+            class findCivilianQuestPosition {};
             class createInteractionMarker {};
             class removeInteractionMarker {};
             class completeQuest {};

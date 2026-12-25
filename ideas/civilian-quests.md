@@ -59,7 +59,7 @@ content.
    - Searching can reveal a hint or a civilian clue.
    - One world object is enough; fake markers should not spam the map.
 
-9. **Take a photo or reconfirm a location**
+9. **Reconfirm a location**
    - The player visits a landmark or disturbed place and confirms it.
    - A future implementation can require line of sight or the phone/camera UI.
 

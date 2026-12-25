@@ -13,6 +13,10 @@ private _players = allPlayers select {alive _x};
 
     if (_remove) then {
         if (!isNull _civilian) then {
+            private _activeQuestId = _civilian getVariable ["RPG_civilianQuestActiveId", ""];
+            if (_activeQuestId isNotEqualTo "") then {
+                [_civilian, _activeQuestId, "quest giver lost"] call RPG_fnc_failCivilianQuest;
+            };
             [_civilian] call RPG_fnc_removeInteractionMarker;
             deleteVehicle _civilian;
         };

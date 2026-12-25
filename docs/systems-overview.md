@@ -21,7 +21,7 @@ for campaign state, money, rewards, or quest completion.
 ### Campaign persistence and joining
 
 - Server state is saved to `missionProfileNamespace` as a versioned snapshot
-  (`RPG_stateSchemaVersion`, currently 4), with a debounced save after changes
+  (`RPG_stateSchemaVersion`, currently 5), with a debounced save after changes
   and a save on mission end.
 - A joining player receives a fresh state snapshot. The quest-start request is
   not queued for JIP; the current state is sent instead.
@@ -94,9 +94,8 @@ In-game dialog layout and task deletion/reconstruction still need testing.
 ### Character progression and money
 
 Character records currently hold XP, level, skill points, money and skill ranks.
-Server-side primitives award XP/money, transfer money,
-purchase a skill rank, and prevent duplicate XP/money transactions by
-transaction ID. Quest reward transactions use stable IDs. `RPG_fnc_addMoney`
+Server-side primitives award XP/money, transfer money, and purchase a skill rank.
+`RPG_fnc_addMoney`
 and `RPG_fnc_removeMoney` use direct server-resolved signed amounts on clients;
 the server resolves the caller's character, applies the change, broadcasts the
 updated state, and queues persistence. Client-provided amounts are trusted in
@@ -207,15 +206,30 @@ The server keeps a small population of ambient civilians around players
   (`RPG_civilianOffersQuest`) and get a yellow floating sphere
   (`RPG_interactionMarkerColor`). Civilians are deliberately **not** connected to
   manifest-authored quests: they never offer them. The flag registers an "Interact"
-  interaction and a placeholder civilian-work dialogue until the random quest
-  generator is implemented. Set `RPG_civilianQuestChance = 0` to hide the markers.
-- **Persistence:** the functions `RPG_fnc_persistCivilian` and
-  `RPG_fnc_endCivilianPersistence` are opt-in hooks for future generated civilian
-  quests. They are not called by current ambient-civilian logic. Accepting a
-  quest will call persist; completion, cancellation or failure will call end
-  persistence. A persistent giver stays in place instead of being removed by
-  distance maintenance. Civilian quests are runtime-only and are not recreated
-  from world state after load.
+  interaction and an "Ask for work" dialogue topic. Set `RPG_civilianQuestChance = 0`
+  to hide civilian quest markers.
+- **Runtime quest families:** the generator chooses between four small, local
+  families: donating a configured amount, delivering a message to another
+  civilian, finding a dropped suitcase and returning it, or confirming a nearby
+  landmark. Each accepted quest uses the normal quest-state, task, reward,
+  journal and faction-reputation APIs. Every successful family grants
+  `RPG_civilianQuestReputation` civilian goodwill and the configured XP/money
+  reward. It creates at most a target civilian,
+  suitcase or visible interaction target and uses no Eden spawn set or authored
+  quest dependency.
+- **Persistence:** accepting a civilian quest calls `RPG_fnc_persistCivilian`,
+  keeping the giver in place until completion, cancellation or failure calls
+  `RPG_fnc_endCivilianPersistence`. The giver has a cooldown after an offer or
+  completion; active quests remain subject to `RPG_maxActiveQuests`.
+- **Shared campaign and cancellation:** civilian quest state is campaign-global,
+  not owned by the player who accepted it. Any player can open the persistent
+  giver and use "Cancel this errand"; cancellation removes the active task,
+  checkpoints, target interactions/dialogue, marker, runtime target object and
+  other tracked assets for the quest.
+- Runtime civilian quest assets are not reconstructed after load. Active runtime
+  IDs are reset to `canceled`, their checkpoints/tasks are cleared, and the
+  civilian population remains world-state based. The giver can offer a new quest
+  after the normal cooldown.
 - A civilian that dies loses the flag and the marker.
 
 Markers are generic. `RPG_fnc_addInteractionOption` automatically attaches the

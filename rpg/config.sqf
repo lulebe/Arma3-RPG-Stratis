@@ -37,6 +37,17 @@ RPG_civilianWanderRadius = 150;
 RPG_civilianWaitMin = 8;
 RPG_civilianWaitMax = 40;
 RPG_civilianQuestChance = 0.1;
+RPG_civilianQuestCooldownSeconds = 300;
+RPG_civilianQuestCompleteCooldownSeconds = 600;
+RPG_civilianQuestDonateAmount = 100;
+RPG_civilianQuestReputation = 5;
+RPG_civilianQuestTypes = ["donate", "message", "bag", "scout"];
+RPG_civilianQuestRewards = createHashMapFromArray [
+    ["donate", [10, 25]],
+    ["message", [20, 50]],
+    ["bag", [25, 75]],
+    ["scout", [25, 60]]
+];
 RPG_civilianClasses = [
     "C_man_1", "C_man_polo_1_F", "C_man_polo_2_F", "C_man_polo_3_F",
     "C_man_polo_4_F", "C_man_polo_5_F", "C_man_polo_6_F", "C_man_shorts_1_F",

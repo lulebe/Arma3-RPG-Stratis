@@ -27,15 +27,15 @@ skill point, up to `RPG_maxCharacterLevel`.
 ## Progression and economy
 
 ```sqf
-["character_id", 100, "quest:rescue_contact:xp:character_id"]
+["character_id", 100]
     call RPG_fnc_awardExperience;
 
-["character_id", 250, "quest:rescue_contact:money:character_id"]
+["character_id", 250]
     call RPG_fnc_addMoney;
 
-[75, "shop:repair-kit:transaction-001"] call RPG_fnc_removeMoney;
+["character_id", 75] call RPG_fnc_removeMoney;
 
-["sender_id", "recipient_id", 50, "transfer:unique-request-id"]
+["sender_id", "recipient_id", 50]
     call RPG_fnc_transferMoney;
 
 ["character_id", "medical"] call RPG_fnc_purchaseSkill;
@@ -54,7 +54,6 @@ uses the per-rank skill-point and money cost (`RPG_skillCosts` / `RPG_skillCostD
 maximum rank, and prerequisites in
 `rpg\config.sqf`. Teacher interactions resolve the character from the requesting
 player's network owner rather than trusting a client-supplied character ID.
-Skill purchases do not yet have a dedicated transaction ID.
 
 The medical skill has three ranks at one skill point per rank. It controls the
 revive hold-action duration:
@@ -140,6 +139,38 @@ exists before running the handler. Any object can be interactable; pair it with
 Markers are automatic. Whenever an object receives at least one interaction
 option, it gets an interaction sphere; removing the final option removes it.
 Quest and dialogue code must not create or remove markers directly.
+
+## Runtime civilian quests
+
+Standing ambient civilians with `RPG_civilianOffersQuest` expose an
+"Ask for work" topic. `RPG_fnc_registerCivilianQuestGiver` attaches the topic;
+`RPG_fnc_offerCivilianQuest` chooses one local family and creates a normal
+runtime quest definition, state, task and reward.
+
+The implemented families are:
+
+- **Donate:** deduct `RPG_civilianQuestDonateAmount` from the accepting
+  character and complete the quest if the balance is sufficient.
+- **Deliver message:** create one nearby standing target civilian. Delivering
+  the message through its dialogue topic completes the quest.
+- **Return dropped bag:** create one nearby suitcase interaction and add a
+  "Return the dropped bag" topic to the giver after it is picked up.
+- **Scout location:** create one nearby interaction target and complete the
+  quest when the player confirms the location.
+
+Runtime quest tuning is in `rpg\config.sqf`:
+
+- `RPG_civilianQuestChance`: chance that a standing civilian offers work.
+- `RPG_civilianQuestCooldownSeconds`: cooldown after decline or cancellation.
+- `RPG_civilianQuestCompleteCooldownSeconds`: cooldown after completion.
+- `RPG_civilianQuestDonateAmount`: fixed donation request.
+- `RPG_civilianQuestReputation`: civilian faction goodwill granted on completion.
+- `RPG_civilianQuestRewards`: `[xp, money]` rewards keyed by family.
+
+The server helpers `RPG_fnc_startCivilianQuest`,
+`RPG_fnc_finishCivilianQuest`, `RPG_fnc_cancelCivilianQuest`, and
+`RPG_fnc_failCivilianQuest` manage the lifecycle. Runtime assets are tracked
+under `RPG_runtimeQuestAssets` and deleted by the shared quest cleanup path.
 
 ## Dialogue system
 

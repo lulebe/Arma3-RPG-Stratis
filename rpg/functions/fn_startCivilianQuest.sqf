@@ -1,0 +1,243 @@
+// Server: starts a runtime civilian quest and creates only that quest's small set of assets.
+params [["_questId", ""], ["_giver", objNull], ["_player", objNull], ["_type", ""]];
+
+if (!isServer || {_questId isEqualTo ""} || {isNull _giver}) exitWith {
+    [false, "The civilian quest could not be started."]
+};
+
+private _result = [_questId, _player] call RPG_fnc_startQuest;
+if !(_result select 0) exitWith {_result};
+
+[_giver] call RPG_fnc_persistCivilian;
+_giver setVariable ["RPG_civilianQuestActive", true];
+_giver setVariable ["RPG_civilianQuestActiveId", _questId];
+
+private _definitionIndex = RPG_questDefinitions findIf {(_x select 0) isEqualTo _questId};
+private _name = (RPG_questDefinitions select _definitionIndex) select 1;
+private _briefing = (RPG_questDefinitions select _definitionIndex) select 10;
+private _taskId = format ["task:%1", _questId];
+private _setupFailed = false;
+private _setupMessage = "";
+private _objects = [];
+private _stateKey = format ["%1:runtime", _questId];
+RPG_runtimeQuestAssets set [_stateKey, [_objects, [], [], [], [], []]];
+
+[
+    _giver,
+    _questId,
+    "status",
+    "Ask about the task",
+    {
+        params ["_giver", "_player", "_args"];
+        _args params ["_questId", "_type"];
+        private _checkpoint = RPG_questCheckpoints getOrDefault [_questId, ["offered", []]];
+        private _stage = _checkpoint select 0;
+        private _text = switch (_stage) do {
+            case "collected": {"Please bring the bag back to me."};
+            case "found": {"Please tell me that you found it."};
+            default {
+                switch (_type) do {
+                    case "message": {"The person you need to find is near the marked location."};
+                    case "bag": {"Look near the nearby houses and return the bag."};
+                    case "scout": {"Check the marked location and confirm whether it is safe."};
+                    default {"Thank you for helping."};
+                };
+            };
+        };
+        [_giver, _text] call RPG_fnc_dialogueSay;
+        [_player] call RPG_fnc_endDialogue;
+    },
+    [_questId, _type]
+] call RPG_fnc_addQuestDialogueTopic;
+
+[
+    _giver,
+    _questId,
+    "cancel",
+    "Cancel this errand",
+    {
+        params ["_giver", "_player", "_args"];
+        _args params ["_questId"];
+        private _picked = [_player, [
+            ["keep", "Keep working"],
+            ["cancel", "Cancel the quest"]
+        ], "Do you want to stop this errand?"] call RPG_fnc_dialogueAsk;
+        if (_picked isEqualTo "cancel") then {
+            [_giver, _questId, "canceled by player"] call RPG_fnc_cancelCivilianQuest;
+            [_giver, "The errand is canceled."] call RPG_fnc_dialogueSay;
+        };
+        [_player] call RPG_fnc_endDialogue;
+    },
+    [_questId]
+] call RPG_fnc_addQuestDialogueTopic;
+
+[_questId, "offered", [_type]] call RPG_fnc_setQuestCheckpoint;
+
+switch (_type) do {
+    case "donate": {
+        private _characterId = [_player] call RPG_fnc_getCharacterId;
+        private _record = RPG_characterStates getOrDefault [_characterId, [] call RPG_fnc_characterRecordNew];
+        private _balance = [_record, "money", 0] call RPG_fnc_characterRecordGet;
+        if (_characterId isEqualTo "" || {_balance < RPG_civilianQuestDonateAmount}) exitWith {
+            [_giver, _questId, "not enough credits"] call RPG_fnc_cancelCivilianQuest;
+            _setupFailed = true;
+            _setupMessage = "You do not have enough credits to help.";
+        };
+        if (_setupFailed) exitWith {};
+
+        [_characterId, -RPG_civilianQuestDonateAmount] call RPG_fnc_adjustMoney;
+        [_taskId, _name, "The civilian needs help with a small local expense.", "assigned", getPosATL _giver, "campaign", ""] call RPG_fnc_setTask;
+        [_giver, _questId, _player] call RPG_fnc_finishCivilianQuest;
+    };
+    case "message": {
+        private _positionData = [_giver, 250, 35] call RPG_fnc_findCivilianQuestPosition;
+        if (_positionData isEqualTo []) exitWith {
+            [_giver, _questId, "no message target"] call RPG_fnc_cancelCivilianQuest;
+            _setupFailed = true;
+            _setupMessage = "No suitable nearby location could be found.";
+        };
+        if (_setupFailed) exitWith {};
+
+        private _position = _positionData select 0;
+        private _direction = _positionData select 1;
+        private _classes = RPG_civilianClasses select {
+            isClass (configFile >> "CfgVehicles" >> _x)
+        };
+        if (_classes isEqualTo []) exitWith {
+            [_giver, _questId, "no message civilian class"] call RPG_fnc_cancelCivilianQuest;
+            _setupFailed = true;
+            _setupMessage = "No suitable local civilian could be found.";
+        };
+        if (_setupFailed) exitWith {};
+
+        private _target = createAgent [selectRandom _classes, _position, [], 0, "CAN_COLLIDE"];
+        _target setDir _direction;
+        _target setBehaviour "CARELESS";
+        _target setSpeedMode "LIMITED";
+        _target forceWalk true;
+        _target setVariable ["RPG_civilianQuestId", _questId];
+        _target setVariable ["RPG_civilianQuestGiver", _giver];
+        _target allowDamage false;
+        _target setCaptive true;
+        removeAllWeapons _target;
+        {
+            _target disableAI _x;
+        } forEach [
+            "TARGET", "AUTOTARGET", "AUTOCOMBAT", "SUPPRESSION", "COVER",
+            "CHECKVISIBLE", "FSM", "AIMINGERROR", "WEAPONAIM"
+        ];
+
+        [
+            _target,
+            "civilianquest:message",
+            "Deliver the message",
+            {
+                params ["_target", "_player", "_args"];
+                _args params ["_questId", "_giver"];
+                [_target, "I got your message. I'll pass it along at once."] call RPG_fnc_dialogueSay;
+                [_player] call RPG_fnc_endDialogue;
+                [_giver, _questId, _player] call RPG_fnc_finishCivilianQuest;
+            },
+            [_questId, _giver],
+            {true},
+            _questId
+        ] call RPG_fnc_addDialogueTopic;
+
+        _objects pushBack _target;
+        _giver setVariable ["RPG_civilianQuestTarget", _target];
+        [_taskId, _name, _briefing, "assigned", _position, "campaign", ""] call RPG_fnc_setTask;
+    };
+    case "bag": {
+        private _positionData = [_giver, 180, 35] call RPG_fnc_findCivilianQuestPosition;
+        if (_positionData isEqualTo []) exitWith {
+            [_giver, _questId, "no bag location"] call RPG_fnc_cancelCivilianQuest;
+            _setupFailed = true;
+            _setupMessage = "No suitable nearby location could be found.";
+        };
+        if (_setupFailed) exitWith {};
+
+        private _position = _positionData select 0;
+        private _bag = createVehicle ["Land_Suitcase_F", _position, [], 0, "CAN_COLLIDE"];
+        _bag setPosATL _position;
+        _bag setVectorUp (surfaceNormal _position);
+        _objects pushBack _bag;
+        _giver setVariable ["RPG_civilianQuestTarget", _bag];
+
+        [
+            _bag,
+            "civilianquest:bag",
+            "Search the dropped bag",
+            {
+                params ["_bag", "_player", "_args"];
+                _args params ["_giver", "_questId"];
+                if ((RPG_questStates getOrDefault [_questId, "available"]) isNotEqualTo "active") exitWith {};
+                [_bag, "civilianquest:bag"] call RPG_fnc_removeInteractionOption;
+                [_bag] call RPG_fnc_removeInteractionMarker;
+                [_questId, "collected", []] call RPG_fnc_setQuestCheckpoint;
+
+                private _taskId = format ["task:%1", _questId];
+                private _task = RPG_taskRecords getOrDefault [_taskId, []];
+                if (_task isNotEqualTo []) then {
+                    [_taskId, _task select 0, "Bring the dropped bag back to the civilian.", "assigned", getPosATL _giver, "campaign", ""] call RPG_fnc_setTask;
+                };
+
+                [
+                    _giver,
+                    _questId,
+                    "bag-return",
+                    "Return the dropped bag",
+                    {
+                        params ["_giver", "_player", "_args"];
+                        _args params ["_questId"];
+                        [_giver, "That is the bag. Thank you for finding it."] call RPG_fnc_dialogueSay;
+                        [_player] call RPG_fnc_endDialogue;
+                        [_giver, _questId, _player] call RPG_fnc_finishCivilianQuest;
+                    },
+                    [_questId]
+                ] call RPG_fnc_addQuestDialogueTopic;
+                deleteVehicle _bag;
+            },
+            [_giver, _questId]
+        ] call RPG_fnc_addInteractionOption;
+
+        [_taskId, _name, _briefing, "assigned", _position, "campaign", ""] call RPG_fnc_setTask;
+    };
+    case "scout": {
+        private _positionData = [_giver, 200, 35] call RPG_fnc_findCivilianQuestPosition;
+        if (_positionData isEqualTo []) exitWith {
+            [_giver, _questId, "no scout location"] call RPG_fnc_cancelCivilianQuest;
+            _setupFailed = true;
+            _setupMessage = "No suitable nearby location could be found.";
+        };
+        if (_setupFailed) exitWith {};
+
+        private _position = _positionData select 0;
+        private _landmark = createVehicle ["Land_HelipadEmpty_F", _position, [], 0, "CAN_COLLIDE"];
+        _landmark setPosATL _position;
+        _objects pushBack _landmark;
+        _giver setVariable ["RPG_civilianQuestTarget", _landmark];
+
+        [
+            _landmark,
+            "civilianquest:scout",
+            "Confirm the location",
+            {
+                params ["_landmark", "_player", "_args"];
+                _args params ["_giver", "_questId"];
+                [_giver, "So you've checked it. Good to know.", ""] call RPG_fnc_dialogueSay;
+                [_giver, _questId, _player] call RPG_fnc_finishCivilianQuest;
+            },
+            [_giver, _questId]
+        ] call RPG_fnc_addInteractionOption;
+
+        [_taskId, _name, _briefing, "assigned", _position, "campaign", ""] call RPG_fnc_setTask;
+    };
+};
+
+RPG_runtimeQuestAssets set [_stateKey, [_objects, [], [], [], [], []]];
+[] call RPG_fnc_markCampaignDirty;
+if (_setupFailed) then {
+    [false, _setupMessage]
+} else {
+    [true, _name]
+};

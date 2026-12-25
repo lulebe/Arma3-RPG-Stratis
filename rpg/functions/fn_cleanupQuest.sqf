@@ -26,6 +26,7 @@ private _spawnStateKeys = [];
 
         {
             if (!isNull _x) then {
+                [_x] call RPG_fnc_removeInteractionMarker;
                 deleteVehicle _x;
             };
         } forEach _objects;

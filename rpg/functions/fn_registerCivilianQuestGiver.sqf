@@ -1,8 +1,14 @@
-// Server: gives an ambient civilian a dialogue topic and interaction source together.
-// The topic is a runtime placeholder until generated civilian quests are implemented.
+// Server: gives an ambient civilian the runtime civilian-work dialogue topic.
 params [["_civilian", objNull]];
 
 if (!isServer || {isNull _civilian}) exitWith {false};
+
+if (isNil {_civilian getVariable "RPG_civilianQuestActive"}) then {
+    _civilian setVariable ["RPG_civilianQuestActive", false];
+};
+if (isNil {_civilian getVariable "RPG_civilianQuestNextOffer"}) then {
+    _civilian setVariable ["RPG_civilianQuestNextOffer", 0];
+};
 
 [
     _civilian,
@@ -10,12 +16,14 @@ if (!isServer || {isNull _civilian}) exitWith {false};
     "Ask for work",
     {
         params ["_civilian", "_player", "_args"];
-        [_civilian, "I could use a hand, but I don't have a small job ready right now."] call RPG_fnc_dialogueSay;
-        [_civilian, "Ask again later."] call RPG_fnc_dialogueSay;
-        [_player] call RPG_fnc_endDialogue;
+        [_civilian, _player] call RPG_fnc_offerCivilianQuest;
     },
     [],
-    {true}
+    {
+        params ["_civilian", "_player", "_args"];
+        !(_civilian getVariable ["RPG_civilianQuestActive", false]) &&
+        {time >= (_civilian getVariable ["RPG_civilianQuestNextOffer", 0])}
+    }
 ] call RPG_fnc_addDialogueTopic;
 
 true

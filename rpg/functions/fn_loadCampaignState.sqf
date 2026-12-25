@@ -53,5 +53,50 @@ RPG_journalEntries = createHashMapFromArray (_snapshot select 7);
 RPG_factionReputation = createHashMapFromArray (_snapshot select 8);
 RPG_questParticipants = createHashMapFromArray (_snapshot select 9);
 
+RPG_civilianQuestSerial = 0;
+{
+    private _questId = _x;
+    if ((_questId find "civilian_") isEqualTo 0) then {
+        private _parts = _questId splitString "_";
+        private _serial = parseNumber (_parts select (count _parts - 1));
+        if (_serial > RPG_civilianQuestSerial) then {
+            RPG_civilianQuestSerial = _serial;
+        };
+    };
+    if (
+        (_questId find "civilian_") isEqualTo 0 &&
+        {(RPG_questStates getOrDefault [_questId, "available"]) isEqualTo "active"}
+    ) then {
+        RPG_questStates set [_questId, "canceled"];
+        RPG_questCheckpoints deleteAt _questId;
+        RPG_questParticipants set [_questId, []];
+        private _taskId = format ["task:%1", _questId];
+        RPG_taskRecords deleteAt _taskId;
+        [_questId] call RPG_fnc_cleanupQuest;
+
+        private _givers = (allUnits + (entities "CAManBase") + agents) select {
+            (_x getVariable ["RPG_civilianQuestActiveId", ""]) isEqualTo _questId
+        };
+        {
+            _x setVariable ["RPG_civilianQuestActive", false];
+            _x setVariable ["RPG_civilianQuestActiveId", ""];
+            [_x, _questId, "status"] call RPG_fnc_removeQuestDialogueTopic;
+            [_x, _questId, "bag-return"] call RPG_fnc_removeQuestDialogueTopic;
+            [_x, _questId, "cancel"] call RPG_fnc_removeQuestDialogueTopic;
+
+            private _target = _x getVariable ["RPG_civilianQuestTarget", objNull];
+            if (!isNull _target) then {
+                [_target, "civilianquest:bag"] call RPG_fnc_removeInteractionOption;
+                [_target, "civilianquest:scout"] call RPG_fnc_removeInteractionOption;
+                [_target, "civilianquest:message"] call RPG_fnc_removeDialogueTopic;
+                [_target] call RPG_fnc_removeInteractionMarker;
+                deleteVehicle _target;
+            };
+            _x setVariable ["RPG_civilianQuestTarget", objNull];
+            [_x] call RPG_fnc_endCivilianPersistence;
+        } forEach _givers;
+    };
+} forEach (keys RPG_questStates);
+
 diag_log format ["[RPG] Loaded campaign state (schema %1).", RPG_stateSchemaVersion];
 true

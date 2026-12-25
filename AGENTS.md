@@ -124,8 +124,8 @@ current-only; incompatible states should be rejected or reset according to the
 repository's existing validation behavior.
 
 **Economy and skills.** Money changes go through `RPG_fnc_adjustMoney` on the
-server (deduped by transaction ID, rejects overdraft); clients use
-`RPG_fnc_addMoney` / `removeMoney`. Skill points are spent only with teacher
+server; it directly adds or subtracts the character balance and rejects overdraft.
+Clients use `RPG_fnc_addMoney` / `removeMoney`. Skill points are spent only with teacher
 NPCs (`RPG_fnc_registerSkillTeacher`), never in the Hub. Skill effects
 (vehicle seat gating, weapon gating, fatigue) live in the skill-system
 functions; ranks: driving/piloting 1 = driver/pilot, 2 = gunner/commander,
@@ -166,13 +166,14 @@ spawns up to `RPG_civilianMaxCount` lightweight agent civilians near players out
 sight, makes about two thirds wander between houses, despawns far ones, and
 flags a share of standing ones as quest sources with a generic interaction
 floating sphere. They are intentionally **not** linked to authored
-quests; a future random-quest generator and conversation system will use the
-flag and `RPG_fnc_persistCivilian`.
-Runtime civilian quests are not recreated from world state after load.
-`RPG_fnc_persistCivilian` and `RPG_fnc_endCivilianPersistence` are opt-in hooks
-for future civilian quest logic; they are not called automatically. Quest giver
-civilians normally remain ambient until an accepted quest opts the civilian into
-persistence, which ends on completed/canceled/failed quest outcomes.
+quests. Standing civilians can offer runtime quest families (donation, message
+delivery, dropped-bag return, nearby location scout) through the existing
+dialogue and interaction systems.
+Runtime civilian quests are not recreated from world state after load; active
+runtime IDs are reset to canceled and their runtime checkpoints/tasks are
+cleared.
+`RPG_fnc_persistCivilian` and `RPG_fnc_endCivilianPersistence` keep an accepted
+quest giver in place until completion, cancellation or failure.
 Existing savegame-loaded civilian units are detected and remain until normal
 distance maintenance removes them unless explicitly made persistent.
 Quest-offer and quest-dialogue topics use the generic interaction system.
@@ -198,10 +199,10 @@ Markers appear and disappear with interaction options, never with direct marker 
 
 Implemented: build system, quest lifecycle, spawn sets/triggers, quest givers,
 per-quest init scripts, persistence/JIP sync, tasks/journal, XP/levels/skills,
-money, skill teachers, Hub and HUD, medical, ambient civilians and markers.
+money, skill teachers, Hub and HUD, medical, ambient civilians, civilian runtime
+quests and markers.
 
-Not yet built: merchants, random civilian quest
-generator, loadouts, vehicle ownership/garage, faction effects, money transfer
+Not yet built: merchants, loadouts, vehicle ownership/garage, faction effects, money transfer
 UI. No quest-giver or teacher NPCs are placed in the main mission yet; the
 sample quest `lurpg_quest_stratis_kh1` has no `init.sqf`.
 

@@ -25,7 +25,7 @@ RPG_weaponSkillOverrides = createHashMapFromArray [];
 
 // Ambient civilians (server).
 RPG_civilianEnabled = true;
-RPG_civilianMaxCount = 30;
+RPG_civilianMaxCount = 20;
 RPG_civilianTickSeconds = 4;
 RPG_civilianSpawnMinDistance = 100;
 RPG_civilianSpawnMaxDistance = 300;
@@ -34,16 +34,16 @@ RPG_civilianWanderChance = 0.6;
 RPG_civilianWanderRadius = 150;
 RPG_civilianWaitMin = 8;
 RPG_civilianWaitMax = 40;
-RPG_civilianQuestChance = 0.9;
+RPG_civilianQuestChance = 0.2;
 RPG_civilianReputationPenalty = -5;
-RPG_civilianQuestDonateAmount = 100;
+RPG_civilianQuestDonateAmount = 50;
 RPG_civilianQuestReputation = 5;
 RPG_civilianQuestTypes = ["donate", "message", "bag", "scout"];
 RPG_civilianQuestRewards = createHashMapFromArray [
-    ["donate", [10, 25]],
+    ["donate", [20, 0]],
     ["message", [20, 50]],
-    ["bag", [25, 75]],
-    ["scout", [25, 60]]
+    ["bag", [30, 75]],
+    ["scout", [30, 60]]
 ];
 RPG_civilianClasses = [
     "C_man_1", "C_man_polo_1_F", "C_man_polo_2_F", "C_man_polo_3_F",

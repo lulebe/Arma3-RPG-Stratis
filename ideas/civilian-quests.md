@@ -14,7 +14,7 @@ content.
      supplies for a neighbour, or repairs.
    - The civilian asks for a fixed amount.
    - On success, deduct money once and award reputation or a small reward.
-   - Keep this repeatable only after a cooldown.
+   - Repeatable immediately; each accepted instance is independent.
 
 2. **Delivery or pickup**
    - Pick a nearby house, vehicle, document, parcel or cache location.
@@ -118,7 +118,6 @@ Not every generated quest needs cash. Useful reward combinations:
 - Reduced price from a future merchant.
 - A consumable, tool or house key.
 - XP tied to skill use, such as driving or endurance.
-- A goodwill cooldown, making the civilian unavailable for a while.
 - No reward except reputation and the chance of a later quest.
 
 ## Quest constraints
@@ -175,8 +174,6 @@ Good generated quests should meet most of these rules:
 
 ## Open questions
 
-- Should one civilian offer only one random quest at a time or periodically offer
-  new quests after a cooldown?
 - Should random quest completion affect campaign-wide reputation or only the
   local town/faction?
 - Should the quest giver travel with or remain at the player's vehicle?

@@ -7,19 +7,6 @@ if (_civilian getVariable ["RPG_civilianQuestActive", false]) exitWith {
     [_civilian, "I have nothing else for you right now."] call RPG_fnc_dialogueSay;
     [_player] call RPG_fnc_endDialogue;
 };
-if (time < (_civilian getVariable ["RPG_civilianQuestNextOffer", 0])) exitWith {
-    [_civilian, "I need a little time before I ask for help again."] call RPG_fnc_dialogueSay;
-    [_player] call RPG_fnc_endDialogue;
-};
-
-private _activeCount = {
-    (RPG_questStates get _x) isEqualTo "active"
-} count (keys RPG_questStates);
-if (_activeCount >= RPG_maxActiveQuests) exitWith {
-    [_civilian, "You already have too many operations underway."] call RPG_fnc_dialogueSay;
-    [_player] call RPG_fnc_endDialogue;
-};
-
 RPG_civilianQuestSerial = RPG_civilianQuestSerial + 1;
 private _type = selectRandom RPG_civilianQuestTypes;
 private _questId = format ["civilian_%1_%2", _type, RPG_civilianQuestSerial];
@@ -40,6 +27,17 @@ private _briefing = switch (_type) do {
     default {"I could use a little help nearby."};
 };
 private _reward = RPG_civilianQuestRewards getOrDefault [_type, [10, 25]];
+[_civilian, _briefing] call RPG_fnc_dialogueSay;
+private _options = [
+    ["accept", format ["Accept: %1", _name]],
+    ["decline", "Not now."]
+];
+private _picked = [_player, _options, "Can you help?"] call RPG_fnc_dialogueAsk;
+if (_picked isEqualTo "decline" || {_picked isEqualTo ""}) exitWith {
+    [_civilian, "Then ask me again whenever you have time."] call RPG_fnc_dialogueSay;
+    [_player] call RPG_fnc_endDialogue;
+};
+
 RPG_questDefinitions pushBack [
     _questId,
     _name,
@@ -52,23 +50,10 @@ RPG_questDefinitions pushBack [
     [],
     "",
     _briefing,
-    ""
+    "",
+    true
 ];
-RPG_questStates set [_questId, "available"];
 RPG_questParticipants set [_questId, []];
-
-[_civilian, _briefing] call RPG_fnc_dialogueSay;
-private _options = [
-    ["accept", format ["Accept: %1", _name]],
-    ["decline", "Not now."]
-];
-private _picked = [_player, _options, "Can you help?"] call RPG_fnc_dialogueAsk;
-if (_picked isEqualTo "decline" || {_picked isEqualTo ""}) exitWith {
-    [_questId, _player] call RPG_fnc_cancelQuestOffer;
-    _civilian setVariable ["RPG_civilianQuestNextOffer", time + RPG_civilianQuestCooldownSeconds];
-    [_civilian, "Then ask me again when you have a little more time."] call RPG_fnc_dialogueSay;
-    [_player] call RPG_fnc_endDialogue;
-};
 
 private _result = [_questId, _civilian, _player, _type] call RPG_fnc_startCivilianQuest;
 if !(_result select 0) then {

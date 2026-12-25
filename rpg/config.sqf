@@ -1,8 +1,6 @@
-RPG_maxActiveQuests = 3;
-
 // Interaction
 RPG_interactDistance = 3;
-RPG_stateSchemaVersion = 5;
+RPG_stateSchemaVersion = 6;
 RPG_saveDebounceSeconds = 2;
 RPG_xpPerLevel = 100;
 RPG_maxCharacterLevel = 50;
@@ -15,9 +13,9 @@ RPG_downedDurationSeconds = 40;
 RPG_reviveBaseSeconds = 10;
 RPG_reviveMinimumSeconds = 2;
 RPG_reviveDistance = 3;
-RPG_healthRegenDelaySeconds = 60;
-RPG_healthRegenIntervalSeconds = 20;
-RPG_healthRegenAmount = 0.01;
+RPG_healthRegenDelaySeconds = 10;
+RPG_healthRegenIntervalSeconds = 5;
+RPG_healthRegenAmount = 0.05;
 RPG_skillEffectInterval = 0.5;
 RPG_fatigueReductionPerStaminaRank = 0.1;
 RPG_fatigueReductionPerStrengthRank = 0.05;
@@ -36,9 +34,8 @@ RPG_civilianWanderChance = 0.6;
 RPG_civilianWanderRadius = 150;
 RPG_civilianWaitMin = 8;
 RPG_civilianWaitMax = 40;
-RPG_civilianQuestChance = 0.1;
-RPG_civilianQuestCooldownSeconds = 300;
-RPG_civilianQuestCompleteCooldownSeconds = 600;
+RPG_civilianQuestChance = 0.9;
+RPG_civilianReputationPenalty = -5;
 RPG_civilianQuestDonateAmount = 100;
 RPG_civilianQuestReputation = 5;
 RPG_civilianQuestTypes = ["donate", "message", "bag", "scout"];

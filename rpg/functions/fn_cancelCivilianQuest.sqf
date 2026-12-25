@@ -21,7 +21,6 @@ if (!isNull _giver) then {
     [_giver] call RPG_fnc_endCivilianPersistence;
     _giver setVariable ["RPG_civilianQuestActive", false];
     _giver setVariable ["RPG_civilianQuestActiveId", ""];
-    _giver setVariable ["RPG_civilianQuestNextOffer", time + RPG_civilianQuestCooldownSeconds];
 };
 
 private _target = objNull;
@@ -40,7 +39,12 @@ if (!isNull _giver) then {
 
 RPG_questCheckpoints deleteAt _questId;
 RPG_questParticipants set [_questId, []];
-RPG_questStates set [_questId, "canceled"];
+RPG_questStates deleteAt _questId;
+RPG_completedQuestIds deleteAt _questId;
+private _runtimeDefinitionIndex = RPG_questDefinitions findIf {(_x select 0) isEqualTo _questId};
+if (_runtimeDefinitionIndex >= 0) then {
+    RPG_questDefinitions deleteAt _runtimeDefinitionIndex;
+};
 [_questId] call RPG_fnc_cleanupQuest;
 [] call RPG_fnc_markCampaignDirty;
 [true, _reason]

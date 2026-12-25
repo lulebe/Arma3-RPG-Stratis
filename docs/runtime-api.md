@@ -155,22 +155,25 @@ The implemented families are:
   the message through its dialogue topic completes the quest.
 - **Return dropped bag:** create one nearby suitcase interaction and add a
   "Return the dropped bag" topic to the giver after it is picked up.
-- **Scout location:** create one nearby interaction target and complete the
-  quest when the player confirms the location.
+- **Scout location:** create a visible yellow sphere and a 12 m server trigger.
+  Entering the trigger completes the quest for the whole campaign.
 
 Runtime quest tuning is in `rpg\config.sqf`:
 
 - `RPG_civilianQuestChance`: chance that a standing civilian offers work.
-- `RPG_civilianQuestCooldownSeconds`: cooldown after decline or cancellation.
-- `RPG_civilianQuestCompleteCooldownSeconds`: cooldown after completion.
 - `RPG_civilianQuestDonateAmount`: fixed donation request.
 - `RPG_civilianQuestReputation`: civilian faction goodwill granted on completion.
 - `RPG_civilianQuestRewards`: `[xp, money]` rewards keyed by family.
+- `RPG_civilianReputationPenalty`: civilian faction reputation lost when a player
+  kills a civilian; the default is `-5`.
 
 The server helpers `RPG_fnc_startCivilianQuest`,
 `RPG_fnc_finishCivilianQuest`, `RPG_fnc_cancelCivilianQuest`, and
 `RPG_fnc_failCivilianQuest` manage the lifecycle. Runtime assets are tracked
 under `RPG_runtimeQuestAssets` and deleted by the shared quest cleanup path.
+Active quests with `allowCancel: true` can be canceled from the Campaign Hub.
+Terminal civilian quest IDs, definitions and task records are deleted; only
+completed quest IDs needed as prerequisites remain in campaign completion data.
 
 ## Dialogue system
 

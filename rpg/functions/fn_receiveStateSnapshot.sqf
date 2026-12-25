@@ -1,7 +1,7 @@
 params [["_snapshot", []]];
 
 if (remoteExecutedOwner > 0 && {remoteExecutedOwner isNotEqualTo 2}) exitWith {};
-if !(_snapshot isEqualType [] && {count _snapshot isEqualTo 10}) exitWith {
+if !(_snapshot isEqualType [] && {count _snapshot isEqualTo 11}) exitWith {
     diag_log "[RPG] Ignored malformed state snapshot.";
 };
 if ((_snapshot select 0) isNotEqualTo RPG_stateSchemaVersion) exitWith {

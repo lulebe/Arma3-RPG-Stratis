@@ -7,6 +7,7 @@
   "progressReward": 1,
   "xpReward": 100,
   "moneyReward": 250,
+  "allowCancel": true,
   "spawnSets": [
     { "id": "bootstrap", "layer": "bootstrap", "trigger": "" },
     {

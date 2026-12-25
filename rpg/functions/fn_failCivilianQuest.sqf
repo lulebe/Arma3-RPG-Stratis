@@ -7,10 +7,7 @@ if ((RPG_questStates getOrDefault [_questId, "available"]) isNotEqualTo "active"
 };
 
 private _taskId = format ["task:%1", _questId];
-private _task = RPG_taskRecords getOrDefault [_taskId, []];
-if (_task isNotEqualTo []) then {
-    [_taskId, _task select 0, _task select 1, "failed", _task select 3, _task select 4, _task select 5] call RPG_fnc_setTask;
-};
+[_taskId] call RPG_fnc_removeTask;
 
 if (!isNull _giver) then {
     [_giver, _questId, "status"] call RPG_fnc_removeQuestDialogueTopic;
@@ -28,7 +25,6 @@ if (!isNull _giver) then {
     [_giver] call RPG_fnc_endCivilianPersistence;
     _giver setVariable ["RPG_civilianQuestActive", false];
     _giver setVariable ["RPG_civilianQuestActiveId", ""];
-    _giver setVariable ["RPG_civilianQuestNextOffer", time + RPG_civilianQuestCooldownSeconds];
 };
 
 private _result = [_questId] call RPG_fnc_failQuest;

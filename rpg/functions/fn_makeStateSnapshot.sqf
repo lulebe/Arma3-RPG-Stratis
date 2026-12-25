@@ -33,5 +33,6 @@ _characterRecord = [_characterRecord] call RPG_fnc_characterRecordToArray;
     [RPG_factionReputation] call RPG_fnc_mapToPairs,
     _characterId,
     _characterRecord,
-    [RPG_questSpawnSetStates] call RPG_fnc_mapToPairs
+    [RPG_questSpawnSetStates] call RPG_fnc_mapToPairs,
+    [RPG_completedQuestIds] call RPG_fnc_mapToPairs
 ]

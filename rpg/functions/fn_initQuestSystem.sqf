@@ -10,12 +10,9 @@ RPG_characterStates = createHashMap;
 RPG_taskRecords = createHashMap;
 RPG_journalEntries = createHashMap;
 RPG_factionReputation = createHashMap;
+RPG_completedQuestIds = createHashMap;
 RPG_questDialogueSources = [];
 RPG_civilianQuestSerial = 0;
-{
-    _x params ["_questId"];
-    RPG_questStates set [_questId, "available"];
-} forEach RPG_questDefinitions;
 
 RPG_campaignProgress = 0;
 RPG_campaignSaveQueued = false;

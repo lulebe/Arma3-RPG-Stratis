@@ -532,6 +532,17 @@ class RPG_Hub
             size = 0.034;
             text = "";
         };
+        class QuestCancelButton: RPG_RscButton
+        {
+            idc = 8602;
+            show = 0;
+            x = safezoneX + safezoneW * 0.62;
+            y = safezoneY + safezoneH * 0.735;
+            w = safezoneW * 0.27;
+            h = safezoneH * 0.055;
+            text = "CANCEL OPERATION";
+            action = "[] call RPG_fnc_cancelActiveQuestFromHub;";
+        };
         class QuestMetadata: RPG_RscStructuredText
         {
             idc = 8600;
@@ -957,6 +968,8 @@ class CfgFunctions
             class characterRecordsFromPairs {};
             class startQuest {};
             class cancelQuestOffer {};
+            class cancelActiveQuest {};
+            class cancelActiveQuestFromHub {};
             class addQuestOfferTopic {};
             class addQuestDialogueTopic {};
             class removeQuestDialogueTopic {};
@@ -975,6 +988,8 @@ class CfgFunctions
             class persistCivilian {};
             class endCivilianPersistence {};
             class registerCivilianQuestGiver {};
+            class initCivilianReputation {};
+            class handleCivilianKilled {};
             class offerCivilianQuest {};
             class startCivilianQuest {};
             class finishCivilianQuest {};
@@ -1101,6 +1116,10 @@ class CfgRemoteExec
             allowedTargets = 0;
         };
         class RPG_fnc_requestInteraction
+        {
+            allowedTargets = 2;
+        };
+        class RPG_fnc_cancelActiveQuest
         {
             allowedTargets = 2;
         };

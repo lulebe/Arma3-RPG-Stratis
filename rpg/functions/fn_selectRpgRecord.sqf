@@ -25,6 +25,7 @@ private _clearQuestDetails = {
     (_display displayCtrl 8596) ctrlSetText "";
     (_display displayCtrl 8600) ctrlSetStructuredText (text "");
     (_display displayCtrl 8601) ctrlSetStructuredText (text "");
+    (_display displayCtrl 8602) ctrlShow false;
 };
 
 if (_index < 0) exitWith {
@@ -93,6 +94,7 @@ switch (_category) do {
         (_display displayCtrl 8553) ctrlSetText "MISSION BRIEF";
         private _state = RPG_clientQuestStates getOrDefault [_key, "unknown"];
         private _definitionIndex = RPG_questDefinitions findIf {(_x select 0) isEqualTo _key};
+        missionNamespace setVariable ["RPG_selectedQuestId", _key];
         private _statusColor = switch (_state) do {
             case "active": {[0.3, 0.43, 0.23, 1]};
             case "completed": {[0.17, 0.4, 0.27, 1]};
@@ -110,6 +112,9 @@ switch (_category) do {
         } else {
             private _definition = RPG_questDefinitions select _definitionIndex;
             _details ctrlSetText (_definition select 1);
+            private _allowCancel = _definition param [12, false];
+            private _cancelButton = _display displayCtrl 8602;
+            _cancelButton ctrlShow (_allowCancel && {_state isEqualTo "active"});
             [
                 _display displayCtrl 8600,
                 [

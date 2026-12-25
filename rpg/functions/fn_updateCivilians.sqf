@@ -28,6 +28,18 @@ private _players = allPlayers select {alive _x};
             [_civilian, "civilianquest:work"] call RPG_fnc_removeDialogueTopic;
         };
 
+        if (
+            alive _civilian &&
+            {_civilian getVariable ["RPG_civilianOffersQuest", false]} &&
+            {!(_civilian getVariable ["RPG_civilianQuestActive", false])}
+        ) then {
+            private _topics = _civilian getVariable ["RPG_dialogueTopics", []];
+            private _workTopicIndex = _topics findIf {(_x select 0) isEqualTo "civilianquest:work"};
+            if (_workTopicIndex < 0) then {
+                [_civilian] call RPG_fnc_registerCivilianQuestGiver;
+            };
+        };
+
         if (alive _civilian && {!_inDialogue} && {_civilian getVariable ["RPG_civilianWander", false]}) then {
             if (_civilian getVariable ["RPG_civilianMoving", false]) then {
                 if (

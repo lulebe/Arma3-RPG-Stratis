@@ -5,7 +5,11 @@ if (isNil "RPG_clientTaskObjects") then {
 };
 
 {
-    if !(_x in (keys RPG_clientTaskRecords)) then {
+    private _record = RPG_clientTaskRecords getOrDefault [_x, []];
+    if (
+        !(_x in (keys RPG_clientTaskRecords)) ||
+        {(_record param [2, ""]) isNotEqualTo "assigned"}
+    ) then {
         private _task = RPG_clientTaskObjects get _x;
         if (!isNull _task) then {
             player removeSimpleTask _task;
@@ -17,17 +21,19 @@ if (isNil "RPG_clientTaskObjects") then {
 {
     private _taskId = _x;
     private _record = RPG_clientTaskRecords get _taskId;
-    _record params ["_title", "_description", "_state", "_destination"];
-    private _task = RPG_clientTaskObjects getOrDefault [_taskId, taskNull];
+    if ((_record param [2, ""]) isEqualTo "assigned") then {
+        _record params ["_title", "_description", "_state", "_destination"];
+        private _task = RPG_clientTaskObjects getOrDefault [_taskId, taskNull];
 
-    if (isNull _task) then {
-        _task = player createSimpleTask [_taskId];
-        RPG_clientTaskObjects set [_taskId, _task];
-    };
+        if (isNull _task) then {
+            _task = player createSimpleTask [_taskId];
+            RPG_clientTaskObjects set [_taskId, _task];
+        };
 
-    _task setSimpleTaskDescription [_description, _title, _title];
-    if (_destination isEqualType [] && {count _destination >= 2}) then {
-        _task setSimpleTaskDestination _destination;
+        _task setSimpleTaskDescription [_description, _title, _title];
+        if (_destination isEqualType [] && {count _destination >= 2}) then {
+            _task setSimpleTaskDestination _destination;
+        };
+        _task setTaskState (toUpper _state);
     };
-    _task setTaskState (toUpper _state);
 } forEach (keys RPG_clientTaskRecords);

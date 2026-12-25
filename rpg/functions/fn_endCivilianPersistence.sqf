@@ -1,5 +1,4 @@
 // Server: stops an accepted civilian quest from keeping its giver persistent.
-// This is opt-in and has no callers until generated civilian quests exist.
 params [["_civilian", objNull]];
 
 if (!isServer || {isNull _civilian}) exitWith {false};

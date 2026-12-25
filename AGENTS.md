@@ -80,7 +80,7 @@ briefing, requires, minProgress, progressReward, xpReward, moneyReward,
 spawnSets). `quest.sqf` is the Eden export. The builder emits
 `rpg\generated\questRegistry.sqf`, an array of positional records:
 `[id, name, requires, minProgress, progressReward, xp, money, scriptPath,
-spawnSets, resumePath, briefing, initPath]`. **If you change the record shape,
+spawnSets, resumePath, briefing, initPath, allowCancel]`. **If you change the record shape,
 update the builder and every `select N` consumer** (`fn_startQuest`,
 `fn_spawnQuestSet`, `fn_bindQuestTriggers`, `fn_activateQuestTrigger`,
 `fn_resumeActiveQuests`, `fn_runQuestInitScripts`, `fn_registerQuestGiver`,
@@ -170,12 +170,15 @@ quests. Standing civilians can offer runtime quest families (donation, message
 delivery, dropped-bag return, nearby location scout) through the existing
 dialogue and interaction systems.
 Runtime civilian quests are not recreated from world state after load; active
-runtime IDs are reset to canceled and their runtime checkpoints/tasks are
-cleared.
+runtime IDs and their runtime checkpoints/tasks are cleared when an active
+save is restored.
 `RPG_fnc_persistCivilian` and `RPG_fnc_endCivilianPersistence` keep an accepted
 quest giver in place until completion, cancellation or failure.
 Existing savegame-loaded civilian units are detected and remain until normal
 distance maintenance removes them unless explicitly made persistent.
+A single mission-wide `EntityKilled` handler applies
+`RPG_civilianReputationPenalty` to civilian reputation when a player kills a
+civilian; it does not install per-civilian triggers.
 Quest-offer and quest-dialogue topics use the generic interaction system.
 Markers appear and disappear with interaction options, never with direct marker calls.
 

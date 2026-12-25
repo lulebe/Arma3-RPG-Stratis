@@ -3,7 +3,7 @@ if (!isServer) exitWith {false};
 private _snapshot = missionProfileNamespace getVariable ["RPG_campaignSnapshot", []];
 if (_snapshot isEqualTo []) exitWith {true};
 
-if !(_snapshot isEqualType [] && {count _snapshot isEqualTo 10}) exitWith {
+if !(_snapshot isEqualType [] && {count _snapshot isEqualTo 11}) exitWith {
     diag_log "[RPG] Saved campaign data has an invalid shape; starting with fresh state.";
     false
 };
@@ -34,15 +34,19 @@ if (_invalidPairSet >= 0) exitWith {
     diag_log format ["[RPG] Saved campaign map %1 is invalid; starting with fresh state.", _invalidPairSet + 2];
     false
 };
+if !(_snapshot select 10 isEqualType [] && {
+    (_snapshot select 10) findIf {
+        !(_x isEqualType [] && {count _x isEqualTo 2} && {(_x select 0) isEqualType ""})
+    } < 0
+}) exitWith {
+    diag_log "[RPG] Saved completed quest data is invalid; starting with fresh state.";
+    false
+};
 
 RPG_campaignProgress = _snapshot select 1;
 RPG_questStates = createHashMapFromArray (_snapshot select 2);
-{
-    private _questId = _x select 0;
-    if ((RPG_questStates getOrDefault [_questId, "___missing___"]) isEqualTo "___missing___") then {
-        RPG_questStates set [_questId, "available"];
-    };
-} forEach RPG_questDefinitions;
+RPG_completedQuestIds = createHashMapFromArray (_snapshot select 10);
+RPG_civilianQuestSerial = 0;
 
 RPG_questCheckpoints = createHashMapFromArray (_snapshot select 3);
 RPG_savedSpawnSetStates = createHashMapFromArray (_snapshot select 4);
@@ -53,7 +57,34 @@ RPG_journalEntries = createHashMapFromArray (_snapshot select 7);
 RPG_factionReputation = createHashMapFromArray (_snapshot select 8);
 RPG_questParticipants = createHashMapFromArray (_snapshot select 9);
 
-RPG_civilianQuestSerial = 0;
+private _taskIdsToRemove = (keys RPG_taskRecords) select {
+    private _taskId = _x;
+    (RPG_taskRecords get _taskId) param [2, ""] isNotEqualTo "assigned"
+};
+{
+    RPG_taskRecords deleteAt _x;
+} forEach _taskIdsToRemove;
+
+{
+    private _questId = _x;
+    if ((RPG_questStates getOrDefault [_questId, "available"]) in ["completed", "failed", "canceled"]) then {
+        RPG_questStates deleteAt _questId;
+        RPG_questCheckpoints deleteAt _questId;
+        RPG_questParticipants set [_questId, []];
+    };
+} forEach (keys RPG_questStates);
+
+{
+    private _questId = _x;
+    if ((_questId find "civilian_") isEqualTo 0) then {
+        private _parts = _questId splitString "_";
+        private _serial = parseNumber (_parts select (count _parts - 1));
+        if (_serial > RPG_civilianQuestSerial) then {
+            RPG_civilianQuestSerial = _serial;
+        };
+    };
+} forEach (keys RPG_completedQuestIds);
+
 {
     private _questId = _x;
     if ((_questId find "civilian_") isEqualTo 0) then {
@@ -67,12 +98,23 @@ RPG_civilianQuestSerial = 0;
         (_questId find "civilian_") isEqualTo 0 &&
         {(RPG_questStates getOrDefault [_questId, "available"]) isEqualTo "active"}
     ) then {
-        RPG_questStates set [_questId, "canceled"];
+        RPG_questStates deleteAt _questId;
         RPG_questCheckpoints deleteAt _questId;
         RPG_questParticipants set [_questId, []];
         private _taskId = format ["task:%1", _questId];
         RPG_taskRecords deleteAt _taskId;
         [_questId] call RPG_fnc_cleanupQuest;
+
+        private _runtimeDefinitionIndex = RPG_questDefinitions findIf {(_x select 0) isEqualTo _questId};
+        if (_runtimeDefinitionIndex >= 0) then {
+            RPG_questDefinitions deleteAt _runtimeDefinitionIndex;
+        };
+
+        {
+            if ((_x getVariable ["RPG_civilianQuestId", ""]) isEqualTo _questId) then {
+                deleteVehicle _x;
+            };
+        } forEach (entities "EmptyDetector");
 
         private _givers = (allUnits + (entities "CAManBase") + agents) select {
             (_x getVariable ["RPG_civilianQuestActiveId", ""]) isEqualTo _questId

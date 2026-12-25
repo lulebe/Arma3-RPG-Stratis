@@ -193,6 +193,13 @@ if (Test-Path -LiteralPath $questSourceDirectory) {
                 throw "$manifestPath`: briefing must be a single line of at most 120 characters."
             }
         }
+        $allowCancel = $false
+        if ($properties -contains "allowCancel") {
+            if ($manifest.allowCancel -isnot [bool]) {
+                throw "$manifestPath`: allowCancel must be a boolean."
+            }
+            $allowCancel = [bool]$manifest.allowCancel
+        }
         $initScriptPath = Join-Path $directory.FullName "init.sqf"
         $initScriptToBuild = ""
         if (Test-Path -LiteralPath $initScriptPath -PathType Leaf) {
@@ -222,6 +229,7 @@ if (Test-Path -LiteralPath $questSourceDirectory) {
             XpReward       = $xpReward
             MoneyReward    = $moneyReward
             Briefing       = $briefing
+            AllowCancel    = $allowCancel
             SpawnSets      = $spawnSets
             ScriptPath     = $scriptPath
             ResumeScriptPath = $resumeScriptToBuild
@@ -321,7 +329,11 @@ for ($index = 0; $index -lt $quests.Count; $index++) {
     if ($quest.InitScriptPath -ne "") {
         $initPath = "rpg\generated\quests\$($quest.Id)\init.sqf"
     }
-    $questLine = '    [{0}, {1}, [{2}], {3}, {4}, {5}, {6}, {7}, [{8}], {9}, {10}, {11}]' -f `
+    $allowCancelLiteral = "false"
+    if ($quest.AllowCancel) {
+        $allowCancelLiteral = "true"
+    }
+    $questLine = '    [{0}, {1}, [{2}], {3}, {4}, {5}, {6}, {7}, [{8}], {9}, {10}, {11}, {12}]' -f `
         (ConvertTo-SqfString $quest.Id), `
         (ConvertTo-SqfString $quest.Name), `
         $sqfRequirements, `
@@ -333,7 +345,8 @@ for ($index = 0; $index -lt $quests.Count; $index++) {
         $sqfSpawnSets, `
         (ConvertTo-SqfString $resumePath), `
         (ConvertTo-SqfString $quest.Briefing), `
-        (ConvertTo-SqfString $initPath)
+        (ConvertTo-SqfString $initPath), `
+        $allowCancelLiteral
 
     if ($index -lt $quests.Count - 1) {
         $questLine += ","

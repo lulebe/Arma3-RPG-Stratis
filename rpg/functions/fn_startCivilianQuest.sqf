@@ -11,6 +11,7 @@ if !(_result select 0) exitWith {_result};
 [_giver] call RPG_fnc_persistCivilian;
 _giver setVariable ["RPG_civilianQuestActive", true];
 _giver setVariable ["RPG_civilianQuestActiveId", _questId];
+[_giver, "civilianquest:work"] call RPG_fnc_removeDialogueTopic;
 
 private _definitionIndex = RPG_questDefinitions findIf {(_x select 0) isEqualTo _questId};
 private _name = (RPG_questDefinitions select _definitionIndex) select 1;
@@ -19,8 +20,9 @@ private _taskId = format ["task:%1", _questId];
 private _setupFailed = false;
 private _setupMessage = "";
 private _objects = [];
+private _triggers = [];
 private _stateKey = format ["%1:runtime", _questId];
-RPG_runtimeQuestAssets set [_stateKey, [_objects, [], [], [], [], []]];
+RPG_runtimeQuestAssets set [_stateKey, [_objects, [], _triggers, [], [], []]];
 
 [
     _giver,
@@ -212,29 +214,44 @@ switch (_type) do {
         if (_setupFailed) exitWith {};
 
         private _position = _positionData select 0;
-        private _landmark = createVehicle ["Land_HelipadEmpty_F", _position, [], 0, "CAN_COLLIDE"];
-        _landmark setPosATL _position;
+        private _landmark = createVehicle ["Sign_Sphere25cm_F", _position, [], 0, "CAN_COLLIDE"];
+        private _sphereHeight = (_position select 2) + 0.55;
+        _landmark setPosATL [_position select 0, _position select 1, _sphereHeight];
+        _landmark setObjectTextureGlobal [
+            0,
+            "#(argb,8,8,3)color(1,0.8,0.1,1,co)"
+        ];
+        _landmark enableSimulationGlobal false;
         _objects pushBack _landmark;
         _giver setVariable ["RPG_civilianQuestTarget", _landmark];
 
-        [
-            _landmark,
-            "civilianquest:scout",
-            "Confirm the location",
-            {
-                params ["_landmark", "_player", "_args"];
-                _args params ["_giver", "_questId"];
-                [_giver, "So you've checked it. Good to know.", ""] call RPG_fnc_dialogueSay;
-                [_giver, _questId, _player] call RPG_fnc_finishCivilianQuest;
-            },
-            [_giver, _questId]
-        ] call RPG_fnc_addInteractionOption;
+        private _trigger = createTrigger ["EmptyDetectorAreaR50", _position, true];
+        _trigger setPosATL _position;
+        _trigger setTriggerArea [12, 12, 0, false, -1];
+        _trigger setTriggerActivation ["ANYPLAYER", "PRESENT", false];
+        _trigger setVariable ["RPG_civilianQuestGiver", _giver];
+        _trigger setVariable ["RPG_civilianQuestId", _questId];
+        _trigger setTriggerStatements [
+            "this",
+            "
+                private _giver = thisTrigger getVariable ['RPG_civilianQuestGiver', objNull];
+                private _questId = thisTrigger getVariable ['RPG_civilianQuestId', ''];
+                private _players = thisList select {isPlayer _x && {alive _x}};
+                if (!isNull _giver && {_questId isNotEqualTo ''} && {_players isNotEqualTo []}) then {
+                    private _player = _players select 0;
+                    [_giver, ""So you've checked it. Good to know.""] call RPG_fnc_dialogueSay;
+                    [_giver, _questId, _player] call RPG_fnc_finishCivilianQuest;
+                };
+            ",
+            ""
+        ];
+        _triggers pushBack _trigger;
 
         [_taskId, _name, _briefing, "assigned", _position, "campaign", ""] call RPG_fnc_setTask;
     };
 };
 
-RPG_runtimeQuestAssets set [_stateKey, [_objects, [], [], [], [], []]];
+RPG_runtimeQuestAssets set [_stateKey, [_objects, [], _triggers, [], [], []]];
 [] call RPG_fnc_markCampaignDirty;
 if (_setupFailed) then {
     [false, _setupMessage]

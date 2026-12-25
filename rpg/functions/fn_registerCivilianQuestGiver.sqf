@@ -6,10 +6,6 @@ if (!isServer || {isNull _civilian}) exitWith {false};
 if (isNil {_civilian getVariable "RPG_civilianQuestActive"}) then {
     _civilian setVariable ["RPG_civilianQuestActive", false];
 };
-if (isNil {_civilian getVariable "RPG_civilianQuestNextOffer"}) then {
-    _civilian setVariable ["RPG_civilianQuestNextOffer", 0];
-};
-
 [
     _civilian,
     "civilianquest:work",
@@ -21,8 +17,7 @@ if (isNil {_civilian getVariable "RPG_civilianQuestNextOffer"}) then {
     [],
     {
         params ["_civilian", "_player", "_args"];
-        !(_civilian getVariable ["RPG_civilianQuestActive", false]) &&
-        {time >= (_civilian getVariable ["RPG_civilianQuestNextOffer", 0])}
+        !(_civilian getVariable ["RPG_civilianQuestActive", false])
     }
 ] call RPG_fnc_addDialogueTopic;
 

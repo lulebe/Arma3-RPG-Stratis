@@ -7,10 +7,7 @@ if ((RPG_questStates getOrDefault [_questId, "available"]) isNotEqualTo "active"
 };
 
 private _taskId = format ["task:%1", _questId];
-private _task = RPG_taskRecords getOrDefault [_taskId, []];
-if (_task isNotEqualTo []) then {
-    [_taskId, _task select 0, _task select 1, "succeeded", _task select 3, _task select 4, _task select 5] call RPG_fnc_setTask;
-};
+[_taskId] call RPG_fnc_removeTask;
 
 [_giver, _questId, "status"] call RPG_fnc_removeQuestDialogueTopic;
 [_giver, _questId, "bag-return"] call RPG_fnc_removeQuestDialogueTopic;
@@ -28,7 +25,6 @@ _giver setVariable ["RPG_civilianQuestTarget", objNull];
 [_giver] call RPG_fnc_endCivilianPersistence;
 _giver setVariable ["RPG_civilianQuestActive", false];
 _giver setVariable ["RPG_civilianQuestActiveId", ""];
-_giver setVariable ["RPG_civilianQuestNextOffer", time + RPG_civilianQuestCompleteCooldownSeconds];
 
 private _name = "Civilian errand";
 private _definitionIndex = RPG_questDefinitions findIf {(_x select 0) isEqualTo _questId};
@@ -38,7 +34,11 @@ if (_definitionIndex >= 0) then {
 private _journalId = format ["civilian:%1", _questId];
 [_journalId, _name, "Completed a short errand for a local civilian.", "campaign"] call RPG_fnc_addJournalEntry;
 
-private _reputation = RPG_factionReputation getOrDefault ["civilians", 0] + RPG_civilianQuestReputation;
+private _baseReputation = RPG_factionReputation getOrDefault ["civilians", 0];
+if (!(_baseReputation isEqualType 0)) then {_baseReputation = 0};
+private _reputationGain = missionNamespace getVariable ["RPG_civilianQuestReputation", 5];
+if (!(_reputationGain isEqualType 0)) then {_reputationGain = 5};
+private _reputation = (_baseReputation + _reputationGain) max -100 min 100;
 ["civilians", _reputation] call RPG_fnc_setFactionReputation;
 
 private _result = [_questId] call RPG_fnc_completeQuest;

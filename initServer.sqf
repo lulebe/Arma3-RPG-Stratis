@@ -2,6 +2,7 @@ call compile preprocessFileLineNumbers "rpg\config.sqf";
 call compile preprocessFileLineNumbers "rpg\generated\questRegistry.sqf";
 call RPG_fnc_initQuestSystem;
 call RPG_fnc_initCivilians;
+call RPG_fnc_initCivilianReputation;
 
 #include "L_ambiDrive\init.sqf"
 

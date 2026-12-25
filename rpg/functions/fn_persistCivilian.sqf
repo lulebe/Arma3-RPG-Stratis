@@ -1,5 +1,4 @@
 // Server: makes a civilian persistent for a runtime civilian quest.
-// This is opt-in and has no callers until generated civilian quests exist.
 // It stops normal ambient despawning and wandering until endCivilianPersistence.
 params [["_civilian", objNull]];
 

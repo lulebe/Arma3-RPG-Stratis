@@ -21,7 +21,7 @@ for campaign state, money, rewards, or quest completion.
 ### Campaign persistence and joining
 
 - Server state is saved to `missionProfileNamespace` as a versioned snapshot
-  (`RPG_stateSchemaVersion`, currently 5), with a debounced save after changes
+  (`RPG_stateSchemaVersion`, currently 6), with a debounced save after changes
   and a save on mission end.
 - A joining player receives a fresh state snapshot. The quest-start request is
   not queued for JIP; the current state is sent instead.
@@ -211,7 +211,8 @@ The server keeps a small population of ambient civilians around players
 - **Runtime quest families:** the generator chooses between four small, local
   families: donating a configured amount, delivering a message to another
   civilian, finding a dropped suitcase and returning it, or confirming a nearby
-  landmark. Each accepted quest uses the normal quest-state, task, reward,
+  landmark. Scout locations use a 12 m server trigger and a visible yellow
+  sphere instead of an interaction hold action. Each accepted quest uses the normal quest-state, task, reward,
   journal and faction-reputation APIs. Every successful family grants
   `RPG_civilianQuestReputation` civilian goodwill and the configured XP/money
   reward. It creates at most a target civilian,
@@ -219,18 +220,22 @@ The server keeps a small population of ambient civilians around players
   quest dependency.
 - **Persistence:** accepting a civilian quest calls `RPG_fnc_persistCivilian`,
   keeping the giver in place until completion, cancellation or failure calls
-  `RPG_fnc_endCivilianPersistence`. The giver has a cooldown after an offer or
-  completion; active quests remain subject to `RPG_maxActiveQuests`.
+  `RPG_fnc_endCivilianPersistence`. Accepting removes the civilian's ambient
+  "Ask for work" topic, and the civilian maintenance loop restores it immediately
+  after the quest ends. Completion or cancellation removes the persistent giver
+  state and generic interaction immediately.
 - **Shared campaign and cancellation:** civilian quest state is campaign-global,
   not owned by the player who accepted it. Any player can open the persistent
-  giver and use "Cancel this errand"; cancellation removes the active task,
-  checkpoints, target interactions/dialogue, marker, runtime target object and
-  other tracked assets for the quest.
+  giver and use "Cancel this errand"; cancellation deletes the quest-state,
+  active task, checkpoints, target interactions/dialogue, marker, runtime
+  target object, runtime definition and tracked assets for the quest.
 - Runtime civilian quest assets are not reconstructed after load. Active runtime
-  IDs are reset to `canceled`, their checkpoints/tasks are cleared, and the
-  civilian population remains world-state based. The giver can offer a new quest
-  after the normal cooldown.
+  IDs are removed with their checkpoints/tasks, and the civilian population
+  remains world-state based. The giver can offer a new quest immediately.
 - A civilian that dies loses the flag and the marker.
+- Player-killed civilians reduce the `"civilians"` faction reputation by
+  `RPG_civilianReputationPenalty` (default `-5`). The implementation uses one
+  mission-wide `EntityKilled` handler and no per-civilian triggers or polling.
 
 Markers are generic. `RPG_fnc_addInteractionOption` automatically attaches the
 sphere to every interactable object (NPC, document, prop or vehicle). Removing

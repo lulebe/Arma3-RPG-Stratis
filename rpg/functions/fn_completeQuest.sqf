@@ -17,8 +17,27 @@ private _definition = RPG_questDefinitions select _definitionIndex;
 private _progressReward = _definition select 4;
 private _xpReward = _definition select 5;
 private _moneyReward = _definition select 6;
-RPG_questStates set [_questId, "completed"];
 [_questId] call RPG_fnc_cleanupQuest;
+RPG_questCheckpoints deleteAt _questId;
+RPG_questParticipants set [_questId, []];
+if ((_questId find "civilian_") isNotEqualTo 0) then {
+    RPG_completedQuestIds set [_questId, true];
+};
+RPG_questStates deleteAt _questId;
+
+private _taskIdPrefix = format ["task:%1", _questId];
+{
+    if ((_x find _taskIdPrefix) isEqualTo 0) then {
+        RPG_taskRecords deleteAt _x;
+    };
+} forEach (keys RPG_taskRecords);
+
+if ((_questId find "civilian_") isEqualTo 0) then {
+    private _runtimeDefinitionIndex = RPG_questDefinitions findIf {(_x select 0) isEqualTo _questId};
+    if (_runtimeDefinitionIndex >= 0) then {
+        RPG_questDefinitions deleteAt _runtimeDefinitionIndex;
+    };
+};
 RPG_campaignProgress = RPG_campaignProgress + _progressReward;
 
 private _rewardCharacters = [];

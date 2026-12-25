@@ -13,22 +13,17 @@ private _definition = RPG_questDefinitions select _definitionIndex;
 _definition params ["_id", "_name", "_requirements", "_minProgress", "_progressReward", "_xpReward", "_moneyReward", "_scriptPath", "_spawnSets", "_resumePath"];
 
 private _state = RPG_questStates getOrDefault [_id, "available"];
-if (_state in ["active", "completed", "failed", "canceled"]) exitWith {
+if (_state isEqualTo "active") exitWith {
     [false, format ["Quest '%1' is already %2.", _name, _state]]
 };
-
-private _activeQuestCount = 0;
-{
-    if ((RPG_questStates get _x) isEqualTo "active") then {
-        _activeQuestCount = _activeQuestCount + 1;
+if ((_id find "civilian_") isNotEqualTo 0) then {
+    if ((RPG_completedQuestIds getOrDefault [_id, false]) isEqualTo true) exitWith {
+        [false, format ["Quest '%1' is already completed.", _name]]
     };
-} forEach (keys RPG_questStates);
-if (_activeQuestCount >= RPG_maxActiveQuests) exitWith {
-    [false, format ["The active quest limit (%1) has been reached.", RPG_maxActiveQuests]]
 };
 
 private _missingRequirement = _requirements findIf {
-    (RPG_questStates getOrDefault [_x, "available"]) isNotEqualTo "completed"
+    (RPG_completedQuestIds getOrDefault [_x, false]) isNotEqualTo true
 };
 if (_missingRequirement >= 0) exitWith {
     [false, format ["Quest '%1' has an incomplete prerequisite: '%2'.", _name, _requirements select _missingRequirement]]
@@ -78,7 +73,7 @@ if (_initialSpawnFailed) exitWith {
     [_id] call RPG_fnc_cleanupQuest;
     RPG_questCheckpoints deleteAt _id;
     RPG_questParticipants set [_id, []];
-    RPG_questStates set [_id, "available"];
+    RPG_questStates deleteAt _id;
     [] call RPG_fnc_markCampaignDirty;
     [false, format ["Quest '%1' could not start one of its initial spawn sets.", _name]]
 };
@@ -88,7 +83,7 @@ if !(_bindResult select 0) exitWith {
     [_id] call RPG_fnc_cleanupQuest;
     RPG_questCheckpoints deleteAt _id;
     RPG_questParticipants set [_id, []];
-    RPG_questStates set [_id, "available"];
+    RPG_questStates deleteAt _id;
     [] call RPG_fnc_markCampaignDirty;
     [false, format ["Quest '%1' could not bind trigger '%2'.", _name, _bindResult select 1]]
 };

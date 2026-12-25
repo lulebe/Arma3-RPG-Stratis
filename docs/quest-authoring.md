@@ -40,6 +40,7 @@ Example manifest:
   "progressReward": 1,
   "xpReward": 100,
   "moneyReward": 250,
+  "allowCancel": true,
   "spawnSets": [
     { "id": "bootstrap", "layer": "bootstrap", "trigger": "" },
     {
@@ -56,6 +57,8 @@ Example manifest:
 minimum campaign progress. Rewards are non-negative whole numbers.
 `briefing` is optional, single-line text shown in the Operations page, with a
 maximum length of 120 characters.
+`allowCancel` is optional and defaults to `false`. Set it to `true` to show a
+Campaign Hub cancel button for active instances of this quest.
 All online players with a stable character ID receive the configured XP and
 money rewards when the quest completes. There is no per-quest reward policy.
 
@@ -110,7 +113,7 @@ Players near the giver can interact with it (interaction key); each quest it off
 dialogue topic "Operation: <name>" where the NPC says the manifest `briefing` and
 the player accepts or declines (see the Dialogue system in `runtime-api.md`). The
 server then applies the normal quest
-state, prerequisite, campaign-progress, and active-quest-limit checks. Topics
+state, prerequisite, and campaign-progress checks. Topics
 are runtime state; registering from `init.sqf` recreates them on every start. The quest's initial spawn sets
 are created when accepted; trigger-bound sets still wait for their own triggers.
 

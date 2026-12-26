@@ -1,5 +1,5 @@
 // Server: records a player cancelling an offered quest.
-// This is campaign state, not a failure. It runs before quest start, so no Eden
+// This is final campaign state, not a failure. It runs before quest start, so no Eden
 // assets were spawned and no cleanup is required.
 //   [_questId, _player] call RPG_fnc_cancelQuestOffer
 params [["_questId", ""], ["_player", objNull]];
@@ -12,7 +12,11 @@ if (_state isNotEqualTo "available") exitWith {
     [false, format ["Quest '%1' cannot be canceled from state '%2'.", _questId, _state]]
 };
 
-RPG_questStates deleteAt _questId;
+if ((_questId find "civilian_") isEqualTo 0) then {
+    RPG_questStates deleteAt _questId;
+} else {
+    RPG_questStates set [_questId, "canceled"];
+};
 RPG_questCheckpoints deleteAt _questId;
 RPG_questParticipants set [_questId, []];
 RPG_completedQuestIds deleteAt _questId;

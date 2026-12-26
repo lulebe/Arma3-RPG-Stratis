@@ -35,14 +35,17 @@ a first-pass Campaign Hub UI.
 
 Stable per-character persistence requires a unique `RPG_characterId` or Eden
 Variable Name on each playable unit. The current persistence is local to the
-host/server profile, not a shared database. Most skill and faction records are not yet connected to gameplay
-effects; medical rank affects revive time.
+host/server profile, not a shared database. Skills gate vehicle seats and weapons
+and affect fatigue, downed time and revive time. Civilian reputation changes
+civilian merchant prices; other faction effects are not implemented.
 
-Merchants, equipment/loadout flows, vehicle
-ownership/skill enforcement, stamina effects, and complete
-persistent-world entity behavior remain unimplemented. A vanilla-only damage,
+Merchants sell campaign-wide unlocks and homes can be bought. Home terminals,
+equipment/loadout flows, vehicle ownership, and complete persistent-world entity
+behavior remain unimplemented. A vanilla-only damage,
 downed/revive (including a First Aid Kit self-revive when no teammate is nearby),
-and slow-regeneration baseline is present but untested in Arma.
+and slow-regeneration baseline is present.
+The mission targets single player and player-hosted co-op with up to 4 players. It
+has only been tested lightly in single player.
 Runtime validation is still required for UI config, save/restore, multiplayer,
 JIP, medical locality/item behavior, and quest lifecycle behavior. See
 [Systems Overview](docs/systems-overview.md) for implemented foundations,

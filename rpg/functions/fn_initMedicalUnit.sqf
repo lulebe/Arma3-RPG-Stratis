@@ -158,7 +158,7 @@ if (isNil "RPG_medicalActionScanStarted") then {
                     if (
                         _x isNotEqualTo player &&
                         {_x getVariable ["RPG_isDowned", false]} &&
-                        {_x getVariable ["RPG_teammateReviveHoldActionId", -1] < 0}
+                        {(_x getVariable ["RPG_teammateReviveUnit", objNull]) isNotEqualTo _x}
                     ) then {
                         private _medicalRank = ["medical"] call RPG_fnc_getSkillRank;
                         private _reviveDuration = (RPG_reviveBaseSeconds * (0.5 ^ _medicalRank)) max RPG_reviveMinimumSeconds;
@@ -167,7 +167,7 @@ if (isNil "RPG_medicalActionScanStarted") then {
                             "<t color='#C5D79B'>Revive teammate</t>",
                             "\a3\ui_f\data\IGUI\Cfg\holdactions\holdAction_revive_ca.paa",
                             "\a3\ui_f\data\IGUI\Cfg\holdactions\holdAction_revive_ca.paa",
-                            "alive _target && {_target getVariable ['RPG_isDowned', false]} && {alive _caller} && {!(_caller getVariable ['RPG_isDowned', false])} && {_caller distance _target <= RPG_reviveDistance} && {'FirstAidKit' in items _caller}",
+                            "alive _target && {_target getVariable ['RPG_isDowned', false]} && {alive _this} && {!(_this getVariable ['RPG_isDowned', false])} && {_this distance _target <= RPG_reviveDistance} && {'FirstAidKit' in items _this}",
                             "alive _caller && {!(_caller getVariable ['RPG_isDowned', false])} && {_caller distance _target <= RPG_reviveDistance} && {'FirstAidKit' in items _caller}",
                             {},
                             {},
@@ -191,6 +191,7 @@ if (isNil "RPG_medicalActionScanStarted") then {
                             ""
                         ] call BIS_fnc_holdActionAdd;
                         _x setVariable ["RPG_teammateReviveHoldActionId", _holdActionId];
+                        _x setVariable ["RPG_teammateReviveUnit", _x];
                     };
                 } forEach allPlayers;
             };

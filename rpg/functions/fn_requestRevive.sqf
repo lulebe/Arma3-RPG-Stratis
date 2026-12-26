@@ -9,7 +9,7 @@ if (_reviver distance _target > RPG_reviveDistance) exitWith {};
 if ({_x isEqualTo "FirstAidKit"} count (items _reviver) < 1) exitWith {};
 
 if (isServer) then {
-    _reviver removeItem "FirstAidKit";
+    [_reviver, "FirstAidKit"] remoteExecCall ["removeItem", _reviver];
     _target setVariable ["RPG_isDowned", false, true];
     _target setVariable ["RPG_downedUntil", -1, true];
     _target setVariable ["RPG_downedDuration", 0, true];

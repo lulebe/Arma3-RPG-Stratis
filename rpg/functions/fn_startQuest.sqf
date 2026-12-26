@@ -13,13 +13,8 @@ private _definition = RPG_questDefinitions select _definitionIndex;
 _definition params ["_id", "_name", "_requirements", "_minProgress", "_progressReward", "_xpReward", "_moneyReward", "_scriptPath", "_spawnSets", "_resumePath"];
 
 private _state = RPG_questStates getOrDefault [_id, "available"];
-if (_state isEqualTo "active") exitWith {
+if (_state isNotEqualTo "available") exitWith {
     [false, format ["Quest '%1' is already %2.", _name, _state]]
-};
-if ((_id find "civilian_") isNotEqualTo 0) then {
-    if ((RPG_completedQuestIds getOrDefault [_id, false]) isEqualTo true) exitWith {
-        [false, format ["Quest '%1' is already completed.", _name]]
-    };
 };
 
 private _missingRequirement = _requirements findIf {

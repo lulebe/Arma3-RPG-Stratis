@@ -13,7 +13,7 @@ if (_briefing isNotEqualTo "") then {
 };
 
 private _options = [["accept", format ["Accept: %1", _definition select 1]]];
-if (_allowDecline) then {_options pushBack ["decline", "Not now."]};
+if (_allowDecline) then {_options pushBack ["decline", "Decline for good."]};
 private _picked = [_player, _options, "Will you take this on?"] call RPG_fnc_dialogueAsk;
 if (_picked isEqualTo "decline") exitWith {
     [_questId, _player] call RPG_fnc_cancelQuestOffer;

@@ -29,10 +29,12 @@ folders in and rebuild to assemble their own campaign.
   local calls and `remoteExecCall` to the server may not behave as for a
   dedicated server. Server-local code paths call functions directly when
   `isServer`. (This was the cause of a single-player revive bug.)
-- **Nothing has been tested in Arma yet.** The environment has no Arma
-  installed or runnable. All code is written from knowledge of SQF and
-  statically checked. Treat engine-behaviour claims as unverified and flag
-  them. The BI wiki returned 403 to our fetch tool.
+- **Target modes: single player and player-hosted co-op with up to 4 players.**
+  Dedicated servers are not a target. Fix clear multiplayer bugs, but do not add
+  complexity or cost for problems that are only suspected.
+- **Only lightly tested in single player.** Multiplayer is untested, and the agent
+  environment has no Arma. Code is statically checked; treat engine-behaviour
+  claims as unverified and flag them.
 - Keep quests isolated from each other (limited active quests, tracked assets,
   cleanup on fail) and keep resource usage low (deferred spawning, lightweight
   agents, a single loop instead of per-entity threads).
@@ -43,8 +45,9 @@ folders in and rebuild to assemble their own campaign.
 build.ps1 / build.cmd        The compiler. Validates quests, copies them, generates the registry.
 description.ext              CfgFunctions (every runtime function), CfgRemoteExec allowlist, UI classes.
 initServer.sqf               Server start: loads config + registry, inits quest system, civilians, L_ambiDrive.
-initPlayerLocal.sqf          Client start: client state vars, HUD, medical/skill init, quest-giver sync.
-initPlayerServer.sqf, onPlayerRespawn.sqf
+initPlayerLocal.sqf          Client start: client state vars, asks the server for character data, HUD, medical/skill init.
+initPlayerServer.sqf         Unused: the engine skips it for joining players while CfgRemoteExec is a whitelist.
+onPlayerRespawn.sqf          Multiplayer respawn: re-adds actions and restarts unit loops on the new body.
 mission.sqm                  Eden mission; one playable slot with RPG_characterId = stratis_operator_1.
 rpg\config.sqf               All tuning constants and RPG_skillDefinitions.
 rpg\functions\fn_*.sqf       Runtime functions, called as RPG_fnc_<name>.
@@ -95,9 +98,10 @@ layer whitelist, which is how the runtime spawns one Eden layer at a time. Do no
 player units in a quest export (`selectPlayer` is rejected).
 
 **Quest lifecycle.** States: `available`, `active`, `completed`, `failed`,
-`canceled`. Failed/completed are final and clean Eden assets; canceled
-is a non-failure offer outcome and cleans up no quest assets because the Eden
-export never started. Server-only: `RPG_fnc_startQuest`, `cancelQuestOffer`,
+`canceled`. Completed, failed and canceled are all final for authored quests: they
+stay in `RPG_questStates`, are saved, and the quest cannot be offered or started
+again. A quest is canceled by declining its offer or from the Campaign Hub.
+Runtime civilian quests are the exception: their records are deleted when they end. Server-only: `RPG_fnc_startQuest`, `cancelQuestOffer`,
 `completeQuest`, `failQuest`. Quests are offered by explicitly attached object topics
 (`RPG_fnc_registerQuestGiver` or `RPG_fnc_addQuestOfferTopic` -> `dialogueQuestOffer`
 -> `startQuest`) or may be started by quest author code in `init.sqf`. In-progress
@@ -129,7 +133,8 @@ Clients use `RPG_fnc_addMoney` / `removeMoney`. Skill points are spent only with
 NPCs (`RPG_fnc_registerSkillTeacher`), never in the Hub. Skill effects
 (vehicle seat gating, weapon gating, fatigue) live in the skill-system
 functions; ranks: driving/piloting 1 = driver/pilot, 2 = gunner/commander,
-3 = engineer; endurance/strength reduce fatigue.
+3 = engineer; drones 1 = small, 2 = ground, 3 = large aerial; endurance/strength
+reduce fatigue. Static weapons use the machine gun or launcher skill.
 
 **Interaction.** Objects get a 1-second Arma hold action through
 `RPG_fnc_addInteractionOption`; no custom interaction hotkey or CBA is used.
@@ -203,14 +208,17 @@ Markers appear and disappear with interaction options, never with direct marker 
 Implemented: build system, quest lifecycle, spawn sets/triggers, quest givers,
 per-quest init scripts, persistence/JIP sync, tasks/journal, XP/levels/skills,
 money, skill teachers, Hub and HUD, medical, ambient civilians, civilian runtime
-quests and markers.
+quests and markers, campaign-wide vehicle/gear merchant unlocks, and purchasable
+homes with map markers and fast travel (their terminals are placeholders).
 
-Not yet built: merchants, loadouts, vehicle ownership/garage, faction effects, money transfer
-UI. No quest-giver or teacher NPCs are placed in the main mission yet; the
-sample quest `lurpg_quest_stratis_kh1` has no `init.sqf`.
+Not yet built: loadouts, vehicle ownership/garage, faction effects, money transfer
+UI, and home terminals. Unlocked items will be free to take from a home, with no
+cost per use. Quest-giver and teacher NPCs are placed by hand in Eden and set up
+with calls in their init fields; none are placed yet. Each additional playable
+slot needs its own `RPG_characterId`.
 
 Needs in-game validation: `HandleDamage` blocking lethal hits, revive in
-hosted/dedicated MP, seat/weapon gating, JIP actions, money RPCs, civilian
+hosted MP, respawn, seat/weapon gating, JIP actions, money RPCs, civilian
 agent `moveTo` behaviour and marker attachment, the dialogue window/subtitles,
 `disableAI`/`allowDamage` on dialogue NPCs (incl. agents), `playSound3D` of
 mission files, and `CfgRemoteExec` target 0 on a hosted server.

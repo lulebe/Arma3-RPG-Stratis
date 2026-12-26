@@ -14,6 +14,12 @@ if !(isClass _weaponConfig) exitWith {""};
 private _weaponName = toLower _weapon;
 private _weaponType = getNumber (_weaponConfig >> "type");
 if (_weaponType isEqualTo 4) exitWith {"launchers"};
+// Submachine guns need no skill.
+if (
+    (_weaponName find "smg_") isEqualTo 0 ||
+    {(_weaponName find "pdw2000") >= 0} ||
+    {toLower getText (_weaponConfig >> "cursor") isEqualTo "smg"}
+) exitWith {""};
 if (
     (_weaponName find "srifle") >= 0 ||
     {(_weaponName find "sniper") >= 0} ||

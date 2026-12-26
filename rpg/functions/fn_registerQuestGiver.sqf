@@ -12,23 +12,23 @@ if (isNull _giver || {isPlayer _giver}) exitWith {
     diag_log "[RPG] Rejected quest giver registration for a null or player object.";
     [false, "A quest source must be a non-player object or unit."]
 };
-if (isNil "RPG_questDefinitions") exitWith {
+if (isNil "RPG_questStatesLoaded") exitWith {
     [_giver, _questIds, _allowDecline] spawn {
         params ["_giver", "_questIds", "_allowDecline"];
         private _deadline = diag_tickTime + 30;
         waitUntil {
             sleep 0.1;
             isNull _giver ||
-            {!isNil "RPG_questDefinitions"} ||
+            {!isNil "RPG_questStatesLoaded"} ||
             {diag_tickTime >= _deadline}
         };
         if (isNull _giver) exitWith {};
-        if (isNil "RPG_questDefinitions") exitWith {
-            diag_log "[RPG] Quest giver registration timed out waiting for quest definitions.";
+        if (isNil "RPG_questStatesLoaded") exitWith {
+            diag_log "[RPG] Quest giver registration timed out waiting for quest states.";
         };
         [_giver, _questIds, _allowDecline] call RPG_fnc_registerQuestGiver;
     };
-    [true, "Quest giver registration deferred until quest definitions load."]
+    [true, "Quest giver registration deferred until quest states load."]
 };
 
 private _invalidQuestIndex = _questIds findIf {

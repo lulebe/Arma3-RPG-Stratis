@@ -12,27 +12,37 @@ class EditorData
 	};
 	class ItemIDProvider
 	{
-		nextID=6;
+		nextID=28;
+	};
+	class MarkerIDProvider
+	{
+		nextID=2;
 	};
 	class Camera
 	{
-		pos[]={3078.9524,65.490585,6238.9795};
-		dir[]={-0.4704943,-0.59904975,-0.64790016};
-		up[]={-0.35199866,0.80071175,-0.48472422};
-		aside[]={-0.80915523,-1.4901161e-08,0.58759505};
+		pos[]={2828.8513,20.768723,5873.1353};
+		dir[]={0.83394718,-0.38786805,0.3925817};
+		up[]={0.35093367,0.92171514,0.1652026};
+		aside[]={0.42592514,-2.1676533e-07,-0.90477741};
 	};
 };
 binarizationWanted=0;
 sourceName="RPG";
 addons[]=
 {
-	"A3_Characters_F_Enoch"
+	"A3_Characters_F_Enoch",
+	"A3_Characters_F_AoW",
+	"A3_Modules_F",
+	"A3_Ui_F",
+	"A3_Structures_F_EPC_Civ_Accessories",
+	"A3_Missions_F_Oldman",
+	"A3_Structures_F_EPA_Mil_Scrapyard"
 };
 class AddonsMetaData
 {
 	class List
 	{
-		items=1;
+		items=7;
 		class Item0
 		{
 			className="A3_Characters_F_Enoch";
@@ -40,7 +50,53 @@ class AddonsMetaData
 			author="Bohemia Interactive";
 			url="https://www.arma3.com";
 		};
+		class Item1
+		{
+			className="A3_Characters_F_AoW";
+			name="Arma 3 Art of War - Characters and Clothing";
+			author="Bohemia Interactive";
+			url="https://www.arma3.com";
+		};
+		class Item2
+		{
+			className="A3_Modules_F";
+			name="Arma 3 Alpha - Scripted Modules";
+			author="Bohemia Interactive";
+			url="https://www.arma3.com";
+		};
+		class Item3
+		{
+			className="A3_Ui_F";
+			name="Arma 3 - User Interface";
+			author="Bohemia Interactive";
+			url="https://www.arma3.com";
+		};
+		class Item4
+		{
+			className="A3_Structures_F_EPC";
+			name="Arma 3 Win Episode - Buildings and Structures";
+			author="Bohemia Interactive";
+			url="https://www.arma3.com";
+		};
+		class Item5
+		{
+			className="A3_Missions_F_Oldman";
+			name="Arma 3 Old Man - Playable Content";
+			author="Bohemia Interactive";
+			url="https://www.arma3.com";
+		};
+		class Item6
+		{
+			className="A3_Structures_F_EPA";
+			name="Arma 3 Survive Episode - Buildings and Structures";
+			author="Bohemia Interactive";
+			url="https://www.arma3.com";
+		};
 	};
+};
+dlcs[]=
+{
+	"Expansion"
 };
 randomSeed=10454695;
 class ScenarioData
@@ -69,7 +125,7 @@ class Mission
 	};
 	class Entities
 	{
-		items=1;
+		items=7;
 		class Item0
 		{
 			dataType="Group";
@@ -82,7 +138,7 @@ class Mission
 					dataType="Object";
 					class PositionInfo
 					{
-						position[]={3055.5068,28.181438,6197.9673};
+						position[]={2851.5283,28.011951,5829.022};
 						angles[]={0,5.5841713,0};
 					};
 					side="Independent";
@@ -94,12 +150,241 @@ class Mission
 					};
 					id=1;
 					type="I_L_Looter_Pistol_F";
+					atlOffset=3.8146973e-06;
 				};
 			};
 			class Attributes
 			{
 			};
 			id=0;
+			atlOffset=3.8146973e-06;
+		};
+		class Item1
+		{
+			dataType="Group";
+			side="Civilian";
+			class Entities
+			{
+				items=1;
+				class Item0
+				{
+					dataType="Object";
+					class PositionInfo
+					{
+						position[]={3032.0381,3.5825539,5996.9302};
+					};
+					side="Civilian";
+					flags=7;
+					class Attributes
+					{
+						init="[this, [""gear_handgun""], ""Workshop Dealer""] call RPG_fnc_registerMerchant;";
+					};
+					id=7;
+					type="C_Man_formal_3_F";
+					atlOffset=-7.1525574e-07;
+					class CustomAttributes
+					{
+						class Attribute0
+						{
+							property="speaker";
+							expression="_this setspeaker _value;";
+							class Value
+							{
+								class data
+								{
+									singleType="STRING";
+									value="Male05GRE";
+								};
+							};
+						};
+						class Attribute1
+						{
+							property="pitch";
+							expression="_this setpitch _value;";
+							class Value
+							{
+								class data
+								{
+									singleType="SCALAR";
+									value=0.97000003;
+								};
+							};
+						};
+						nAttributes=2;
+					};
+				};
+			};
+			class Attributes
+			{
+			};
+			id=6;
+			atlOffset=-7.1525574e-07;
+		};
+		class Item2
+		{
+			dataType="Logic";
+			class PositionInfo
+			{
+				position[]={2850.083,8.5617876,5887.7861};
+			};
+			init="[this, ""home_alpha"", ""Alpha Safehouse"", 1000] call RPG_fnc_registerHome;";
+			id=9;
+			type="Logic";
+			atlOffset=9.5367432e-07;
+		};
+		class Item3
+		{
+			dataType="Marker";
+			position[]={2867.031,7.2308197,5877.8203};
+			name="marker_1";
+			type="Empty";
+			angle=136.38582;
+			id=16;
+			atlOffset=4.7683716e-07;
+		};
+		class Item4
+		{
+			dataType="Object";
+			class PositionInfo
+			{
+				position[]={2856.3145,9.7635794,5886.3076};
+				angles[]={0,4.3517923,-0};
+			};
+			side="Empty";
+			flags=5;
+			class Attributes
+			{
+				init="[this, ""home_alpha"", ""vehicles""] call RPG_fnc_registerHomeTerminal;";
+				disableSimulation=1;
+			};
+			id=17;
+			type="Land_Atm_01_F";
+			class CustomAttributes
+			{
+				class Attribute0
+				{
+					property="CSObject";
+					expression="false";
+					class Value
+					{
+						class data
+						{
+							singleType="BOOL";
+							value=1;
+						};
+					};
+				};
+				class Attribute1
+				{
+					property="allowDamage";
+					expression="_this allowdamage _value;";
+					class Value
+					{
+						class data
+						{
+							singleType="BOOL";
+							value=0;
+						};
+					};
+				};
+				nAttributes=2;
+			};
+		};
+		class Item5
+		{
+			dataType="Object";
+			class PositionInfo
+			{
+				position[]={2847.9421,9.1601162,5890.9268};
+				angles[]={0,1.9438256,0};
+			};
+			side="Empty";
+			class Attributes
+			{
+				init="[this, ""home_alpha"", ""ammo""] call RPG_fnc_registerHomeTerminal;";
+				disableSimulation=1;
+			};
+			id=21;
+			type="VirtualReammoBox_small_F";
+			atlOffset=0.37310696;
+			class CustomAttributes
+			{
+				class Attribute0
+				{
+					property="CSObject";
+					expression="false";
+					class Value
+					{
+						class data
+						{
+							singleType="BOOL";
+							value=1;
+						};
+					};
+				};
+				class Attribute1
+				{
+					property="allowDamage";
+					expression="_this allowdamage _value;";
+					class Value
+					{
+						class data
+						{
+							singleType="BOOL";
+							value=0;
+						};
+					};
+				};
+				nAttributes=2;
+			};
+		};
+		class Item6
+		{
+			dataType="Object";
+			class PositionInfo
+			{
+				position[]={2852.9351,9.3997011,5888.5132};
+			};
+			side="Empty";
+			flags=4;
+			class Attributes
+			{
+				init="[this, ""home_alpha"", ""gear""] call RPG_fnc_registerHomeTerminal;";
+				disableSimulation=1;
+			};
+			id=27;
+			type="Land_Pallet_MilBoxes_F";
+			atlOffset=0.0003194809;
+			class CustomAttributes
+			{
+				class Attribute0
+				{
+					property="CSObject";
+					expression="false";
+					class Value
+					{
+						class data
+						{
+							singleType="BOOL";
+							value=1;
+						};
+					};
+				};
+				class Attribute1
+				{
+					property="allowDamage";
+					expression="_this allowdamage _value;";
+					class Value
+					{
+						class data
+						{
+							singleType="BOOL";
+							value=0;
+						};
+					};
+				};
+				nAttributes=2;
+			};
 		};
 	};
 };

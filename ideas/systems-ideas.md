@@ -101,7 +101,7 @@ RPG_houseUnlocks = createHashMap; // houseId -> featureId
 
 Start with 3-5 fixed houses:
 
-- Small, inexpensive safehouse.
+- Small, inexpensive home.
 - Medium house with storage.
 - Large house with garage and respawn.
 
@@ -128,7 +128,7 @@ RPG_goodwillTransactions = createHashMap; // transactionId -> [amount, reason]
 ### Implementable effects
 
 - Merchant and teacher prices scale by goodwill tiers.
-- Better goodwill unlocks rare civilian quests or cheaper safehouses.
+- Better goodwill unlocks rare civilian quests or cheaper homes.
 - Poor goodwill makes a civilian refuse assistance or add a surcharge.
 - Killing or damaging civilians applies a deduction through a server-side
   `Killed` handler.
@@ -204,7 +204,7 @@ two independent alliance scores.
 
 ## 5. Merchants and player economy
 
-The codebase already has server-authoritative money and a transaction ID pattern.
+The codebase already has a money system.
 Merchants can reuse this with:
 
 - Fixed merchant inventory.
@@ -271,7 +271,7 @@ Extend house ownership with:
 - Base alarm status.
 - Rest/respawn point.
 - Garage.
-- A small safehouse quest log.
+- A small home quest log.
 - Periodic resupply based on server time.
 - A "home is attacked" event only after patrol and threat systems exist.
 

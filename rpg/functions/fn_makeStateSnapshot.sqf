@@ -34,5 +34,8 @@ _characterRecord = [_characterRecord] call RPG_fnc_characterRecordToArray;
     _characterId,
     _characterRecord,
     [RPG_questSpawnSetStates] call RPG_fnc_mapToPairs,
-    [RPG_completedQuestIds] call RPG_fnc_mapToPairs
+    [RPG_completedQuestIds] call RPG_fnc_mapToPairs,
+    [RPG_merchantUnlocks] call RPG_fnc_mapToPairs,
+    [RPG_homes] call RPG_fnc_mapToPairs,
+    [RPG_ownedHomes] call RPG_fnc_mapToPairs
 ]

@@ -3,7 +3,7 @@ if (!isServer) exitWith {false};
 private _snapshot = missionProfileNamespace getVariable ["RPG_campaignSnapshot", []];
 if (_snapshot isEqualTo []) exitWith {true};
 
-if !(_snapshot isEqualType [] && {count _snapshot isEqualTo 11}) exitWith {
+if !(_snapshot isEqualType [] && {count _snapshot isEqualTo 14}) exitWith {
     diag_log "[RPG] Saved campaign data has an invalid shape; starting with fresh state.";
     false
 };
@@ -42,6 +42,30 @@ if !(_snapshot select 10 isEqualType [] && {
     diag_log "[RPG] Saved completed quest data is invalid; starting with fresh state.";
     false
 };
+if !(_snapshot select 11 isEqualType [] && {
+    (_snapshot select 11) findIf {
+        !(_x isEqualType [] && {count _x isEqualTo 2} && {(_x select 0) isEqualType ""})
+    } < 0
+}) exitWith {
+    diag_log "[RPG] Saved merchant unlock data is invalid; starting with fresh state.";
+    false
+};
+if !(_snapshot select 12 isEqualType [] && {
+    (_snapshot select 12) findIf {
+        !(_x isEqualType [] && {count _x isEqualTo 2} && {(_x select 0) isEqualType ""})
+    } < 0
+}) exitWith {
+    diag_log "[RPG] Saved home data is invalid; starting with fresh state.";
+    false
+};
+if !(_snapshot select 13 isEqualType [] && {
+    (_snapshot select 13) findIf {
+        !(_x isEqualType [] && {count _x isEqualTo 2} && {(_x select 0) isEqualType ""})
+    } < 0
+}) exitWith {
+    diag_log "[RPG] Saved owned home data is invalid; starting with fresh state.";
+    false
+};
 
 RPG_campaignProgress = _snapshot select 1;
 RPG_questStates = createHashMapFromArray (_snapshot select 2);
@@ -56,6 +80,9 @@ RPG_taskRecords = createHashMapFromArray (_snapshot select 6);
 RPG_journalEntries = createHashMapFromArray (_snapshot select 7);
 RPG_factionReputation = createHashMapFromArray (_snapshot select 8);
 RPG_questParticipants = createHashMapFromArray (_snapshot select 9);
+RPG_merchantUnlocks = createHashMapFromArray (_snapshot select 11);
+RPG_homes = createHashMapFromArray (_snapshot select 12);
+RPG_ownedHomes = createHashMapFromArray (_snapshot select 13);
 
 private _taskIdsToRemove = (keys RPG_taskRecords) select {
     private _taskId = _x;
@@ -64,15 +91,6 @@ private _taskIdsToRemove = (keys RPG_taskRecords) select {
 {
     RPG_taskRecords deleteAt _x;
 } forEach _taskIdsToRemove;
-
-{
-    private _questId = _x;
-    if ((RPG_questStates getOrDefault [_questId, "available"]) in ["completed", "failed", "canceled"]) then {
-        RPG_questStates deleteAt _questId;
-        RPG_questCheckpoints deleteAt _questId;
-        RPG_questParticipants set [_questId, []];
-    };
-} forEach (keys RPG_questStates);
 
 {
     private _questId = _x;

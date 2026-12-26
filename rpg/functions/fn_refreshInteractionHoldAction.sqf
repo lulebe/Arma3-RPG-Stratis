@@ -12,6 +12,11 @@ if (_holdActionId >= 0) then {
 private _options = _object getVariable ["RPG_interactions", []];
 if (_options isEqualTo []) exitWith {};
 
+private _distance = _object getVariable ["RPG_interactionDistance", RPG_interactDistance];
+private _duration = _object getVariable ["RPG_interactionDuration", 1];
+private _conditionShow = format ["(player distance _target) <= %1", _distance];
+private _conditionProgress = format ["(player distance _target) <= %1", _distance];
+
 private _title = if (count _options == 1) then {
     (_options select 0) select 1
 } else {
@@ -24,8 +29,8 @@ _holdActionId = [
     _title,
     _icon,
     _icon,
-    "true",
-    "true",
+    _conditionShow,
+    _conditionProgress,
     {},
     {},
     {
@@ -34,7 +39,7 @@ _holdActionId = [
     },
     {},
     [],
-    0.15,
+    _duration,
     1000,
     false,
     false,

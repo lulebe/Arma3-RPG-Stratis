@@ -11,7 +11,10 @@ private _snapshot = [
     [RPG_journalEntries] call RPG_fnc_mapToPairs,
     [RPG_factionReputation] call RPG_fnc_mapToPairs,
     [RPG_questParticipants] call RPG_fnc_mapToPairs,
-    [RPG_completedQuestIds] call RPG_fnc_mapToPairs
+    [RPG_completedQuestIds] call RPG_fnc_mapToPairs,
+    [RPG_merchantUnlocks] call RPG_fnc_mapToPairs,
+    [RPG_homes] call RPG_fnc_mapToPairs,
+    [RPG_ownedHomes] call RPG_fnc_mapToPairs
 ];
 
 missionProfileNamespace setVariable ["RPG_campaignSnapshot", _snapshot];

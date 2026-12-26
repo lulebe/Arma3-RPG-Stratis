@@ -10,6 +10,9 @@ if (isNull _source || {_questId isEqualTo ""}) exitWith {[false, "A quest source
 
 private _definitionIndex = RPG_questDefinitions findIf {(_x select 0) isEqualTo _questId};
 if (_definitionIndex < 0) exitWith {[false, format ["Unknown quest '%1'.", _questId]]};
+if ((RPG_questStates getOrDefault [_questId, "available"]) isNotEqualTo "available") exitWith {
+    [false, format ["Quest '%1' is no longer available.", _questId]]
+};
 
 private _name = (RPG_questDefinitions select _definitionIndex) select 1;
 if (_label isEqualTo "") then {_label = format ["Operation: %1", _name]};
@@ -24,7 +27,10 @@ if (_label isEqualTo "") then {_label = format ["Operation: %1", _name]};
         [_source, _player, _questId, _allowDecline] call RPG_fnc_dialogueQuestOffer;
     },
     [_questId, _allowDecline],
-    {true}
+    {
+        params ["", "", "_args"];
+        (RPG_questStates getOrDefault [_args select 0, "available"]) isEqualTo "available"
+    }
 ] call RPG_fnc_addDialogueTopic;
 
 private _sources = missionNamespace getVariable ["RPG_questDialogueSources", []];

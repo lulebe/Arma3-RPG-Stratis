@@ -58,7 +58,7 @@ minimum campaign progress. Rewards are non-negative whole numbers.
 `briefing` is optional, single-line text shown in the Operations page, with a
 maximum length of 120 characters.
 `allowCancel` is optional and defaults to `false`. Set it to `true` to show a
-Campaign Hub cancel button for active instances of this quest.
+Campaign Hub cancel button for active instances of this quest. Canceling is final.
 All online players with a stable character ID receive the configured XP and
 money rewards when the quest completes. There is no per-quest reward policy.
 
@@ -85,7 +85,7 @@ money rewards when the quest completes. There is no per-quest reward policy.
    IDs and trigger names, but it does not prove that arbitrary SQF is safe or
    that the export behaves correctly.
 
-The bootstrap layer is not an implicit free-standing “area definition”: it is
+The bootstrap layer is not an implicit free-standing "area definition": it is
 spawned at quest start. Keep only the trigger and truly immediate bootstrap
 assets in it. The main layer is deferred until the trigger condition is met.
 Optional pickups can spawn at quest start or have their own trigger, so the
@@ -109,7 +109,7 @@ NPC in the persistent campaign mission, or create one from the quest's
 [this, ["lurpg_quest_stratis_kh1"]] call RPG_fnc_registerQuestGiver;
 ```
 
-Players near the giver can interact with it (interaction key); each quest it offers is a
+Players near the giver can interact with it (hold action); each quest it offers is a
 dialogue topic "Operation: <name>" where the NPC says the manifest `briefing` and
 the player accepts or declines (see the Dialogue system in `runtime-api.md`). The
 server then applies the normal quest
@@ -176,8 +176,8 @@ runs on every start (including after loading a save), make it idempotent: check
 `RPG_questStates` before creating anything. States are `available`, `active`,
 `completed`, `failed`, and `canceled`. Failed, completed and canceled quests
 cannot be started again (after a failure the players reload a savegame). Canceled
-is an offer outcome, not a failure, and no Eden assets
-were spawned before them, so no quest cleanup is needed.
+means the offer was declined or the active quest was canceled from the Campaign Hub.
+These states are saved, so scripts can wait for them.
 
 ```sqf
 params ["_questId"];

@@ -21,7 +21,7 @@ for campaign state, money, rewards, or quest completion.
 ### Campaign persistence and joining
 
 - Server state is saved to `missionProfileNamespace` as a versioned snapshot
-  (`RPG_stateSchemaVersion`, currently 6), with a debounced save after changes
+  (`RPG_stateSchemaVersion`, currently 8), with a debounced save after changes
   and a save on mission end.
 - A joining player receives a fresh state snapshot. The quest-start request is
   not queued for JIP; the current state is sent instead.
@@ -31,17 +31,23 @@ for campaign state, money, rewards, or quest completion.
 - The save is local to the host/server profile. There is no cross-server
   database, backup rotation, or full serialization of live
   script stacks and arbitrary quest variables.
-- Savegame restore, hosted multiplayer, dedicated servers, and JIP still need
-  validation in Arma. The engine's savegame restore behavior must not be
-  assumed to be identical to JIP.
+- The client requests its character data from `initPlayerLocal.sqf`.
+  `initPlayerServer.sqf` is not used, because the engine never runs it for joining
+  players while `CfgRemoteExec` is a whitelist.
+- Supported modes are single player and player-hosted co-op with up to 4 players.
+  In multiplayer, dead players respawn after 5 seconds at `respawn_guerrila`
+  markers, or at their start position when there are none (`description.ext`).
+- Savegame restore, hosted multiplayer, and JIP still need validation in Arma. The
+  engine's savegame restore behavior must not be assumed to be identical to JIP.
 
 ### Quest lifecycle and asset management
 
 Quest state is campaign-global: `available`, `active`, `completed`, `failed`,
-or `canceled`. Canceled offers are recorded without failure UI; because Eden
-assets spawn only after start, they require no cleanup.
-Start requests check prerequisites, campaign progress, duplicate state, and
-the active-quest limit. Completion applies the configured progress reward and
+or `canceled`. For authored quests the last three are final: they are saved and
+the quest can never be offered or started again. Declining an offer or canceling
+an active quest from the Campaign Hub both record `canceled`, without failure UI.
+A declined offer needs no cleanup because Eden assets spawn only after start.
+Start requests check prerequisites, campaign progress and the current state. Completion applies the configured progress reward and
 awards configured XP and money to every online player with a stable character
 ID. This is fixed behavior and cannot be changed per quest.
 
@@ -106,12 +112,17 @@ The skill page displays skill ranks but does not spend skill points. Configured
 teacher NPCs offer a "learn a skill" dialogue topic listing only the next learnable
 rank of each skill, with skill-point and money prices (`RPG_skillCosts`); the server
 checks the character, prerequisites, points and money before training.
-Driving and piloting rank 1 gate driver seats, rank 2 gates turret/gunner/
-commander seats, and rank 3 in either line grants vehicle-repair capability
+Driving (land vehicles and ships) and piloting (aircraft) rank 1 gate driver seats,
+rank 2 gates turret/gunner/commander seats, and rank 3 in either line grants vehicle-repair capability
 through Arma's engineer trait. Endurance reduces fatigue gained by 10% per rank;
 Strength adds 5% per rank (up to 75% combined) and has no skill prerequisite.
 Rifle, machine gun, sniper, launcher, and explosive categories are enforced on
-the local player. Unauthorized vehicle seats are exited immediately; restricted
+the local player, including when firing from a passenger seat. Unauthorized vehicle
+seats are exited immediately; switching to one inside the vehicle returns the player
+to a passenger seat. Parachutes, passenger seats, pistols and submachine guns need no
+skill. Static weapons need Machine Gunner or Heavy Weapons instead of Driving, and
+underbarrel grenades need Demolitions. Drones ranks 1-3 permit small backpack drones,
+ground drones and large aerial drones; others are disconnected. Restricted
 weapons are switched away from and denied shots are suppressed. Medical rank
 shortens revive duration.
 
@@ -123,7 +134,8 @@ character ID. The transfer primitive still has no player-facing flow.
 ### Factions, world state, and medical
 
 Faction reputation and world-entity maps are persisted and synchronized as
-data. They do not yet drive hostility, prices, patrols, or quest availability.
+data. Civilian reputation changes civilian merchant prices; nothing drives hostility,
+patrols, or quest availability yet.
 Vehicle ownership, durable vehicle identity, cleanup policy, and garage flows
 are also outstanding.
 
@@ -146,18 +158,63 @@ player at 95% damage. If no capable teammate is within 3 metres, the downed
 player can self-revive with their own consumed First Aid Kit. If not revived
 before the Strength-scaled timer expires, the player dies.
 
-Health regenerates slowly after 60 seconds without taking damage: 1% damage
-reduction every 20 seconds. These values are configurable in
-`rpg\config.sqf`. This is a first implementation, not yet validated in Arma;
+Health regenerates after 10 seconds without taking damage: 5% damage
+reduction every 5 seconds. These values are configurable in
+`rpg\config.sqf`. This is a first implementation;
 especially verify `HandleDamage` behavior, locality, item consumption,
-unconscious-state replication, respawn, and bleedout on hosted and dedicated
+unconscious-state replication, respawn, and bleedout on hosted
 servers. Endurance/strength fatigue tuning and vehicle/weapon skill gates are
 implemented but likewise need in-game validation.
+
+### Merchants and equipment unlocks
+
+Merchants are regular units or agents registered through
+`RPG_fnc_registerMerchant`. Eden init code supplies category IDs and an optional
+display name. Vehicle categories register a "Buy vehicles" dialogue topic;
+gear categories register "Buy gear".
+
+The purchase catalog is a curated set of civilian, INDEPENDENT, military and
+weapon classes from `rpg\config.sqf`. The compact merchant dialog shows category
+filters, item names, prices and config pictures. It is sorted by category and
+price. Purchasing an item spends the initiating character's credits and adds
+one campaign-wide unlock ID. The unlock is shared by all players and persisted
+with the campaign. Once unlocked, items are free to take from owned homes, with no
+cost per use. The home terminals that hand them out are not implemented yet.
+
+Civilian merchants use campaign civilian reputation as a price modifier:
+positive reputation grants up to 25% off, while negative reputation adds up to
+25%. Independent faction and military merchants keep base catalog prices.
+
+### Homes
+
+One Eden Game Logic initializes a purchasable home:
+
+```sqf
+[this, "home_alpha", "Alpha Home", 5000] call RPG_fnc_registerHome;
+```
+
+The logic position and supplied ID define the home.
+Default terminal variable names are `<id>_vehicles`, `<id>_gear`, and
+`<id>_ammo`; explicit terminal names can also be passed to
+`RPG_fnc_registerHome`.
+
+Objects for the vehicle, gear and ammunition terminals call
+`RPG_fnc_registerHomeTerminal` with the home ID and terminal type.
+Their interaction appears only after the shared home is purchased.
+Vehicle/gear/ammunition terminal UI and spawning logic are deferred.
+
+Purchasable homes use a 2 m `Sign_Sphere200cm_F` blue sphere and player scroll-wheel action
+with a confirmation dialog. The
+price is shown in the action label and by a nearby 3D label at 8 m, displayed
+only within `RPG_homeDrawDistance` (100 m). Purchase state is
+campaign-wide, persisted and synchronized by JIP snapshots. Owned homes
+become visible map markers and can be selected by clicking within the configured
+fast-travel radius on the open map.
 
 ### Interaction system
 
 Each target has a 1-second Arma hold action (`BIS_fnc_holdActionAdd`) within
-1.5 m. Options are a public object variable
+`RPG_interactDistance` (3 m). Options are a public object variable
 (`RPG_interactions`: `[[optionId, label], ...]`), set on the server by
 `RPG_fnc_addInteractionOption`. One option uses its label; several open a list
 menu. Every option runs a server-side handler `[object, player, args]` through
@@ -196,7 +253,7 @@ The server keeps a small population of ambient civilians around players
   `RPG_civilianSpawnMinDistance` and `RPG_civilianSpawnMaxDistance` from a
   random player. Candidates inside the building footprint or on the road are
   rejected; road candidates are offset perpendicular to the road segment.
-- About `RPG_civilianWanderChance` (66%) walk between nearby houses, pause
+- About `RPG_civilianWanderChance` (60%) walk between nearby houses, pause
   8-40 s at each, then pick a new one. A single server loop drives all of them
   (no thread per civilian). The rest stand facing the street.
 - Civilians are lightweight agents (no group) set to careless and forced to
@@ -296,7 +353,7 @@ medical function signatures. In brief:
 | Area | Current baseline | Still to decide/build |
 | --- | --- | --- |
 | Quest scope | Global campaign state | Optional character-specific quest type |
-| Cleanup | Failure and completion clean tracked assets; failure is final | Per-quest cleanup/persistence exceptions |
+| Cleanup | Failure and completion clean tracked assets; completed, failed and canceled are final | Per-quest cleanup/persistence exceptions |
 | Persistence | Versioned server-profile snapshot | Backups, external storage |
 | JIP | Full state snapshot, then refreshed state | Load/performance test with many records |
 | Character identity | Stable authored slot ID | Policy for renamed/replaced slots |
@@ -307,7 +364,7 @@ medical function signatures. In brief:
  Arma MP validation and balance |
 | Vehicles | No ownership framework | Seat gates, garages, persistence, cleanup |
 
-Minimum validation matrix: single-player, hosted co-op, dedicated co-op, two
+Minimum validation matrix: single-player, hosted co-op, two
 simultaneous quest-start requests, JIP during a quest, restore during a
 checkpointed quest, respawn with a stable character ID, failed-quest cleanup,
 reward replay, missing quest trigger, and occupied-vehicle cleanup. The Arma

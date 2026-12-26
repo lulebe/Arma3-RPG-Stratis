@@ -12,9 +12,24 @@ if (isNull _teacher || {!(_teacher isKindOf "Man")} || {isPlayer _teacher}) exit
     [false, "A skill teacher must be a non-player unit."]
 };
 
-if (isNil "RPG_skillDefinitions") exitWith {
-    diag_log "[RPG] Rejected skill teacher registration before skill definitions were loaded.";
-    [false, "Skill definitions are not loaded yet."]
+// Eden init fields run before initServer.sqf has loaded the config.
+if (isNil "RPG_questStatesLoaded") exitWith {
+    [_teacher, _skillIds] spawn {
+        params ["_teacher", "_skillIds"];
+        private _deadline = diag_tickTime + 30;
+        waitUntil {
+            sleep 0.1;
+            isNull _teacher ||
+            {!isNil "RPG_questStatesLoaded"} ||
+            {diag_tickTime >= _deadline}
+        };
+        if (isNull _teacher) exitWith {};
+        if (isNil "RPG_questStatesLoaded") exitWith {
+            diag_log "[RPG] Skill teacher registration timed out waiting for skill definitions.";
+        };
+        [_teacher, _skillIds] call RPG_fnc_registerSkillTeacher;
+    };
+    [true, "Skill teacher registration deferred until skill definitions load."]
 };
 
 private _invalidSkillIndex = _skillIds findIf {

@@ -20,10 +20,12 @@ private _moneyReward = _definition select 6;
 [_questId] call RPG_fnc_cleanupQuest;
 RPG_questCheckpoints deleteAt _questId;
 RPG_questParticipants set [_questId, []];
-if ((_questId find "civilian_") isNotEqualTo 0) then {
+if ((_questId find "civilian_") isEqualTo 0) then {
+    RPG_questStates deleteAt _questId;
+} else {
+    RPG_questStates set [_questId, "completed"];
     RPG_completedQuestIds set [_questId, true];
 };
-RPG_questStates deleteAt _questId;
 
 private _taskIdPrefix = format ["task:%1", _questId];
 {

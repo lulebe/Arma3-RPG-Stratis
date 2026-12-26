@@ -1,3 +1,8 @@
+// Multiplayer respawn. Without respawn markers players return to their start position.
+respawn = 3;
+respawnDelay = 5;
+respawnOnStart = -1;
+
 class RPG_RscText
 {
     access = 0;
@@ -112,6 +117,19 @@ class RPG_RscStructuredText
     w = 0.1;
     h = 0.1;
     size = 0.038;
+    text = "";
+};
+
+class RPG_RscPicture
+{
+    access = 0;
+    type = 0;
+    idc = -1;
+    style = 48;
+    colorText[] = {1, 1, 1, 1};
+    colorBackground[] = {0, 0, 0, 0};
+    font = "TahomaB";
+    sizeEx = 0.04;
     text = "";
 };
 
@@ -913,6 +931,134 @@ class RPG_DialogueMenu
     };
 };
 
+class RPG_MerchantMenu
+{
+    idd = 9480;
+    movingEnable = 0;
+    enableSimulation = 1;
+    onUnload = "uiNamespace setVariable ['RPG_merchantMenuOpen', false];";
+
+    class controls
+    {
+        class MerchantBackdrop: RPG_RscText
+        {
+            idc = -1;
+            x = safezoneX + safezoneW * 0.15;
+            y = safezoneY + safezoneH * 0.12;
+            w = safezoneW * 0.70;
+            h = safezoneH * 0.76;
+            colorBackground[] = {0.035, 0.05, 0.052, 0.97};
+        };
+        class MerchantHeader: RPG_RscText
+        {
+            idc = -1;
+            x = safezoneX + safezoneW * 0.15;
+            y = safezoneY + safezoneH * 0.12;
+            w = safezoneW * 0.70;
+            h = safezoneH * 0.09;
+            colorBackground[] = {0.08, 0.12, 0.11, 1};
+        };
+        class MerchantTitle: RPG_RscText
+        {
+            idc = 9481;
+            x = safezoneX + safezoneW * 0.17;
+            y = safezoneY + safezoneH * 0.145;
+            w = safezoneW * 0.38;
+            h = safezoneH * 0.04;
+            sizeEx = 0.043;
+            font = "RobotoCondensedBold";
+            colorText[] = {0.96, 0.92, 0.74, 1};
+            text = "MERCHANT";
+        };
+        class MerchantBalance: RPG_RscText
+        {
+            idc = 9488;
+            x = safezoneX + safezoneW * 0.70;
+            y = safezoneY + safezoneH * 0.145;
+            w = safezoneW * 0.13;
+            h = safezoneH * 0.04;
+            sizeEx = 0.036;
+            style = 2;
+            colorText[] = {0.78, 0.86, 0.64, 1};
+            text = "";
+        };
+        class MerchantCategories: RPG_RscListBox
+        {
+            idc = 9482;
+            x = safezoneX + safezoneW * 0.17;
+            y = safezoneY + safezoneH * 0.23;
+            w = safezoneW * 0.19;
+            h = safezoneH * 0.56;
+            sizeEx = 0.034;
+            rowHeight = 0.045;
+            onLBSelChanged = "[] call RPG_fnc_refreshMerchantMenu;";
+        };
+        class MerchantItems: RPG_RscListBox
+        {
+            idc = 9483;
+            x = safezoneX + safezoneW * 0.37;
+            y = safezoneY + safezoneH * 0.23;
+            w = safezoneW * 0.46;
+            h = safezoneH * 0.40;
+            sizeEx = 0.033;
+            rowHeight = 0.042;
+            onLBSelChanged = "[] call RPG_fnc_selectMerchantItem;";
+        };
+        class MerchantPicture: RPG_RscPicture
+        {
+            idc = 9484;
+            x = safezoneX + safezoneW * 0.61;
+            y = safezoneY + safezoneH * 0.66;
+            w = safezoneW * 0.12;
+            h = safezoneH * 0.12;
+        };
+        class MerchantItemName: RPG_RscText
+        {
+            idc = 9489;
+            x = safezoneX + safezoneW * 0.37;
+            y = safezoneY + safezoneH * 0.65;
+            w = safezoneW * 0.23;
+            h = safezoneH * 0.05;
+            sizeEx = 0.036;
+            font = "RobotoCondensedBold";
+            colorText[] = {0.96, 0.97, 0.91, 1};
+            text = "";
+        };
+        class MerchantItemStatus: RPG_RscStructuredText
+        {
+            idc = 9485;
+            x = safezoneX + safezoneW * 0.37;
+            y = safezoneY + safezoneH * 0.70;
+            w = safezoneW * 0.23;
+            h = safezoneH * 0.10;
+            size = 0.032;
+            text = "";
+        };
+        class MerchantBuyButton: RPG_RscButton
+        {
+            idc = 9486;
+            x = safezoneX + safezoneW * 0.74;
+            y = safezoneY + safezoneH * 0.80;
+            w = safezoneW * 0.09;
+            h = safezoneH * 0.055;
+            sizeEx = 0.034;
+            text = "UNLOCK";
+            action = "[] call RPG_fnc_buyMerchantItem;";
+        };
+        class MerchantCloseButton: RPG_RscButton
+        {
+            idc = 9487;
+            x = safezoneX + safezoneW * 0.17;
+            y = safezoneY + safezoneH * 0.80;
+            w = safezoneW * 0.19;
+            h = safezoneH * 0.055;
+            sizeEx = 0.034;
+            text = "CLOSE";
+            action = "closeDialog 0;";
+        };
+    };
+};
+
 class RPG_InteractMenu
 {
     idd = 8460;
@@ -1028,9 +1174,32 @@ class CfgFunctions
             class getSkillRank {};
             class getWeaponSkill {};
             class enforceWeaponAccess {};
+            class enforceSeatAccess {};
+            class enforceDroneAccess {};
             class initSkillSystem {};
             class registerSkillTeacher {};
             class skillPurchaseResult {};
+            class registerMerchant {};
+            class openMerchantMenu {};
+            class refreshMerchantMenu {};
+            class selectMerchantItem {};
+            class buyMerchantItem {};
+            class requestMerchantPurchase {};
+            class merchantPurchaseResult {};
+            class getMerchantPrice {};
+            class registerHome {};
+            class registerHomeTerminal {};
+            class findHomeMarkerAtCursor {};
+            class refreshHomeTerminals {};
+            class requestHomePurchase {};
+            class refreshHomeMarkers {};
+            class requestHomeFastTravel {};
+            class initHomeClient {};
+            class homePurchaseResult {};
+            class homeFastTravelResult {};
+            class homeTerminalResult {};
+            class addHomeScrollAction {};
+            class removeHomeScrollAction {};
             class setQuestCheckpoint {};
             class setTask {};
             class removeTask {};
@@ -1083,6 +1252,10 @@ class CfgRemoteExec
         {
             allowedTargets = 1;
         };
+        class RPG_fnc_initPlayerServer
+        {
+            allowedTargets = 2;
+        };
         class RPG_fnc_registerDowned
         {
             allowedTargets = 2;
@@ -1119,9 +1292,49 @@ class CfgRemoteExec
         {
             allowedTargets = 2;
         };
+        class RPG_fnc_requestMerchantPurchase
+        {
+            allowedTargets = 2;
+        };
+        class RPG_fnc_openMerchantMenu
+        {
+            allowedTargets = 1;
+        };
+        class RPG_fnc_merchantPurchaseResult
+        {
+            allowedTargets = 1;
+        };
         class RPG_fnc_cancelActiveQuest
         {
             allowedTargets = 2;
+        };
+        class RPG_fnc_requestHomePurchase
+        {
+            allowedTargets = 2;
+        };
+        class RPG_fnc_requestHomeFastTravel
+        {
+            allowedTargets = 2;
+        };
+        class RPG_fnc_homePurchaseResult
+        {
+            allowedTargets = 1;
+        };
+        class RPG_fnc_homeFastTravelResult
+        {
+            allowedTargets = 1;
+        };
+        class RPG_fnc_homeTerminalResult
+        {
+            allowedTargets = 1;
+        };
+        class RPG_fnc_addHomeScrollAction
+        {
+            allowedTargets = 0;
+        };
+        class RPG_fnc_removeHomeScrollAction
+        {
+            allowedTargets = 0;
         };
         class RPG_fnc_refreshInteractionHoldAction
         {

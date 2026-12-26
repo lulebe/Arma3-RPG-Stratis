@@ -123,7 +123,7 @@ switch (_category) do {
                 ]
             ] call _setTextBlock;
 
-            private _briefing = _definition param [11, ""];
+            private _briefing = _definition param [10, ""];
             if (_briefing isEqualTo "") then {
                 _briefing = "No story briefing yet. The quest author can add one in quest.json.";
             };
@@ -171,13 +171,14 @@ switch (_category) do {
                 case "medical": {"Shortens revive time for you and your teammates."};
                 case "driving": {"Rank 1: drive land/sea vehicles. Rank 2: gunner seats. Rank 3: vehicle repairs."};
                 case "piloting": {"Rank 1: pilot aircraft. Rank 2: aircraft gunner seats. Rank 3: vehicle repairs."};
+                case "drones": {"Rank 1: small backpack drones. Rank 2: ground drones. Rank 3: large aerial drones."};
                 case "stamina": {"Each rank reduces fatigue gained while exerting yourself by 10%."};
                 case "strength": {"Each rank further reduces fatigue gained by 5%."};
-                case "rifles": {"Allows equipping and using standard rifles."};
-                case "machineGuns": {"Allows equipping and using machine guns."};
+                case "rifles": {"Allows equipping and using standard rifles. Submachine guns need no training."};
+                case "machineGuns": {"Allows equipping and using machine guns, including static ones."};
                 case "sniperRifles": {"Allows equipping and using sniper rifles."};
-                case "launchers": {"Allows equipping and using launchers."};
-                case "explosives": {"Allows placing explosives and using explosive throwables."};
+                case "launchers": {"Allows equipping and using launchers, mortars and static missile launchers."};
+                case "explosives": {"Allows placing explosives, throwing grenades and firing underbarrel grenade launchers."};
                 default {"No gameplay effect has been assigned yet."};
             };
             _details ctrlSetText (toUpper _skillName);

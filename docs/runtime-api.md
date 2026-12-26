@@ -67,15 +67,26 @@ bleedout timer continues while a teammate is holding the revive action.
   turret, gunner, and commander seats. Rank 3 in either skill grants the Arma
   engineer trait for vehicle repair. Aircraft use Pilot; land vehicles and
   ships use Driving. Arma reports seat entry after it occurs, so an unauthorized
-  player is immediately moved back out.
+  player is immediately moved back out, or back to a passenger seat after
+  switching seats inside the vehicle. Parachutes and passenger seats, including
+  those that can fire personal weapons, need no skill. Static weapons do not use
+  Driving: static machine guns and grenade machine guns need Machine Gunner, mortars
+  and static missile launchers need Heavy Weapons.
+- **Drones (`drones`):** rank 1 permits small backpack drones (Darter and Pelican
+  families, `RPG_smallDroneClasses`), rank 2 ground drones, and rank 3 all other
+  aerial drones. A player without the rank is disconnected from the drone.
 - **Endurance:** each rank reduces fatigue gained while exerting yourself by
-  10%. **Strength** adds 5% per rank and has no skill prerequisite. It combines
+  10%. **Strength** adds 5% per rank, has no skill prerequisite, and extends the
+  downed time by `RPG_downedDurationIncreasePerStrengthRank` seconds per rank. It combines
   with Endurance up to a 75% reduction. These values are tunable in
   `rpg\config.sqf`.
 - **Rifles, Machine Gunner, Marksman, Heavy Weapons, Demolitions:** gate
   standard rifles, machine guns, sniper rifles, launchers, and explosive
-  equipment/throwables respectively. A restricted weapon stays in inventory
-  but is switched away from; unauthorized shots are suppressed.
+  equipment/throwables respectively. Pistols and submachine guns need no skill.
+  The weapon in hand is checked twice a second: a restricted weapon stays in
+  inventory but is switched away from. Every shot is checked too, also from
+  passenger seats, and unauthorized shots are suppressed. An underbarrel grenade
+  launcher shot needs only Demolitions, but holding the rifle still needs Rifles.
 
 Weapon classes are categorized from their `CfgWeapons` type and common class
 name prefixes (`srifle`, `lmg`, `mmg`, `mgun`). Add nonstandard or mod weapon
@@ -96,7 +107,7 @@ Register a placed or server-spawned NPC with the skills it teaches:
 ```
 
 Registration is explicit; ordinary NPCs do not become teachers automatically.
-Put the call in the teacher's Eden init field, or call it from server code
+Put the call in the teacher's Eden init field (it waits for the config to load), or call it from server code
 after spawning the unit. It adds a "I want to learn a skill." dialogue topic that
 runs the standard skill-learning path (see Dialogue system > Skill training).
 Pass an empty list to remove the topic:
@@ -111,11 +122,125 @@ overrides as `[skillId, rank, skillPoints, money]`, e.g. `["driving", 2, 1, 250]
 Skill display names are in `RPG_skillNames`. Skill definitions are
 `[skillId, maxRank, prerequisiteSkillIds]`.
 
+## Merchant NPCs and equipment unlocks
+
+Register a placed unit or agent in its Eden init field:
+
+```sqf
+[this, [
+    "vehicle_civilian",
+    "vehicle_light",
+    "gear_handgun",
+    "gear_rifle",
+    "gear_backpack"
+], "Independent Quartermaster"] call RPG_fnc_registerMerchant;
+```
+
+The optional fourth argument marks a merchant as civilian for goodwill
+pricing. If omitted, it is inferred from the unit or agent's `side`:
+
+```sqf
+[this, ["gear_optics", "gear_utility"], "Civilian Trader", true]
+    call RPG_fnc_registerMerchant;
+```
+
+The first argument is the merchant unit or agent. The category array determines
+which stock topics are registered. An offered vehicle category adds a
+"Buy vehicles" topic; offered gear categories add "Buy gear". Passing an empty
+category array removes both topics.
+
+Catalog categories live in `RPG_merchantCategoryDefinitions`. Catalog records live
+in `RPG_merchantCatalog` as `[className, categoryId, price, configKind]`.
+Names and pictures are resolved from `CfgVehicles`, `CfgWeapons`, or
+`CfgGlasses`. Unknown or unavailable classes are ignored in the menu.
+
+Unlock state is campaign-wide: purchasing an item adds its class name to
+`RPG_merchantUnlocks`, shared by every player. The purchase RPC rechecks merchant
+distance, offered category, existing unlock status and the player's character
+balance on the server. Purchasing subtracts credits and publishes/persists the
+new unlock and balance. The compact purchase dialog sorts categories in catalog
+order, then groups similar weapon families together and sorts the variants in
+that family by price. Category filters remain available in "ALL OFFERED" or
+one category at a time.
+
+Civilian merchants apply civilian faction reputation to base catalog prices:
+`basePrice * (1 - (civilianReputation / 100 * 0.25))`. Reputation is clamped
+to `-100..100`, so civilian prices range from 25% below to 25% above base.
+
+Available vehicle category families:
+
+- `vehicle_civilian`
+- `vehicle_light`
+- `vehicle_support`
+- `vehicle_armor`
+- `vehicle_air`
+
+Available gear category families:
+
+- `gear_handgun`
+- `gear_smg`
+- `gear_rifle`
+- `gear_marksman`
+- `gear_sniper`
+- `gear_machinegun`
+- `gear_launcherdumb`
+- `gear_launcherlock`
+- `gear_optics`
+- `gear_uniform`
+- `gear_vest`
+- `gear_headgear`
+- `gear_backpack`
+- `gear_utility`
+
+## Homes
+
+Place one Eden Game Logic for each purchasable home and set its variable
+name. Put this in the Game Logic init field:
+
+```sqf
+[this, "home_alpha", "Alpha Home", 5000] call RPG_fnc_registerHome;
+```
+
+The first argument is the Eden logic; the second is the home ID. The logic
+position is the home position. Terminal names default to
+`home_alpha_vehicles`, `home_alpha_gear` and `home_alpha_ammo`.
+The optional fourth through sixth arguments override them:
+
+```sqf
+[
+    this,
+    "home_alpha",
+    "Alpha Home",
+    5000,
+    "alpha_vehicle_terminal",
+    "alpha_gear_terminal",
+    "alpha_ammo_terminal"
+] call RPG_fnc_registerHome;
+```
+
+Place the three terminal objects in Eden and register them by explicit IDs:
+
+```sqf
+[this, "home_alpha", "vehicles"] call RPG_fnc_registerHomeTerminal;
+[this, "home_alpha", "gear"] call RPG_fnc_registerHomeTerminal;
+[this, "home_alpha", "ammo"] call RPG_fnc_registerHomeTerminal;
+```
+
+Without explicit parameters, terminal objects can use variable names ending in
+`_vehicles`, `_gear`, or `_ammo`; the prefix becomes the home ID.
+
+Purchasable homes show a `Sign_Sphere200cm_F` blue sphere and 3D name/price label. The
+scroll-wheel action opens a confirmation dialog before buying the shared home.
+Purchased homes show a map
+marker and become selectable for fast travel by clicking near the owned marker
+while the map is open. Owned terminals expose a hold action; their vehicle,
+gear and ammunition interfaces are deferred to the next implementation stage.
+
 ## Interaction system
 
 Players interact with NPCs and objects through Arma hold actions attached to
 the target. Holding for 1 second displays the talk icon and executes the option.
-At most 1.5 m from an object, the action is visible and no custom hotkey binding
+At most `RPG_interactDistance` (3 m) from an object, the action is visible and no custom hotkey binding
 is required. One option uses its label as the hold-action title; several options
 use "Interact" and open a local list menu.
 
@@ -302,7 +427,8 @@ Call it from your own topic handler to build a custom teacher.
 quest to an NPC, document, vehicle or other object. `_allowDecline` defaults to
 `true`; pass `false` for an accept-only story offer. Quest code adds and removes the topic to control exactly when
 the offer is present. `registerQuestGiver`
-is only a convenience wrapper for several explicit IDs and an optional allow-decline
+can be called from an Eden init field (it waits for the saved quest states). Quests that
+are active, completed, failed or canceled are not offered. It is only a convenience wrapper for several explicit IDs and an optional allow-decline
 flag:
 `[_source, ["quest_a", "quest_b"], false] call RPG_fnc_registerQuestGiver`. It does not
 discover available quests or offer every quest to every source.
@@ -313,7 +439,7 @@ on success. The floating quest sphere is automatic: it appears whenever at least
 one explicit quest-offer or quest-dialogue topic registered on that object and
 is removed when no quest-specific dialogue remains registered. Quest
 Passing `_allowDecline` as `false` shows only the accept choice. A declined
-offer calls `RPG_fnc_cancelQuestOffer`, persists `"canceled"`, removes the
+offer calls `RPG_fnc_cancelQuestOffer`, persists `"canceled"` for good, removes the
 offer topic, and closes the dialogue without failure UI. Because cancellation
 happens before `RPG_fnc_startQuest`, no Eden assets exist to clean.
 
@@ -324,8 +450,8 @@ happens before `RPG_fnc_startQuest`, no Eden assets exist to clean.
 ```
 
 Reputation is campaign-wide and clamped to `-100..100`. This currently records
-and synchronizes a value only; it does not yet alter hostility, prices, patrols,
-or dialogue.
+and synchronizes a value; the `"civilians"` value changes civilian merchant prices.
+It does not yet alter hostility, patrols, or dialogue.
 
 ## Quest, task, and journal functions
 
@@ -360,8 +486,8 @@ The medical values in `rpg\config.sqf` are:
 - Revive distance: `3` metres.
 - Revive item: one consumed vanilla `FirstAidKit`; player units receive one
   during medical initialization if they do not already carry one.
-- Health regeneration: after `60` seconds without damage, reduce damage by
-  `0.01` every `20` seconds.
+- Health regeneration: after `10` seconds without damage, reduce damage by
+  `0.05` every `5` seconds.
 
 The handler classifies projectiles through `CfgAmmo`'s `explosive`,
 `indirectHit`, and `indirectHitRange` values. Unrecognized or non-explosive

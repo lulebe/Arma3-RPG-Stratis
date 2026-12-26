@@ -1,7 +1,9 @@
 params [["_snapshot", []]];
 
 if (remoteExecutedOwner > 0 && {remoteExecutedOwner isNotEqualTo 2}) exitWith {};
-if !(_snapshot isEqualType [] && {count _snapshot isEqualTo 11}) exitWith {
+// Not initialized yet: initPlayerLocal.sqf requests a snapshot when it is.
+if (isNil "RPG_questDefinitions") exitWith {};
+if !(_snapshot isEqualType [] && {count _snapshot isEqualTo 14}) exitWith {
     diag_log "[RPG] Ignored malformed state snapshot.";
 };
 if ((_snapshot select 0) isNotEqualTo RPG_stateSchemaVersion) exitWith {
@@ -12,9 +14,27 @@ RPG_clientCampaignProgress = _snapshot select 1;
 RPG_clientQuestStates = createHashMapFromArray (_snapshot select 2);
 RPG_clientQuestCheckpoints = createHashMapFromArray (_snapshot select 3);
 RPG_clientTaskRecords = createHashMapFromArray (_snapshot select 4);
+if (!isServer) then {
+    // Runtime civilian quests are only defined on the server; rebuild their Hub entries from the synced tasks.
+    RPG_questDefinitions = RPG_questDefinitions select {((_x select 0) find "civilian_") isNotEqualTo 0};
+    {
+        private _task = RPG_clientTaskRecords getOrDefault [format ["task:%1", _x], []];
+        if ((_x find "civilian_") isEqualTo 0 && {_task isNotEqualTo []}) then {
+            private _reward = RPG_civilianQuestRewards getOrDefault [(_x splitString "_") select 1, [0, 0]];
+            RPG_questDefinitions pushBack [
+                _x, _task select 0, [], 0, 0, _reward select 0, _reward select 1, "", [], "", _task select 1, "", true
+            ];
+        };
+    } forEach (keys RPG_clientQuestStates);
+};
 RPG_clientJournalEntries = createHashMapFromArray (_snapshot select 5);
 RPG_clientFactionReputation = createHashMapFromArray (_snapshot select 6);
 RPG_clientQuestSpawnSetStates = createHashMapFromArray (_snapshot select 9);
+RPG_clientMerchantUnlocks = createHashMapFromArray (_snapshot select 11);
+RPG_clientHomes = createHashMapFromArray (_snapshot select 12);
+RPG_clientOwnedHomes = createHashMapFromArray (_snapshot select 13);
+missionNamespace setVariable ["RPG_homeClientRecords", RPG_clientHomes];
+[] call RPG_fnc_initHomeClient;
 [] call RPG_fnc_syncTaskPresentation;
 
 private _characterId = _snapshot select 7;

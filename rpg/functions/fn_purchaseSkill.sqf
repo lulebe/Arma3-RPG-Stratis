@@ -9,21 +9,13 @@ private _definitionIndex = RPG_skillDefinitions findIf {(_x select 0) isEqualTo 
 if (_definitionIndex < 0) exitWith {[false, format ["Unknown skill '%1'.", _skillId]]};
 
 private _skillDefinition = RPG_skillDefinitions select _definitionIndex;
-_skillDefinition params ["_id", "_maxRank", "_prerequisites"];
+_skillDefinition params ["_id", "_maxRank"];
 private _record = RPG_characterStates getOrDefault [_characterId, [] call RPG_fnc_characterRecordNew];
 private _skills = [_record, "skills", []] call RPG_fnc_characterRecordGet;
 private _skillIndex = _skills findIf {(_x select 0) isEqualTo _id};
 private _currentRank = if (_skillIndex < 0) then {0} else {(_skills select _skillIndex) select 1};
 
 if (_currentRank >= _maxRank) exitWith {[false, "This skill is already at maximum rank."]};
-private _missingPrerequisite = _prerequisites findIf {
-    private _prerequisite = _x;
-    private _index = _skills findIf {(_x select 0) isEqualTo _prerequisite};
-    _index < 0 || {((_skills select _index) select 1) < 1}
-};
-if (_missingPrerequisite >= 0) exitWith {
-    [false, format ["A prerequisite for '%1' is not unlocked.", _id]]
-};
 ([_id, _currentRank + 1] call RPG_fnc_getSkillCost) params ["_pointCost", "_moneyCost"];
 if (([_record, "skillPoints", 0] call RPG_fnc_characterRecordGet) < _pointCost) exitWith {[false, "Not enough skill points."]};
 if (([_record, "money", 0] call RPG_fnc_characterRecordGet) < _moneyCost) exitWith {[false, "Not enough money."]};

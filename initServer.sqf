@@ -5,6 +5,22 @@ call RPG_fnc_initCivilians;
 [] call RPG_fnc_refreshHomeMarkers;
 [] call RPG_fnc_refreshHomeTerminals;
 call RPG_fnc_initCivilianReputation;
+call RPG_fnc_initBoatSpawns;
+
+// Merchants, teachers and other NPCs exported as agents. Runs in its own thread so a
+// broken paste cannot stop the rest of the server start.
+// setName does not work on units in multiplayer, so each exported name is also stored in
+// RPG_dialogueName, which the server sends to every player with the dialogue.
+[] spawn {
+    private _code = preprocessFileLineNumbers "agents.sqf";
+    // The preprocessor counts double quotes even inside single quotes. Keep their number in
+    // this pattern even, or the #include below is not processed and the whole file fails.
+    _code = _code regexReplace [
+        '_this\s+setname\s+("[^"]*"(?:"[^"]*")*)/gi',
+        '$&; _this setVariable ["RPG_dialogueName", $1, true]'
+    ];
+    [] call compile _code;
+};
 
 [] spawn {
     waitUntil {!isNil "RPG_homes" && {!isNil "RPG_ownedHomes"}};

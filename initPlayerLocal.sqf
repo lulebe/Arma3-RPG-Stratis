@@ -9,6 +9,7 @@ RPG_clientFactionReputation = createHashMap;
 RPG_clientQuestSpawnSetStates = createHashMap;
 RPG_clientHomes = createHashMap;
 RPG_clientOwnedHomes = createHashMap;
+RPG_clientMerchantUnlocks = createHashMap;
 RPG_clientCharacterState = [] call RPG_fnc_characterRecordNew;
 call compile preprocessFileLineNumbers "rpg\config.sqf";
 call compile preprocessFileLineNumbers "rpg\generated\questRegistry.sqf";

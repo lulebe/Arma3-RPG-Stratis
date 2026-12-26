@@ -13,7 +13,10 @@ if (_on) then {
     private _captive = if (_unit isKindOf "Man") then {captive _unit} else {false};
     private _engineOn = if (_unit isKindOf "Air" || {_unit isKindOf "LandVehicle"} || {_unit isKindOf "Ship"}) then {isEngineOn _unit} else {false};
     private _lock = if (_unit isKindOf "Air" || {_unit isKindOf "LandVehicle"} || {_unit isKindOf "Ship"}) then {locked _unit} else {0};
-    _unit setVariable ["RPG_dialogueSaved", [isDamageAllowed _unit, _captive, _engineOn, _lock]];
+    private _isNpc = _unit isKindOf "Man" && {!isPlayer _unit};
+    private _pathOn = !_isNpc || {_unit checkAIFeature "PATH"};
+    private _moveOn = !_isNpc || {_unit checkAIFeature "MOVE"};
+    _unit setVariable ["RPG_dialogueSaved", [isDamageAllowed _unit, _captive, _engineOn, _lock, _pathOn, _moveOn]];
     _unit setVariable ["RPG_dialogueProtected", true];
     _unit allowDamage false;
     if (_unit isKindOf "Man") then {
@@ -51,15 +54,15 @@ if (_on) then {
     };
 } else {
     if !(_unit getVariable ["RPG_dialogueProtected", false]) exitWith {};
-    (_unit getVariable ["RPG_dialogueSaved", [true, false, false, 0]]) params ["_damageAllowed", "_captive", "_engineOn", "_lock"];
+    (_unit getVariable ["RPG_dialogueSaved", [true, false, false, 0, true, true]]) params ["_damageAllowed", "_captive", "_engineOn", "_lock", "_pathOn", "_moveOn"];
     _unit setVariable ["RPG_dialogueProtected", false];
     _unit allowDamage _damageAllowed;
     if (_unit isKindOf "Man") then {
         _unit setCaptive _captive;
     };
     if (_unit isKindOf "Man" && {!isPlayer _unit}) then {
-        _unit enableAI "PATH";
-        _unit enableAI "MOVE";
+        if (_pathOn) then {_unit enableAI "PATH"};
+        if (_moveOn) then {_unit enableAI "MOVE"};
         if (!isNull group _unit) then {
             _unit doWatch objNull;
         };

@@ -4,6 +4,18 @@ An Arma 3 mission scaffold for a continuous open-world RPG campaign. Quest
 packages are authored in Eden, exported as SQF, and assembled into the main
 mission with the dependency-free Windows PowerShell builder.
 
+## Mods
+
+Required to play, for the host and every player:
+
+- [CBA_A3](https://steamcommunity.com/sharedfiles/filedetails/?id=450814997)
+- [Enhanced Movement](https://steamcommunity.com/sharedfiles/filedetails/?id=333310405)
+
+Recommended for editing the mission or quests in Eden, not needed to play:
+
+- [3den Enhanced](https://steamcommunity.com/sharedfiles/filedetails/?id=623475643)
+- [Eden Agency](https://steamcommunity.com/sharedfiles/filedetails/?id=2504211087) (listed on the Workshop as "3DEN Agency")
+
 ## Build a quest package
 
 1. Copy `quest-template` into a uniquely named folder under `quests`.
@@ -39,8 +51,8 @@ host/server profile, not a shared database. Skills gate vehicle seats and weapon
 and affect fatigue, downed time and revive time. Civilian reputation changes
 civilian merchant prices; other faction effects are not implemented.
 
-Merchants sell campaign-wide unlocks and homes can be bought. Home terminals,
-equipment/loadout flows, vehicle ownership, and complete persistent-world entity
+Merchants sell campaign-wide unlocks and homes can be bought. Home terminals equip
+unlocked gear, sell ammunition and spawn unlocked vehicles. Saved loadouts, vehicle ownership, and complete persistent-world entity
 behavior remain unimplemented. A vanilla-only damage,
 downed/revive (including a First Aid Kit self-revive when no teammate is nearby),
 and slow-regeneration baseline is present.

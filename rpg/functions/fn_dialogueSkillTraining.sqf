@@ -1,7 +1,6 @@
 // Server, scheduled: the standard "learn a skill" dialogue path. Use it as (or from)
 // a topic handler; registerSkillTeacher does this for you.
-// Lists only the next rank of each skill the player can currently learn (prerequisites
-// met), with its skill point and money price (RPG_skillCosts in config.sqf); entries
+// Lists only the next rank of each skill the player can currently learn, with its skill point and money price (RPG_skillCosts in config.sqf); entries
 // the player cannot afford are greyed out. Picking one trains it, closes the dialogue
 // and shows a "skill learned" notification.
 //   [_npc, _player, _skillIds] call RPG_fnc_dialogueSkillTraining
@@ -19,17 +18,11 @@ private _entries = [];
 {
     private _skillId = _x;
     private _definition = RPG_skillDefinitions select (RPG_skillDefinitions findIf {(_x select 0) isEqualTo _skillId});
-    _definition params ["", "_maxRank", "_prerequisites"];
+    _definition params ["", "_maxRank"];
     private _rankIndex = _skills findIf {(_x select 0) isEqualTo _skillId};
     private _rank = if (_rankIndex < 0) then {0} else {(_skills select _rankIndex) select 1};
 
-    private _prerequisitesMet = (_prerequisites findIf {
-        private _prerequisite = _x;
-        private _index = _skills findIf {(_x select 0) isEqualTo _prerequisite};
-        _index < 0 || {((_skills select _index) select 1) < 1}
-    }) < 0;
-
-    if (_rank < _maxRank && {_prerequisitesMet}) then {
+    if (_rank < _maxRank) then {
         ([_skillId, _rank + 1] call RPG_fnc_getSkillCost) params ["_pointCost", "_moneyCost"];
         private _reasons = [];
         if (_points < _pointCost) then {_reasons pushBack "Not enough skill points."};

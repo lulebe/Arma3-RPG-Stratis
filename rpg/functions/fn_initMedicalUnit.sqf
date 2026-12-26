@@ -42,6 +42,8 @@ if !(_unit getVariable ["RPG_medicalHandlerAdded", false]) then {
         } else {
             _damageIncrease = _damageIncrease min RPG_nonExplosiveDamageIncrementCap;
         };
+        // Applied after the caps, so every Strength rank lowers the damage of any hit.
+        _damageIncrease = _damageIncrease * (1 - (["strength"] call RPG_fnc_getSkillRank) * RPG_damageReductionPerStrengthRank);
         private _adjustedSelectionDamage = (_oldSelectionDamage + _damageIncrease) min 1;
         private _adjustedUnitDamage = if (_selection isEqualTo "") then {
             _adjustedSelectionDamage
@@ -81,7 +83,8 @@ if !(_unit getVariable ["RPG_medicalHandlerAdded", false]) then {
             };
             _oldSelectionDamage
         } else {
-            _adjustedSelectionDamage
+            // A single body part at full damage would kill the player without the downed state.
+            _adjustedSelectionDamage min RPG_downedDamageThreshold
         };
     }];
 };
@@ -101,7 +104,9 @@ if !(_unit getVariable ["RPG_medicalRegenStarted", false]) then {
                 {diag_tickTime >= (_unit getVariable ["RPG_nextRegenAt", 0])} &&
                 {diag_tickTime - (_unit getVariable ["RPG_lastDamageAt", 0]) >= RPG_healthRegenDelaySeconds}
             ) then {
-                _unit setDamage ((damage _unit - RPG_healthRegenAmount) max 0);
+                private _regenAmount = RPG_healthRegenAmount *
+                    (1 + (["strength"] call RPG_fnc_getSkillRank) * RPG_healthRegenIncreasePerStrengthRank);
+                _unit setDamage ((damage _unit - _regenAmount) max 0);
                 _unit setVariable ["RPG_nextRegenAt", diag_tickTime + RPG_healthRegenIntervalSeconds];
             };
         };

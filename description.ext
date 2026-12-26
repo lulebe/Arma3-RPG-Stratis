@@ -856,6 +856,35 @@ class RscTitles
                 colorText[] = {0.98, 0.72, 0.62, 1};
                 text = "";
             };
+            class HUDLevelUpTitle: RPG_RscText
+            {
+                idc = 9113;
+                x = safezoneX + safezoneW * 0.186;
+                y = safezoneY + safezoneH * 0.925;
+                w = safezoneW * 0.1;
+                h = safezoneH * 0.045;
+                style = 2;
+                sizeEx = 0.042;
+                font = "RobotoCondensedBold";
+                shadow = 0;
+                colorText[] = {0.035, 0.055, 0.05, 1};
+                colorBackground[] = {0.95, 0.68, 0.27, 1};
+                text = "LEVEL UP!";
+            };
+            class HUDLevelUpPoints: RPG_RscText
+            {
+                idc = 9114;
+                x = safezoneX + safezoneW * 0.286;
+                y = safezoneY + safezoneH * 0.925;
+                w = safezoneW * 0.16;
+                h = safezoneH * 0.045;
+                style = 2;
+                sizeEx = 0.042;
+                font = "RobotoCondensedBold";
+                colorText[] = {0.98, 0.96, 0.83, 1};
+                colorBackground[] = {0.035, 0.055, 0.05, 0.92};
+                text = "";
+            };
             class HUDSubtitle: RPG_RscStructuredText
             {
                 idc = 9120;
@@ -1059,6 +1088,144 @@ class RPG_MerchantMenu
     };
 };
 
+class RPG_HomeTerminal
+{
+    idd = 9500;
+    movingEnable = 0;
+    enableSimulation = 1;
+
+    class controls
+    {
+        class TerminalBackdrop: RPG_RscText
+        {
+            idc = -1;
+            x = safezoneX + safezoneW * 0.15;
+            y = safezoneY + safezoneH * 0.12;
+            w = safezoneW * 0.70;
+            h = safezoneH * 0.76;
+            colorBackground[] = {0.035, 0.05, 0.052, 0.97};
+        };
+        class TerminalHeader: RPG_RscText
+        {
+            idc = -1;
+            x = safezoneX + safezoneW * 0.15;
+            y = safezoneY + safezoneH * 0.12;
+            w = safezoneW * 0.70;
+            h = safezoneH * 0.09;
+            colorBackground[] = {0.08, 0.12, 0.11, 1};
+        };
+        class TerminalTitle: RPG_RscText
+        {
+            idc = 9501;
+            x = safezoneX + safezoneW * 0.17;
+            y = safezoneY + safezoneH * 0.145;
+            w = safezoneW * 0.50;
+            h = safezoneH * 0.04;
+            sizeEx = 0.047;
+            font = "RobotoCondensedBold";
+            colorText[] = {0.96, 0.92, 0.74, 1};
+            text = "";
+        };
+        class TerminalBalance: RPG_RscText
+        {
+            idc = 9508;
+            x = safezoneX + safezoneW * 0.68;
+            y = safezoneY + safezoneH * 0.145;
+            w = safezoneW * 0.15;
+            h = safezoneH * 0.04;
+            sizeEx = 0.04;
+            style = 2;
+            colorText[] = {0.78, 0.86, 0.64, 1};
+            text = "";
+        };
+        class TerminalCategories: RPG_RscListBox
+        {
+            idc = 9502;
+            x = safezoneX + safezoneW * 0.17;
+            y = safezoneY + safezoneH * 0.23;
+            w = safezoneW * 0.19;
+            h = safezoneH * 0.56;
+            sizeEx = 0.038;
+            rowHeight = 0.05;
+            onLBSelChanged = "[] call RPG_fnc_refreshHomeTerminal;";
+        };
+        class TerminalItems: RPG_RscListBox
+        {
+            idc = 9503;
+            x = safezoneX + safezoneW * 0.37;
+            y = safezoneY + safezoneH * 0.23;
+            w = safezoneW * 0.46;
+            h = safezoneH * 0.40;
+            sizeEx = 0.038;
+            rowHeight = 0.05;
+            onLBSelChanged = "[] call RPG_fnc_selectHomeTerminalItem;";
+        };
+        class TerminalPicture: RPG_RscPicture
+        {
+            idc = 9504;
+            x = safezoneX + safezoneW * 0.61;
+            y = safezoneY + safezoneH * 0.66;
+            w = safezoneW * 0.12;
+            h = safezoneH * 0.12;
+        };
+        class TerminalItemName: RPG_RscText
+        {
+            idc = 9509;
+            x = safezoneX + safezoneW * 0.37;
+            y = safezoneY + safezoneH * 0.65;
+            w = safezoneW * 0.23;
+            h = safezoneH * 0.05;
+            sizeEx = 0.042;
+            font = "RobotoCondensedBold";
+            colorText[] = {0.96, 0.97, 0.91, 1};
+            text = "";
+        };
+        class TerminalItemStatus: RPG_RscStructuredText
+        {
+            idc = 9505;
+            x = safezoneX + safezoneW * 0.37;
+            y = safezoneY + safezoneH * 0.70;
+            w = safezoneW * 0.23;
+            h = safezoneH * 0.10;
+            size = 0.038;
+            text = "";
+        };
+        class TerminalMessage: RPG_RscText
+        {
+            idc = 9510;
+            x = safezoneX + safezoneW * 0.37;
+            y = safezoneY + safezoneH * 0.80;
+            w = safezoneW * 0.36;
+            h = safezoneH * 0.055;
+            sizeEx = 0.036;
+            colorText[] = {0.98, 0.78, 0.38, 1};
+            text = "";
+        };
+        class TerminalBuyButton: RPG_RscButton
+        {
+            idc = 9506;
+            x = safezoneX + safezoneW * 0.74;
+            y = safezoneY + safezoneH * 0.80;
+            w = safezoneW * 0.09;
+            h = safezoneH * 0.055;
+            sizeEx = 0.042;
+            text = "";
+            action = "[] call RPG_fnc_useHomeTerminalItem;";
+        };
+        class TerminalCloseButton: RPG_RscButton
+        {
+            idc = 9507;
+            x = safezoneX + safezoneW * 0.17;
+            y = safezoneY + safezoneH * 0.80;
+            w = safezoneW * 0.19;
+            h = safezoneH * 0.055;
+            sizeEx = 0.042;
+            text = "CLOSE";
+            action = "closeDialog 0;";
+        };
+    };
+};
+
 class RPG_InteractMenu
 {
     idd = 8460;
@@ -1198,6 +1365,19 @@ class CfgFunctions
             class homePurchaseResult {};
             class homeFastTravelResult {};
             class homeTerminalResult {};
+            class openHomeTerminal {};
+            class getHomeTerminalItems {};
+            class refreshHomeTerminal {};
+            class selectHomeTerminalItem {};
+            class useHomeTerminalItem {};
+            class equipHomeGear {};
+            class removeUnfitAmmo {};
+            class stowInventory {};
+            class getAmmoPrice {};
+            class requestHomeAmmo {};
+            class requestHomeVehicle {};
+            class registerBoatSpawn {};
+            class initBoatSpawns {};
             class addHomeScrollAction {};
             class removeHomeScrollAction {};
             class setQuestCheckpoint {};
@@ -1327,6 +1507,18 @@ class CfgRemoteExec
         class RPG_fnc_homeTerminalResult
         {
             allowedTargets = 1;
+        };
+        class RPG_fnc_openHomeTerminal
+        {
+            allowedTargets = 1;
+        };
+        class RPG_fnc_requestHomeAmmo
+        {
+            allowedTargets = 2;
+        };
+        class RPG_fnc_requestHomeVehicle
+        {
+            allowedTargets = 2;
         };
         class RPG_fnc_addHomeScrollAction
         {

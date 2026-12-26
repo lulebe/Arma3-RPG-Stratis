@@ -12,18 +12,18 @@ class EditorData
 	};
 	class ItemIDProvider
 	{
-		nextID=28;
+		nextID=165;
 	};
 	class MarkerIDProvider
 	{
-		nextID=2;
+		nextID=5;
 	};
 	class Camera
 	{
-		pos[]={2828.8513,20.768723,5873.1353};
-		dir[]={0.83394718,-0.38786805,0.3925817};
-		up[]={0.35093367,0.92171514,0.1652026};
-		aside[]={0.42592514,-2.1676533e-07,-0.90477741};
+		pos[]={2770.3032,13.917355,5751.2163};
+		dir[]={0.52809435,-0.44773185,-0.72156262};
+		up[]={0.26442984,0.8941679,-0.36130416};
+		aside[]={-0.80696547,0,-0.5905987};
 	};
 };
 binarizationWanted=0;
@@ -31,18 +31,37 @@ sourceName="RPG";
 addons[]=
 {
 	"A3_Characters_F_Enoch",
-	"A3_Characters_F_AoW",
 	"A3_Modules_F",
 	"A3_Ui_F",
 	"A3_Structures_F_EPC_Civ_Accessories",
 	"A3_Missions_F_Oldman",
-	"A3_Structures_F_EPA_Mil_Scrapyard"
+	"A3_Structures_F_EPA_Mil_Scrapyard",
+	"A3_Soft_F_Offroad_01",
+	"A3_Soft_F_Orange_Van_02",
+	"A3_Soft_F_Exp_Offroad_02",
+	"A3_Soft_F_Gamma_Hatchback_01",
+	"A3_Structures_F_Households_Slum",
+	"A3_Structures_F_Furniture",
+	"A3_Structures_F_EPB_Furniture",
+	"A3_Characters_F_AoW",
+	"A3_Weapons_F_Ammoboxes",
+	"A3_Structures_F_EPB_Items_Documents",
+	"A3_Structures_F_Civ_Camping",
+	"A3_Props_F_Enoch_Military_Decontamination",
+	"A3_Structures_F_Heli_Items_Electronics",
+	"A3_Structures_F_Items_Electronics",
+	"A3_Structures_F_Training",
+	"A3_Structures_F_Mark_Training",
+	"A3_Structures_F_Walls",
+	"A3_Structures_F_Enoch_Signs_Warnings",
+	"A3_Props_F_Orange_Humanitarian_Camps",
+	"A3_Props_F_Orange_Humanitarian_Garbage"
 };
 class AddonsMetaData
 {
 	class List
 	{
-		items=7;
+		items=20;
 		class Item0
 		{
 			className="A3_Characters_F_Enoch";
@@ -52,43 +71,134 @@ class AddonsMetaData
 		};
 		class Item1
 		{
-			className="A3_Characters_F_AoW";
-			name="Arma 3 Art of War - Characters and Clothing";
-			author="Bohemia Interactive";
-			url="https://www.arma3.com";
-		};
-		class Item2
-		{
 			className="A3_Modules_F";
 			name="Arma 3 Alpha - Scripted Modules";
 			author="Bohemia Interactive";
 			url="https://www.arma3.com";
 		};
-		class Item3
+		class Item2
 		{
 			className="A3_Ui_F";
 			name="Arma 3 - User Interface";
 			author="Bohemia Interactive";
 			url="https://www.arma3.com";
 		};
-		class Item4
+		class Item3
 		{
 			className="A3_Structures_F_EPC";
 			name="Arma 3 Win Episode - Buildings and Structures";
 			author="Bohemia Interactive";
 			url="https://www.arma3.com";
 		};
-		class Item5
+		class Item4
 		{
 			className="A3_Missions_F_Oldman";
 			name="Arma 3 Old Man - Playable Content";
 			author="Bohemia Interactive";
 			url="https://www.arma3.com";
 		};
-		class Item6
+		class Item5
 		{
 			className="A3_Structures_F_EPA";
 			name="Arma 3 Survive Episode - Buildings and Structures";
+			author="Bohemia Interactive";
+			url="https://www.arma3.com";
+		};
+		class Item6
+		{
+			className="A3_Soft_F";
+			name="Arma 3 Alpha - Unarmored Land Vehicles";
+			author="Bohemia Interactive";
+			url="https://www.arma3.com";
+		};
+		class Item7
+		{
+			className="A3_Soft_F_Orange";
+			name="Arma 3 Orange - Unarmored Land Vehicles";
+			author="Bohemia Interactive";
+			url="https://www.arma3.com";
+		};
+		class Item8
+		{
+			className="A3_Soft_F_Exp";
+			name="Arma 3 Apex - Unarmored Land Vehicles";
+			author="Bohemia Interactive";
+			url="https://www.arma3.com";
+		};
+		class Item9
+		{
+			className="A3_Soft_F_Gamma";
+			name="Arma 3 - Unarmored Land Vehicles";
+			author="Bohemia Interactive";
+			url="https://www.arma3.com";
+		};
+		class Item10
+		{
+			className="A3_Structures_F_Households";
+			name="Arma 3 - Houses";
+			author="Bohemia Interactive";
+			url="https://www.arma3.com";
+		};
+		class Item11
+		{
+			className="A3_Structures_F";
+			name="Arma 3 - Buildings and Structures";
+			author="Bohemia Interactive";
+			url="https://www.arma3.com";
+		};
+		class Item12
+		{
+			className="A3_Structures_F_EPB";
+			name="Arma 3 Adapt Episode - Buildings and Structures";
+			author="Bohemia Interactive";
+			url="https://www.arma3.com";
+		};
+		class Item13
+		{
+			className="A3_Characters_F_AoW";
+			name="Arma 3 Art of War - Characters and Clothing";
+			author="Bohemia Interactive";
+			url="https://www.arma3.com";
+		};
+		class Item14
+		{
+			className="A3_Weapons_F";
+			name="Arma 3 Alpha - Weapons and Accessories";
+			author="Bohemia Interactive";
+			url="https://www.arma3.com";
+		};
+		class Item15
+		{
+			className="A3_Props_F_Enoch";
+			name="Arma 3 Contact Platform - Decorative and Mission Objects";
+			author="Bohemia Interactive";
+			url="https://www.arma3.com";
+		};
+		class Item16
+		{
+			className="A3_Structures_F_Heli";
+			name="Arma 3 Helicopters - Buildings and Structures";
+			author="Bohemia Interactive";
+			url="https://www.arma3.com";
+		};
+		class Item17
+		{
+			className="A3_Structures_F_Mark";
+			name="Arma 3 Marksmen - Buildings and Structures";
+			author="Bohemia Interactive";
+			url="https://www.arma3.com";
+		};
+		class Item18
+		{
+			className="A3_Structures_F_Enoch";
+			name="Arma 3 Contact Platform - Buildings and Structures";
+			author="Bohemia Interactive";
+			url="https://www.arma3.com";
+		};
+		class Item19
+		{
+			className="A3_Props_F_Orange";
+			name="Arma 3 Orange - Decorative and Mission Objects";
 			author="Bohemia Interactive";
 			url="https://www.arma3.com";
 		};
@@ -96,7 +206,11 @@ class AddonsMetaData
 };
 dlcs[]=
 {
-	"Expansion"
+	"Orange",
+	"Expansion",
+	"Enoch",
+	"Heli",
+	"Mark"
 };
 randomSeed=10454695;
 class ScenarioData
@@ -125,7 +239,7 @@ class Mission
 	};
 	class Entities
 	{
-		items=7;
+		items=80;
 		class Item0
 		{
 			dataType="Group";
@@ -161,104 +275,108 @@ class Mission
 		};
 		class Item1
 		{
-			dataType="Group";
-			side="Civilian";
-			class Entities
-			{
-				items=1;
-				class Item0
-				{
-					dataType="Object";
-					class PositionInfo
-					{
-						position[]={3032.0381,3.5825539,5996.9302};
-					};
-					side="Civilian";
-					flags=7;
-					class Attributes
-					{
-						init="[this, [""gear_handgun""], ""Workshop Dealer""] call RPG_fnc_registerMerchant;";
-					};
-					id=7;
-					type="C_Man_formal_3_F";
-					atlOffset=-7.1525574e-07;
-					class CustomAttributes
-					{
-						class Attribute0
-						{
-							property="speaker";
-							expression="_this setspeaker _value;";
-							class Value
-							{
-								class data
-								{
-									singleType="STRING";
-									value="Male05GRE";
-								};
-							};
-						};
-						class Attribute1
-						{
-							property="pitch";
-							expression="_this setpitch _value;";
-							class Value
-							{
-								class data
-								{
-									singleType="SCALAR";
-									value=0.97000003;
-								};
-							};
-						};
-						nAttributes=2;
-					};
-				};
-			};
-			class Attributes
-			{
-			};
-			id=6;
-			atlOffset=-7.1525574e-07;
-		};
-		class Item2
-		{
 			dataType="Logic";
 			class PositionInfo
 			{
 				position[]={2850.083,8.5617876,5887.7861};
 			};
-			init="[this, ""home_alpha"", ""Alpha Safehouse"", 1000] call RPG_fnc_registerHome;";
+			init="[this, ""home_a"", ""Marina Overwatch"", 5000] call RPG_fnc_registerHome;";
 			id=9;
 			type="Logic";
 			atlOffset=9.5367432e-07;
 		};
-		class Item3
+		class Item2
 		{
 			dataType="Marker";
-			position[]={2867.031,7.2308197,5877.8203};
-			name="marker_1";
+			position[]={2867.031,7.2309999,5877.8198};
+			name="home_a_vehiclespawn";
 			type="Empty";
-			angle=136.38582;
+			angle=136.38594;
 			id=16;
-			atlOffset=4.7683716e-07;
+			atlOffset=0.00017213821;
+			class CustomAttributes
+			{
+				class Attribute0
+				{
+					property="ENH_markerShape";
+					expression="if (_value != 'NONE' && isServer) then {_this setMarkerShape _value}";
+					class Value
+					{
+						class data
+						{
+							singleType="STRING";
+							value="NONE";
+						};
+					};
+				};
+				nAttributes=1;
+			};
+		};
+		class Item3
+		{
+			dataType="Object";
+			class PositionInfo
+			{
+				position[]={2856.314,9.763629,5886.3081};
+				angles[]={0,4.3517866,0};
+			};
+			side="Empty";
+			flags=5;
+			class Attributes
+			{
+				init="[this, ""home_a"", ""vehicles""] call RPG_fnc_registerHomeTerminal;";
+				disableSimulation=1;
+			};
+			id=17;
+			type="Land_Atm_01_F";
+			class CustomAttributes
+			{
+				class Attribute0
+				{
+					property="CSObject";
+					expression="false";
+					class Value
+					{
+						class data
+						{
+							singleType="BOOL";
+							value=1;
+						};
+					};
+				};
+				class Attribute1
+				{
+					property="allowDamage";
+					expression="_this allowdamage _value;";
+					class Value
+					{
+						class data
+						{
+							singleType="BOOL";
+							value=0;
+						};
+					};
+				};
+				nAttributes=2;
+			};
 		};
 		class Item4
 		{
 			dataType="Object";
 			class PositionInfo
 			{
-				position[]={2856.3145,9.7635794,5886.3076};
-				angles[]={0,4.3517923,-0};
+				position[]={2847.9419,9.1600132,5890.9268};
+				angles[]={0,1.9438256,0};
 			};
 			side="Empty";
-			flags=5;
 			class Attributes
 			{
-				init="[this, ""home_alpha"", ""vehicles""] call RPG_fnc_registerHomeTerminal;";
+				init="[this, ""home_a"", ""ammo""] call RPG_fnc_registerHomeTerminal;";
 				disableSimulation=1;
 			};
-			id=17;
-			type="Land_Atm_01_F";
+			id=21;
+			type="VirtualReammoBox_small_F";
+			atlOffset=0.37300014;
 			class CustomAttributes
 			{
 				class Attribute0
@@ -295,18 +413,18 @@ class Mission
 			dataType="Object";
 			class PositionInfo
 			{
-				position[]={2847.9421,9.1601162,5890.9268};
-				angles[]={0,1.9438256,0};
+				position[]={2852.9351,9.3997011,5888.5132};
 			};
 			side="Empty";
+			flags=4;
 			class Attributes
 			{
-				init="[this, ""home_alpha"", ""ammo""] call RPG_fnc_registerHomeTerminal;";
+				init="[this, ""home_a"", ""gear""] call RPG_fnc_registerHomeTerminal;";
 				disableSimulation=1;
 			};
-			id=21;
-			type="VirtualReammoBox_small_F";
-			atlOffset=0.37310696;
+			id=27;
+			type="Land_Pallet_MilBoxes_F";
+			atlOffset=0.0003194809;
 			class CustomAttributes
 			{
 				class Attribute0
@@ -343,18 +461,462 @@ class Mission
 			dataType="Object";
 			class PositionInfo
 			{
-				position[]={2852.9351,9.3997011,5888.5132};
+				position[]={2693.7239,4.2015696,5791.1099};
+				angles[]={0,4.6576557,0};
 			};
 			side="Empty";
 			flags=4;
 			class Attributes
 			{
-				init="[this, ""home_alpha"", ""gear""] call RPG_fnc_registerHomeTerminal;";
+				createAsSimpleObject=1;
 				disableSimulation=1;
 			};
-			id=27;
-			type="Land_Pallet_MilBoxes_F";
-			atlOffset=0.0003194809;
+			id=38;
+			type="C_Offroad_01_F";
+			atlOffset=6.6995621e-05;
+			class CustomAttributes
+			{
+				class Attribute0
+				{
+					property="CSObject";
+					expression="false";
+					class Value
+					{
+						class data
+						{
+							singleType="BOOL";
+							value=0;
+						};
+					};
+				};
+				class Attribute1
+				{
+					property="allowDamage";
+					expression="_this allowdamage _value;";
+					class Value
+					{
+						class data
+						{
+							singleType="BOOL";
+							value=0;
+						};
+					};
+				};
+				nAttributes=2;
+			};
+		};
+		class Item7
+		{
+			dataType="Object";
+			class PositionInfo
+			{
+				position[]={2699.5618,4.2556806,5797.4434};
+				angles[]={0,4.5456405,0};
+			};
+			side="Empty";
+			flags=4;
+			class Attributes
+			{
+				createAsSimpleObject=1;
+				disableSimulation=1;
+			};
+			id=41;
+			type="C_Van_02_vehicle_F";
+			atlOffset=-0.00045967102;
+			class CustomAttributes
+			{
+				class Attribute0
+				{
+					property="allowDamage";
+					expression="_this allowdamage _value;";
+					class Value
+					{
+						class data
+						{
+							singleType="BOOL";
+							value=0;
+						};
+					};
+				};
+				nAttributes=1;
+			};
+		};
+		class Item8
+		{
+			dataType="Object";
+			class PositionInfo
+			{
+				position[]={2704.4189,4.1695962,5804.9048};
+				angles[]={0,6.267128,0};
+			};
+			side="Empty";
+			flags=4;
+			class Attributes
+			{
+				createAsSimpleObject=1;
+				disableSimulation=1;
+			};
+			id=44;
+			type="C_Offroad_02_unarmed_F";
+			class CustomAttributes
+			{
+				class Attribute0
+				{
+					property="allowDamage";
+					expression="_this allowdamage _value;";
+					class Value
+					{
+						class data
+						{
+							singleType="BOOL";
+							value=0;
+						};
+					};
+				};
+				nAttributes=1;
+			};
+		};
+		class Item9
+		{
+			dataType="Object";
+			class PositionInfo
+			{
+				position[]={3069.3142,3.9975207,5920.04};
+				angles[]={6.2307382,3.4679518,0.08230973};
+			};
+			side="Empty";
+			flags=4;
+			class Attributes
+			{
+				createAsSimpleObject=1;
+				disableSimulation=1;
+			};
+			id=58;
+			type="C_Hatchback_01_F";
+			atlOffset=-5.4359436e-05;
+			class CustomAttributes
+			{
+				class Attribute0
+				{
+					property="allowDamage";
+					expression="_this allowdamage _value;";
+					class Value
+					{
+						class data
+						{
+							singleType="BOOL";
+							value=0;
+						};
+					};
+				};
+				nAttributes=1;
+			};
+		};
+		class Item10
+		{
+			dataType="Marker";
+			position[]={3077.0879,2.7309999,5920.8511};
+			name="marker_2";
+			text="Driving School";
+			type="mil_dot";
+			colorName="ColorWhite";
+			id=60;
+			atlOffset=-0.00016450882;
+			class CustomAttributes
+			{
+				class Attribute0
+				{
+					property="ENH_markerShape";
+					expression="if (_value != 'NONE' && isServer) then {_this setMarkerShape _value}";
+					class Value
+					{
+						class data
+						{
+							singleType="STRING";
+							value="NONE";
+						};
+					};
+				};
+				nAttributes=1;
+			};
+		};
+		class Item11
+		{
+			dataType="Marker";
+			position[]={2701.0869,2.5999999,5795.4082};
+			name="marker_3";
+			text="Car Dealer";
+			type="mil_dot";
+			colorName="ColorWhite";
+			id=61;
+			class CustomAttributes
+			{
+				class Attribute0
+				{
+					property="ENH_markerShape";
+					expression="if (_value != 'NONE' && isServer) then {_this setMarkerShape _value}";
+					class Value
+					{
+						class data
+						{
+							singleType="STRING";
+							value="NONE";
+						};
+					};
+				};
+				nAttributes=1;
+			};
+		};
+		class Item12
+		{
+			dataType="Logic";
+			class PositionInfo
+			{
+				position[]={2802.4048,0,6033.0913};
+				angles[]={0,5.4201355,0};
+			};
+			init="[this] call RPG_fnc_registerBoatSpawn;";
+			id=62;
+			type="Logic";
+			atlOffset=2.5073195;
+		};
+		class Item13
+		{
+			dataType="Logic";
+			class PositionInfo
+			{
+				position[]={2192.2451,0.00035393238,5952.3271};
+				angles[]={0,2.6422014,0};
+			};
+			init="[this] call RPG_fnc_registerBoatSpawn;";
+			id=63;
+			type="Logic";
+			atlOffset=1.63;
+		};
+		class Item14
+		{
+			dataType="Logic";
+			class PositionInfo
+			{
+				position[]={1960.8674,0,5324.9272};
+				angles[]={0,3.438314,0};
+			};
+			init="[this] call RPG_fnc_registerBoatSpawn;";
+			id=64;
+			type="Logic";
+			atlOffset=3.3633676;
+		};
+		class Item15
+		{
+			dataType="Logic";
+			class PositionInfo
+			{
+				position[]={2109.3098,0,5076.5869};
+				angles[]={0,4.0393448,0};
+			};
+			init="[this] call RPG_fnc_registerBoatSpawn;";
+			id=65;
+			type="Logic";
+			atlOffset=0.68503052;
+		};
+		class Item16
+		{
+			dataType="Logic";
+			class PositionInfo
+			{
+				position[]={1945.0259,0,4177.2974};
+				angles[]={0,4.716145,0};
+			};
+			init="[this] call RPG_fnc_registerBoatSpawn;";
+			id=66;
+			type="Logic";
+			atlOffset=0.93449104;
+		};
+		class Item17
+		{
+			dataType="Logic";
+			class PositionInfo
+			{
+				position[]={1893.151,0,3534.4683};
+				angles[]={0,3.8965774,0};
+			};
+			init="[this] call RPG_fnc_registerBoatSpawn;";
+			id=67;
+			type="Logic";
+			atlOffset=0.84385073;
+		};
+		class Item18
+		{
+			dataType="Logic";
+			class PositionInfo
+			{
+				position[]={1883.611,0,2933.1892};
+				angles[]={0,3.8870184,0};
+			};
+			init="[this] call RPG_fnc_registerBoatSpawn;";
+			id=68;
+			type="Logic";
+			atlOffset=2.2273285;
+		};
+		class Item19
+		{
+			dataType="Logic";
+			class PositionInfo
+			{
+				position[]={1939.1661,0,2712.0095};
+				angles[]={0,4.5888548,0};
+			};
+			init="[this] call RPG_fnc_registerBoatSpawn;";
+			id=69;
+			type="Logic";
+			atlOffset=1.3331298;
+		};
+		class Item20
+		{
+			dataType="Logic";
+			class PositionInfo
+			{
+				position[]={2111.094,0,1864.5024};
+				angles[]={0,4.1317291,0};
+			};
+			init="[this] call RPG_fnc_registerBoatSpawn;";
+			id=70;
+			type="Logic";
+			atlOffset=1.6312358;
+		};
+		class Item21
+		{
+			dataType="Logic";
+			class PositionInfo
+			{
+				position[]={2377.8923,0,1116.2559};
+				angles[]={0,5.0940537,0};
+			};
+			init="[this] call RPG_fnc_registerBoatSpawn;";
+			id=71;
+			type="Logic";
+			atlOffset=0.65593451;
+		};
+		class Item22
+		{
+			dataType="Logic";
+			class PositionInfo
+			{
+				position[]={2376.2969,0,836.32489};
+				angles[]={0,4.4935985,0};
+			};
+			init="[this] call RPG_fnc_registerBoatSpawn;";
+			id=72;
+			type="Logic";
+			atlOffset=0.62078369;
+		};
+		class Item23
+		{
+			dataType="Logic";
+			class PositionInfo
+			{
+				position[]={4277.3193,0,2639.2334};
+				angles[]={0,3.5754271,0};
+			};
+			init="[this] call RPG_fnc_registerBoatSpawn;";
+			id=73;
+			type="Logic";
+			atlOffset=0.70885986;
+		};
+		class Item24
+		{
+			dataType="Logic";
+			class PositionInfo
+			{
+				position[]={5401.6572,-1.8228039,3741.3159};
+				angles[]={6.0690212,2.7429264,6.0930119};
+			};
+			init="[this] call RPG_fnc_registerBoatSpawn;";
+			id=74;
+			type="Logic";
+		};
+		class Item25
+		{
+			dataType="Logic";
+			class PositionInfo
+			{
+				position[]={6525.1274,0,4903.752};
+				angles[]={0,3.0402689,0};
+			};
+			init="[this] call RPG_fnc_registerBoatSpawn;";
+			id=75;
+			type="Logic";
+			atlOffset=1.7226416;
+		};
+		class Item26
+		{
+			dataType="Logic";
+			class PositionInfo
+			{
+				position[]={3182.7891,0,6881.7524};
+				angles[]={0,5.6364937,0};
+			};
+			init="[this] call RPG_fnc_registerBoatSpawn;";
+			id=76;
+			type="Logic";
+			atlOffset=1.9437646;
+		};
+		class Item27
+		{
+			dataType="Logic";
+			class PositionInfo
+			{
+				position[]={1997.795,9.7306557,2768.0769};
+			};
+			init="[this, ""home_b"", ""Girna Shed"", 1000] call RPG_fnc_registerHome;";
+			id=77;
+			type="Logic";
+			atlOffset=0.11699963;
+		};
+		class Item28
+		{
+			dataType="Marker";
+			position[]={2005.621,6.961,2757.0149};
+			name="home_b_vehiclespawn";
+			type="Empty";
+			angle=217.20496;
+			id=78;
+			atlOffset=-0.00038576126;
+			class CustomAttributes
+			{
+				class Attribute0
+				{
+					property="ENH_markerShape";
+					expression="if (_value != 'NONE' && isServer) then {_this setMarkerShape _value}";
+					class Value
+					{
+						class data
+						{
+							singleType="STRING";
+							value="NONE";
+						};
+					};
+				};
+				nAttributes=1;
+			};
+		};
+		class Item29
+		{
+			dataType="Object";
+			class PositionInfo
+			{
+				position[]={2000.85,9.7667027,2762.6799};
+				angles[]={0,5.4851685,0};
+			};
+			side="Empty";
+			flags=5;
+			class Attributes
+			{
+				init="[this, ""home_b"", ""vehicles""] call RPG_fnc_registerHomeTerminal;";
+				disableSimulation=1;
+			};
+			id=79;
+			type="Land_Atm_01_F";
 			class CustomAttributes
 			{
 				class Attribute0
@@ -384,6 +946,1795 @@ class Mission
 					};
 				};
 				nAttributes=2;
+			};
+		};
+		class Item30
+		{
+			dataType="Object";
+			class PositionInfo
+			{
+				position[]={1995.1829,9.9235353,2764.8621};
+				angles[]={0,1.9438256,0};
+			};
+			side="Empty";
+			class Attributes
+			{
+				init="[this, ""home_b"", ""ammo""] call RPG_fnc_registerHomeTerminal;";
+				disableSimulation=1;
+			};
+			id=80;
+			type="VirtualReammoBox_small_F";
+			atlOffset=0.55833435;
+			class CustomAttributes
+			{
+				class Attribute0
+				{
+					property="CSObject";
+					expression="false";
+					class Value
+					{
+						class data
+						{
+							singleType="BOOL";
+							value=1;
+						};
+					};
+				};
+				class Attribute1
+				{
+					property="allowDamage";
+					expression="_this allowdamage _value;";
+					class Value
+					{
+						class data
+						{
+							singleType="BOOL";
+							value=0;
+						};
+					};
+				};
+				nAttributes=2;
+			};
+		};
+		class Item31
+		{
+			dataType="Object";
+			class PositionInfo
+			{
+				position[]={1999.585,10.18097,2764.8049};
+				angles[]={0,0.060702551,0};
+			};
+			side="Empty";
+			class Attributes
+			{
+				init="[this, ""home_b"", ""gear""] call RPG_fnc_registerHomeTerminal;";
+				disableSimulation=1;
+			};
+			id=81;
+			type="Land_Pallet_MilBoxes_F";
+			atlOffset=0.73499966;
+			class CustomAttributes
+			{
+				class Attribute0
+				{
+					property="CSObject";
+					expression="false";
+					class Value
+					{
+						class data
+						{
+							singleType="BOOL";
+							value=1;
+						};
+					};
+				};
+				class Attribute1
+				{
+					property="allowDamage";
+					expression="_this allowdamage _value;";
+					class Value
+					{
+						class data
+						{
+							singleType="BOOL";
+							value=0;
+						};
+					};
+				};
+				nAttributes=2;
+			};
+		};
+		class Item32
+		{
+			dataType="Logic";
+			class PositionInfo
+			{
+				position[]={3081.575,167.45959,2172.1521};
+				angles[]={0,0,6.2823472};
+			};
+			init="[this, ""home_c"", ""Southern Outpost"", 2000] call RPG_fnc_registerHome;";
+			id=82;
+			type="Logic";
+			atlOffset=0.00019836426;
+		};
+		class Item33
+		{
+			dataType="Marker";
+			position[]={3076.3601,167.371,2164.334};
+			name="home_c_vehiclespawn";
+			type="Empty";
+			angle=171.1759;
+			id=83;
+			atlOffset=-7.6293945e-05;
+			class CustomAttributes
+			{
+				class Attribute0
+				{
+					property="ENH_markerShape";
+					expression="if (_value != 'NONE' && isServer) then {_this setMarkerShape _value}";
+					class Value
+					{
+						class data
+						{
+							singleType="STRING";
+							value="NONE";
+						};
+					};
+				};
+				nAttributes=1;
+			};
+		};
+		class Item34
+		{
+			dataType="Object";
+			class PositionInfo
+			{
+				position[]={3083.7639,168.57007,2168.7729};
+				angles[]={0,5.4274678,0};
+			};
+			side="Empty";
+			flags=5;
+			class Attributes
+			{
+				init="[this, ""home_c"", ""vehicles""] call RPG_fnc_registerHomeTerminal;";
+				disableSimulation=1;
+			};
+			id=84;
+			type="Land_Atm_01_F";
+			atlOffset=-1.5258789e-05;
+			class CustomAttributes
+			{
+				class Attribute0
+				{
+					property="CSObject";
+					expression="false";
+					class Value
+					{
+						class data
+						{
+							singleType="BOOL";
+							value=1;
+						};
+					};
+				};
+				class Attribute1
+				{
+					property="allowDamage";
+					expression="_this allowdamage _value;";
+					class Value
+					{
+						class data
+						{
+							singleType="BOOL";
+							value=0;
+						};
+					};
+				};
+				nAttributes=2;
+			};
+		};
+		class Item35
+		{
+			dataType="Object";
+			class PositionInfo
+			{
+				position[]={3081.0588,167.66997,2170.2397};
+				angles[]={0,0.65903628,6.2823472};
+			};
+			side="Empty";
+			flags=4;
+			class Attributes
+			{
+				init="[this, ""home_c"", ""ammo""] call RPG_fnc_registerHomeTerminal;";
+				disableSimulation=1;
+			};
+			id=85;
+			type="VirtualReammoBox_small_F";
+			atlOffset=9.1552734e-05;
+			class CustomAttributes
+			{
+				class Attribute0
+				{
+					property="CSObject";
+					expression="false";
+					class Value
+					{
+						class data
+						{
+							singleType="BOOL";
+							value=1;
+						};
+					};
+				};
+				class Attribute1
+				{
+					property="allowDamage";
+					expression="_this allowdamage _value;";
+					class Value
+					{
+						class data
+						{
+							singleType="BOOL";
+							value=0;
+						};
+					};
+				};
+				nAttributes=2;
+			};
+		};
+		class Item36
+		{
+			dataType="Object";
+			class PositionInfo
+			{
+				position[]={3080.7109,167.91045,2174.79};
+				angles[]={0,0,6.2823472};
+			};
+			side="Empty";
+			flags=4;
+			class Attributes
+			{
+				init="[this, ""home_c"", ""gear""] call RPG_fnc_registerHomeTerminal;";
+				disableSimulation=1;
+			};
+			id=86;
+			type="Land_Pallet_MilBoxes_F";
+			atlOffset=0.00019836426;
+			class CustomAttributes
+			{
+				class Attribute0
+				{
+					property="CSObject";
+					expression="false";
+					class Value
+					{
+						class data
+						{
+							singleType="BOOL";
+							value=1;
+						};
+					};
+				};
+				class Attribute1
+				{
+					property="allowDamage";
+					expression="_this allowdamage _value;";
+					class Value
+					{
+						class data
+						{
+							singleType="BOOL";
+							value=0;
+						};
+					};
+				};
+				nAttributes=2;
+			};
+		};
+		class Item37
+		{
+			dataType="Logic";
+			class PositionInfo
+			{
+				position[]={4309.0542,177.51773,4347.8872};
+			};
+			init="[this, ""home_d"", ""Center Outpost"", 3000] call RPG_fnc_registerHome;";
+			id=87;
+			type="Logic";
+			atlOffset=0.25801086;
+		};
+		class Item38
+		{
+			dataType="Marker";
+			position[]={4320.437,175.211,4333.1431};
+			name="home_d_vehiclespawn";
+			type="Empty";
+			angle=11.878007;
+			id=88;
+			atlOffset=0.00036621094;
+			class CustomAttributes
+			{
+				class Attribute0
+				{
+					property="ENH_markerShape";
+					expression="if (_value != 'NONE' && isServer) then {_this setMarkerShape _value}";
+					class Value
+					{
+						class data
+						{
+							singleType="STRING";
+							value="NONE";
+						};
+					};
+				};
+				nAttributes=1;
+			};
+		};
+		class Item39
+		{
+			dataType="Object";
+			class PositionInfo
+			{
+				position[]={4314.8569,178.53603,4349.8291};
+				angles[]={0,5.2492523,0};
+			};
+			side="Empty";
+			flags=5;
+			class Attributes
+			{
+				init="[this, ""home_d"", ""vehicles""] call RPG_fnc_registerHomeTerminal;";
+				disableSimulation=1;
+			};
+			id=89;
+			type="Land_Atm_01_F";
+			atlOffset=1.5258789e-05;
+			class CustomAttributes
+			{
+				class Attribute0
+				{
+					property="CSObject";
+					expression="false";
+					class Value
+					{
+						class data
+						{
+							singleType="BOOL";
+							value=1;
+						};
+					};
+				};
+				class Attribute1
+				{
+					property="allowDamage";
+					expression="_this allowdamage _value;";
+					class Value
+					{
+						class data
+						{
+							singleType="BOOL";
+							value=0;
+						};
+					};
+				};
+				nAttributes=2;
+			};
+		};
+		class Item40
+		{
+			dataType="Object";
+			class PositionInfo
+			{
+				position[]={4311.5615,177.72803,4347.1929};
+				angles[]={0,5.2079749,0};
+			};
+			side="Empty";
+			flags=4;
+			class Attributes
+			{
+				init="[this, ""home_d"", ""ammo""] call RPG_fnc_registerHomeTerminal;";
+				disableSimulation=1;
+			};
+			id=90;
+			type="VirtualReammoBox_small_F";
+			atlOffset=0.00019836426;
+			class CustomAttributes
+			{
+				class Attribute0
+				{
+					property="CSObject";
+					expression="false";
+					class Value
+					{
+						class data
+						{
+							singleType="BOOL";
+							value=1;
+						};
+					};
+				};
+				class Attribute1
+				{
+					property="allowDamage";
+					expression="_this allowdamage _value;";
+					class Value
+					{
+						class data
+						{
+							singleType="BOOL";
+							value=0;
+						};
+					};
+				};
+				nAttributes=2;
+			};
+		};
+		class Item41
+		{
+			dataType="Object";
+			class PositionInfo
+			{
+				position[]={4306.73,177.96797,4346.4111};
+			};
+			side="Empty";
+			flags=4;
+			class Attributes
+			{
+				init="[this, ""home_d"", ""gear""] call RPG_fnc_registerHomeTerminal;";
+				disableSimulation=1;
+			};
+			id=91;
+			type="Land_Pallet_MilBoxes_F";
+			atlOffset=7.6293945e-05;
+			class CustomAttributes
+			{
+				class Attribute0
+				{
+					property="CSObject";
+					expression="false";
+					class Value
+					{
+						class data
+						{
+							singleType="BOOL";
+							value=1;
+						};
+					};
+				};
+				class Attribute1
+				{
+					property="allowDamage";
+					expression="_this allowdamage _value;";
+					class Value
+					{
+						class data
+						{
+							singleType="BOOL";
+							value=0;
+						};
+					};
+				};
+				nAttributes=2;
+			};
+		};
+		class Item42
+		{
+			dataType="Logic";
+			class PositionInfo
+			{
+				position[]={6582.144,60.873974,5093.3608};
+				angles[]={0,0,6.2823472};
+			};
+			init="[this, ""home_e"", ""Northern Outpost"", 2000] call RPG_fnc_registerHome;";
+			id=92;
+			type="Logic";
+			atlOffset=0.36199951;
+		};
+		class Item43
+		{
+			dataType="Object";
+			class PositionInfo
+			{
+				position[]={6577.854,61.791786,5094.4038};
+				angles[]={0,1.4642439,0};
+			};
+			side="Empty";
+			flags=5;
+			class Attributes
+			{
+				init="[this, ""home_e"", ""vehicles""] call RPG_fnc_registerHomeTerminal;";
+				disableSimulation=1;
+			};
+			id=94;
+			type="Land_Atm_01_F";
+			class CustomAttributes
+			{
+				class Attribute0
+				{
+					property="CSObject";
+					expression="false";
+					class Value
+					{
+						class data
+						{
+							singleType="BOOL";
+							value=1;
+						};
+					};
+				};
+				class Attribute1
+				{
+					property="allowDamage";
+					expression="_this allowdamage _value;";
+					class Value
+					{
+						class data
+						{
+							singleType="BOOL";
+							value=0;
+						};
+					};
+				};
+				nAttributes=2;
+			};
+		};
+		class Item44
+		{
+			dataType="Object";
+			class PositionInfo
+			{
+				position[]={6580.9448,61.085724,5095.125};
+				angles[]={0,3.0892851,6.2823472};
+			};
+			side="Empty";
+			flags=4;
+			class Attributes
+			{
+				init="[this, ""home_e"", ""ammo""] call RPG_fnc_registerHomeTerminal;";
+				disableSimulation=1;
+			};
+			id=95;
+			type="VirtualReammoBox_small_F";
+			atlOffset=0.00018310547;
+			class CustomAttributes
+			{
+				class Attribute0
+				{
+					property="CSObject";
+					expression="false";
+					class Value
+					{
+						class data
+						{
+							singleType="BOOL";
+							value=1;
+						};
+					};
+				};
+				class Attribute1
+				{
+					property="allowDamage";
+					expression="_this allowdamage _value;";
+					class Value
+					{
+						class data
+						{
+							singleType="BOOL";
+							value=0;
+						};
+					};
+				};
+				nAttributes=2;
+			};
+		};
+		class Item45
+		{
+			dataType="Object";
+			class PositionInfo
+			{
+				position[]={6584.5181,61.322727,5091.7759};
+				angles[]={0,5.4963384,6.2823472};
+			};
+			side="Empty";
+			flags=4;
+			class Attributes
+			{
+				init="[this, ""home_e"", ""gear""] call RPG_fnc_registerHomeTerminal;";
+				disableSimulation=1;
+			};
+			id=96;
+			type="Land_Pallet_MilBoxes_F";
+			atlOffset=0.0001411438;
+			class CustomAttributes
+			{
+				class Attribute0
+				{
+					property="CSObject";
+					expression="false";
+					class Value
+					{
+						class data
+						{
+							singleType="BOOL";
+							value=1;
+						};
+					};
+				};
+				class Attribute1
+				{
+					property="allowDamage";
+					expression="_this allowdamage _value;";
+					class Value
+					{
+						class data
+						{
+							singleType="BOOL";
+							value=0;
+						};
+					};
+				};
+				nAttributes=2;
+			};
+		};
+		class Item46
+		{
+			dataType="Marker";
+			position[]={6608.8638,60.890522,5102.6499};
+			name="home_e_vehiclespawn";
+			type="Empty";
+			angle=315.0361;
+			id=97;
+			class CustomAttributes
+			{
+				class Attribute0
+				{
+					property="ENH_markerShape";
+					expression="if (_value != 'NONE' && isServer) then {_this setMarkerShape _value}";
+					class Value
+					{
+						class data
+						{
+							singleType="STRING";
+							value="NONE";
+						};
+					};
+				};
+				nAttributes=1;
+			};
+		};
+		class Item47
+		{
+			dataType="Object";
+			class PositionInfo
+			{
+				position[]={4998.689,159.00137,6184.9321};
+				angles[]={0,0.050056044,0};
+			};
+			side="Empty";
+			flags=5;
+			class Attributes
+			{
+				disableSimulation=1;
+			};
+			id=99;
+			type="Land_Slum_House02_F";
+			class CustomAttributes
+			{
+				class Attribute0
+				{
+					property="allowDamage";
+					expression="_this allowdamage _value;";
+					class Value
+					{
+						class data
+						{
+							singleType="BOOL";
+							value=0;
+						};
+					};
+				};
+				class Attribute1
+				{
+					property="DoorStates";
+					expression="['init',_this,_value] call bis_fnc_3DENAttributeDoorStates;";
+					class Value
+					{
+						class data
+						{
+							singleType="ARRAY";
+							class value
+							{
+								items=3;
+								class Item0
+								{
+									class data
+									{
+										singleType="SCALAR";
+										value=2;
+									};
+								};
+								class Item1
+								{
+									class data
+									{
+										singleType="SCALAR";
+										value=0;
+									};
+								};
+								class Item2
+								{
+									class data
+									{
+										singleType="SCALAR";
+										value=0;
+									};
+								};
+							};
+						};
+					};
+				};
+				class Attribute2
+				{
+					property="CSObject";
+					expression="false";
+					class Value
+					{
+						class data
+						{
+							singleType="BOOL";
+							value=1;
+						};
+					};
+				};
+				nAttributes=3;
+			};
+		};
+		class Item48
+		{
+			dataType="Logic";
+			class PositionInfo
+			{
+				position[]={5000.3179,158.20142,6185.939};
+			};
+			init="[this, ""home_f"", ""Rogain's View"", 1000] call RPG_fnc_registerHome;";
+			id=100;
+			type="Logic";
+			atlOffset=0.30900574;
+		};
+		class Item49
+		{
+			dataType="Marker";
+			position[]={5006.375,156.218,6165.6499};
+			name="home_f_vehiclespawn";
+			type="Empty";
+			angle=277.034;
+			id=101;
+			atlOffset=-0.00036621094;
+			class CustomAttributes
+			{
+				class Attribute0
+				{
+					property="ENH_markerShape";
+					expression="if (_value != 'NONE' && isServer) then {_this setMarkerShape _value}";
+					class Value
+					{
+						class data
+						{
+							singleType="STRING";
+							value="NONE";
+						};
+					};
+				};
+				nAttributes=1;
+			};
+		};
+		class Item50
+		{
+			dataType="Object";
+			class PositionInfo
+			{
+				position[]={5002.6509,159.18663,6184.0366};
+				angles[]={0,4.7906251,0};
+			};
+			side="Empty";
+			flags=5;
+			class Attributes
+			{
+				init="[this, ""home_f"", ""vehicles""] call RPG_fnc_registerHomeTerminal;";
+				disableSimulation=1;
+			};
+			id=102;
+			type="Land_Atm_01_F";
+			class CustomAttributes
+			{
+				class Attribute0
+				{
+					property="CSObject";
+					expression="false";
+					class Value
+					{
+						class data
+						{
+							singleType="BOOL";
+							value=1;
+						};
+					};
+				};
+				class Attribute1
+				{
+					property="allowDamage";
+					expression="_this allowdamage _value;";
+					class Value
+					{
+						class data
+						{
+							singleType="BOOL";
+							value=0;
+						};
+					};
+				};
+				nAttributes=2;
+			};
+		};
+		class Item51
+		{
+			dataType="Object";
+			class PositionInfo
+			{
+				position[]={5000.6904,158.41087,6184.1772};
+				angles[]={0,5.2079749,0};
+			};
+			side="Empty";
+			class Attributes
+			{
+				init="[this, ""home_f"", ""ammo""] call RPG_fnc_registerHomeTerminal;";
+				disableSimulation=1;
+			};
+			id=103;
+			type="VirtualReammoBox_small_F";
+			atlOffset=0.27345276;
+			class CustomAttributes
+			{
+				class Attribute0
+				{
+					property="CSObject";
+					expression="false";
+					class Value
+					{
+						class data
+						{
+							singleType="BOOL";
+							value=1;
+						};
+					};
+				};
+				class Attribute1
+				{
+					property="allowDamage";
+					expression="_this allowdamage _value;";
+					class Value
+					{
+						class data
+						{
+							singleType="BOOL";
+							value=0;
+						};
+					};
+				};
+				nAttributes=2;
+			};
+		};
+		class Item52
+		{
+			dataType="Object";
+			class PositionInfo
+			{
+				position[]={5000.7129,158.65193,6186.9751};
+				angles[]={0,4.0258632,0};
+			};
+			side="Empty";
+			flags=4;
+			class Attributes
+			{
+				init="[this, ""home_f"", ""gear""] call RPG_fnc_registerHomeTerminal;";
+				disableSimulation=1;
+			};
+			id=104;
+			type="Land_Pallet_MilBoxes_F";
+			class CustomAttributes
+			{
+				class Attribute0
+				{
+					property="CSObject";
+					expression="false";
+					class Value
+					{
+						class data
+						{
+							singleType="BOOL";
+							value=1;
+						};
+					};
+				};
+				class Attribute1
+				{
+					property="allowDamage";
+					expression="_this allowdamage _value;";
+					class Value
+					{
+						class data
+						{
+							singleType="BOOL";
+							value=0;
+						};
+					};
+				};
+				nAttributes=2;
+			};
+		};
+		class Item53
+		{
+			dataType="Object";
+			class PositionInfo
+			{
+				position[]={2863.03,3.0267792,6104.5972};
+				angles[]={0,5.8997884,6.2824869};
+			};
+			side="Empty";
+			class Attributes
+			{
+				createAsSimpleObject=1;
+				disableSimulation=1;
+			};
+			id=105;
+			type="Land_CashDesk_F";
+			atlOffset=0.32200003;
+			class CustomAttributes
+			{
+				class Attribute0
+				{
+					property="allowDamage";
+					expression="_this allowdamage _value;";
+					class Value
+					{
+						class data
+						{
+							singleType="BOOL";
+							value=0;
+						};
+					};
+				};
+				nAttributes=1;
+			};
+		};
+		class Item54
+		{
+			dataType="Object";
+			class PositionInfo
+			{
+				position[]={2860.1936,3.5307412,6100.6016};
+				angles[]={0,0.20825128,6.282495};
+			};
+			side="Empty";
+			class Attributes
+			{
+				createAsSimpleObject=1;
+				disableSimulation=1;
+			};
+			id=107;
+			type="Land_ShelvesWooden_F";
+			atlOffset=0.37352681;
+			class CustomAttributes
+			{
+				class Attribute0
+				{
+					property="allowDamage";
+					expression="_this allowdamage _value;";
+					class Value
+					{
+						class data
+						{
+							singleType="BOOL";
+							value=0;
+						};
+					};
+				};
+				nAttributes=1;
+			};
+		};
+		class Item55
+		{
+			dataType="Object";
+			class PositionInfo
+			{
+				position[]={2860.6057,3.5304868,6102.3018};
+				angles[]={0,0.2450383,6.282495};
+			};
+			side="Empty";
+			flags=4;
+			class Attributes
+			{
+				createAsSimpleObject=1;
+				disableSimulation=1;
+			};
+			id=108;
+			type="Land_ShelvesWooden_F";
+			class CustomAttributes
+			{
+				class Attribute0
+				{
+					property="allowDamage";
+					expression="_this allowdamage _value;";
+					class Value
+					{
+						class data
+						{
+							singleType="BOOL";
+							value=0;
+						};
+					};
+				};
+				nAttributes=1;
+			};
+		};
+		class Item56
+		{
+			dataType="Object";
+			class PositionInfo
+			{
+				position[]={2860.2427,4.6564827,6100.6387};
+				angles[]={6.2774601,1.7543919,0.00048828125};
+			};
+			side="Empty";
+			class Attributes
+			{
+				createAsLocalObject=1;
+				disableSimulation=1;
+			};
+			id=109;
+			type="Item_U_C_FormalSuit_01_blue_F";
+			atlOffset=0.96630144;
+			class CustomAttributes
+			{
+				class Attribute0
+				{
+					property="CSObject";
+					expression="false";
+					class Value
+					{
+						class data
+						{
+							singleType="BOOL";
+							value=1;
+						};
+					};
+				};
+				class Attribute1
+				{
+					property="allowDamage";
+					expression="_this allowdamage _value;";
+					class Value
+					{
+						class data
+						{
+							singleType="BOOL";
+							value=0;
+						};
+					};
+				};
+				nAttributes=2;
+			};
+		};
+		class Item57
+		{
+			dataType="Object";
+			class PositionInfo
+			{
+				position[]={2860.4143,3.9134266,6102.4194};
+				angles[]={6.2775016,5.2667222,0.00069053395};
+			};
+			side="Empty";
+			class Attributes
+			{
+				disableSimulation=1;
+			};
+			id=112;
+			type="B_Kitbag_rgr";
+			atlOffset=0.8845973;
+			class CustomAttributes
+			{
+				class Attribute0
+				{
+					property="CSObject";
+					expression="false";
+					class Value
+					{
+						class data
+						{
+							singleType="BOOL";
+							value=1;
+						};
+					};
+				};
+				class Attribute1
+				{
+					property="allowDamage";
+					expression="_this allowdamage _value;";
+					class Value
+					{
+						class data
+						{
+							singleType="BOOL";
+							value=0;
+						};
+					};
+				};
+				nAttributes=2;
+			};
+		};
+		class Item58
+		{
+			dataType="Object";
+			class PositionInfo
+			{
+				position[]={2886.4333,3.0459158,6099.4463};
+				angles[]={0,0.48760322,6.2819896};
+			};
+			side="Empty";
+			flags=4;
+			class Attributes
+			{
+				createAsSimpleObject=1;
+				disableSimulation=1;
+			};
+			id=115;
+			type="Land_CashDesk_F";
+			atlOffset=0.13458347;
+			class CustomAttributes
+			{
+				class Attribute0
+				{
+					property="allowDamage";
+					expression="_this allowdamage _value;";
+					class Value
+					{
+						class data
+						{
+							singleType="BOOL";
+							value=0;
+						};
+					};
+				};
+				nAttributes=1;
+			};
+		};
+		class Item59
+		{
+			dataType="Object";
+			class PositionInfo
+			{
+				position[]={2886.8259,3.4126334,6096.1206};
+				angles[]={0,3.7598784,6.2819896};
+			};
+			side="Empty";
+			flags=4;
+			class Attributes
+			{
+				createAsSimpleObject=1;
+				disableSimulation=1;
+			};
+			id=121;
+			type="Land_ShelvesWooden_blue_F";
+			class CustomAttributes
+			{
+				class Attribute0
+				{
+					property="allowDamage";
+					expression="_this allowdamage _value;";
+					class Value
+					{
+						class data
+						{
+							singleType="BOOL";
+							value=0;
+						};
+					};
+				};
+				nAttributes=1;
+			};
+		};
+		class Item60
+		{
+			dataType="Object";
+			class PositionInfo
+			{
+				position[]={2883.4111,2.9179974,6097.4121};
+				angles[]={0,0.58032984,6.2819896};
+			};
+			side="Empty";
+			flags=4;
+			class Attributes
+			{
+				createAsSimpleObject=1;
+				disableSimulation=1;
+			};
+			id=122;
+			type="Land_ShelvesMetal_F";
+			atlOffset=0.18362045;
+			class CustomAttributes
+			{
+				class Attribute0
+				{
+					property="allowDamage";
+					expression="_this allowdamage _value;";
+					class Value
+					{
+						class data
+						{
+							singleType="BOOL";
+							value=0;
+						};
+					};
+				};
+				nAttributes=1;
+			};
+		};
+		class Item61
+		{
+			dataType="Object";
+			class PositionInfo
+			{
+				position[]={2886.8757,3.8908069,6096.1191};
+				angles[]={0,3.7295067,0};
+			};
+			side="Empty";
+			class Attributes
+			{
+				createAsSimpleObject=1;
+				disableSimulation=1;
+			};
+			id=125;
+			type="Land_Map_stratis_F";
+			atlOffset=0.97502542;
+			class CustomAttributes
+			{
+				class Attribute0
+				{
+					property="allowDamage";
+					expression="_this allowdamage _value;";
+					class Value
+					{
+						class data
+						{
+							singleType="BOOL";
+							value=0;
+						};
+					};
+				};
+				nAttributes=1;
+			};
+		};
+		class Item62
+		{
+			dataType="Object";
+			class PositionInfo
+			{
+				position[]={2883.5713,3.5518627,6097.3521};
+				angles[]={0,2.1280103,0};
+			};
+			side="Empty";
+			class Attributes
+			{
+				createAsSimpleObject=1;
+				disableSimulation=1;
+			};
+			id=126;
+			type="Land_Sleeping_bag_folded_F";
+			atlOffset=0.5171771;
+			class CustomAttributes
+			{
+				class Attribute0
+				{
+					property="allowDamage";
+					expression="_this allowdamage _value;";
+					class Value
+					{
+						class data
+						{
+							singleType="BOOL";
+							value=0;
+						};
+					};
+				};
+				nAttributes=1;
+			};
+		};
+		class Item63
+		{
+			dataType="Object";
+			class PositionInfo
+			{
+				position[]={2883.9121,4.2350669,6097.8232};
+			};
+			side="Empty";
+			class Attributes
+			{
+				createAsSimpleObject=1;
+				disableSimulation=1;
+			};
+			id=127;
+			type="Brush_01_green_F";
+			atlOffset=1.261749;
+			class CustomAttributes
+			{
+				class Attribute0
+				{
+					property="allowDamage";
+					expression="_this allowdamage _value;";
+					class Value
+					{
+						class data
+						{
+							singleType="BOOL";
+							value=0;
+						};
+					};
+				};
+				nAttributes=1;
+			};
+		};
+		class Item64
+		{
+			dataType="Object";
+			class PositionInfo
+			{
+				position[]={2883.2241,4.2150402,6096.686};
+				angles[]={0,0,6.281981};
+			};
+			side="Empty";
+			class Attributes
+			{
+				createAsSimpleObject=1;
+				disableSimulation=1;
+			};
+			id=128;
+			type="Land_Camera_01_F";
+			atlOffset=1.2626133;
+			class CustomAttributes
+			{
+				class Attribute0
+				{
+					property="allowDamage";
+					expression="_this allowdamage _value;";
+					class Value
+					{
+						class data
+						{
+							singleType="BOOL";
+							value=0;
+						};
+					};
+				};
+				nAttributes=1;
+			};
+		};
+		class Item65
+		{
+			dataType="Object";
+			class PositionInfo
+			{
+				position[]={2882.905,4.2413464,6097.0688};
+				angles[]={0,4.8981442,0};
+			};
+			side="Empty";
+			class Attributes
+			{
+				createAsSimpleObject=1;
+				disableSimulation=1;
+			};
+			id=129;
+			type="Land_FMradio_F";
+			atlOffset=1.2530129;
+			class CustomAttributes
+			{
+				class Attribute0
+				{
+					property="allowDamage";
+					expression="_this allowdamage _value;";
+					class Value
+					{
+						class data
+						{
+							singleType="BOOL";
+							value=0;
+						};
+					};
+				};
+				nAttributes=1;
+			};
+		};
+		class Item66
+		{
+			dataType="Marker";
+			position[]={2880.9255,2.7276862,6089.2378};
+			name="marker_4";
+			text="Utility Shop";
+			type="mil_dot";
+			colorName="ColorWhite";
+			id=132;
+			class CustomAttributes
+			{
+				class Attribute0
+				{
+					property="ENH_markerShape";
+					expression="if (_value != 'NONE' && isServer) then {_this setMarkerShape _value}";
+					class Value
+					{
+						class data
+						{
+							singleType="STRING";
+							value="NONE";
+						};
+					};
+				};
+				nAttributes=1;
+			};
+		};
+		class Item67
+		{
+			dataType="Marker";
+			position[]={2864.8179,2.7655005,6108.6958};
+			name="marker_5";
+			text="Clothing Store";
+			type="mil_dot";
+			colorName="ColorWhite";
+			id=133;
+			class CustomAttributes
+			{
+				class Attribute0
+				{
+					property="ENH_markerShape";
+					expression="if (_value != 'NONE' && isServer) then {_this setMarkerShape _value}";
+					class Value
+					{
+						class data
+						{
+							singleType="STRING";
+							value="NONE";
+						};
+					};
+				};
+				nAttributes=1;
+			};
+		};
+		class Item68
+		{
+			dataType="Object";
+			class PositionInfo
+			{
+				position[]={2800.8823,3.7038085,5696.02};
+				angles[]={0.037482351,2.6265986,6.2656889};
+			};
+			side="Empty";
+			flags=4;
+			class Attributes
+			{
+			};
+			id=134;
+			type="Target_F";
+		};
+		class Item69
+		{
+			dataType="Object";
+			class PositionInfo
+			{
+				position[]={2806.8384,3.5741599,5699.7227};
+				angles[]={0.01499443,2.6082377,0};
+			};
+			side="Empty";
+			flags=4;
+			class Attributes
+			{
+			};
+			id=135;
+			type="Target_F";
+			atlOffset=-2.3841858e-07;
+		};
+		class Item70
+		{
+			dataType="Object";
+			class PositionInfo
+			{
+				position[]={2782.7087,3.675612,5735.7358};
+				angles[]={6.2756844,2.6390824,0.0075011365};
+			};
+			side="Empty";
+			flags=4;
+			class Attributes
+			{
+			};
+			id=136;
+			type="ShootingMat_01_Olive_F";
+		};
+		class Item71
+		{
+			dataType="Object";
+			class PositionInfo
+			{
+				position[]={2745.3818,6.3033152,5839.7837};
+				angles[]={0,2.6583889,0};
+			};
+			side="Empty";
+			flags=5;
+			class Attributes
+			{
+			};
+			id=137;
+			type="Land_BarGate_F";
+		};
+		class Item72
+		{
+			dataType="Object";
+			class PositionInfo
+			{
+				position[]={2741.9285,3.4168649,5834.7349};
+				angles[]={0,3.0296605,0};
+			};
+			side="Empty";
+			flags=5;
+			class Attributes
+			{
+			};
+			id=138;
+			type="Land_sign_entry_en_pl_F";
+		};
+		class Item73
+		{
+			dataType="Marker";
+			position[]={2775.229,4.2319999,5758.5762};
+			name="marker_6";
+			text="Shooting Range";
+			type="mil_dot";
+			colorName="ColorWhite";
+			id=146;
+			atlOffset=-0.00020217896;
+			class CustomAttributes
+			{
+				class Attribute0
+				{
+					property="ENH_markerShape";
+					expression="if (_value != 'NONE' && isServer) then {_this setMarkerShape _value}";
+					class Value
+					{
+						class data
+						{
+							singleType="STRING";
+							value="NONE";
+						};
+					};
+				};
+				nAttributes=1;
+			};
+		};
+		class Item74
+		{
+			dataType="Marker";
+			position[]={2850.3379,3.3180001,6008.623};
+			name="marker_7";
+			text="Sports Ground";
+			type="mil_dot";
+			colorName="ColorWhite";
+			id=148;
+			atlOffset=-0.00031042099;
+			class CustomAttributes
+			{
+				class Attribute0
+				{
+					property="ENH_markerShape";
+					expression="if (_value != 'NONE' && isServer) then {_this setMarkerShape _value}";
+					class Value
+					{
+						class data
+						{
+							singleType="STRING";
+							value="NONE";
+						};
+					};
+				};
+				nAttributes=1;
+			};
+		};
+		class Item75
+		{
+			dataType="Object";
+			class PositionInfo
+			{
+				position[]={2952.5713,3.9583623,6021.3374};
+				angles[]={0,5.3316145,6.2820935};
+			};
+			side="Empty";
+			flags=4;
+			class Attributes
+			{
+				createAsSimpleObject=1;
+				disableSimulation=1;
+			};
+			id=154;
+			type="Land_Stretcher_01_F";
+			class CustomAttributes
+			{
+				class Attribute0
+				{
+					property="allowDamage";
+					expression="_this allowdamage _value;";
+					class Value
+					{
+						class data
+						{
+							singleType="BOOL";
+							value=0;
+						};
+					};
+				};
+				nAttributes=1;
+			};
+		};
+		class Item76
+		{
+			dataType="Object";
+			class PositionInfo
+			{
+				position[]={2952.0715,3.7222648,6020.9224};
+				angles[]={0,0,0.0019531252};
+			};
+			side="Empty";
+			flags=4;
+			class Attributes
+			{
+				createAsLocalObject=1;
+				disableSimulation=1;
+			};
+			id=158;
+			type="BloodPool_01_Medium_New_F";
+			class CustomAttributes
+			{
+				class Attribute0
+				{
+					property="CSObject";
+					expression="false";
+					class Value
+					{
+						class data
+						{
+							singleType="BOOL";
+							value=1;
+						};
+					};
+				};
+				class Attribute1
+				{
+					property="allowDamage";
+					expression="_this allowdamage _value;";
+					class Value
+					{
+						class data
+						{
+							singleType="BOOL";
+							value=0;
+						};
+					};
+				};
+				nAttributes=2;
+			};
+		};
+		class Item77
+		{
+			dataType="Object";
+			class PositionInfo
+			{
+				position[]={2954.5264,4.645999,6019.9102};
+				angles[]={0,2.475261,6.2820935};
+			};
+			side="Empty";
+			class Attributes
+			{
+				createAsSimpleObject=1;
+				disableSimulation=1;
+			};
+			id=159;
+			type="Land_IntravenStand_01_1bag_F";
+			atlOffset=0.36460495;
+			class CustomAttributes
+			{
+				class Attribute0
+				{
+					property="allowDamage";
+					expression="_this allowdamage _value;";
+					class Value
+					{
+						class data
+						{
+							singleType="BOOL";
+							value=0;
+						};
+					};
+				};
+				nAttributes=1;
+			};
+		};
+		class Item78
+		{
+			dataType="Object";
+			class PositionInfo
+			{
+				position[]={2952.5901,3.7498665,6020.4771};
+			};
+			side="Empty";
+			flags=5;
+			class Attributes
+			{
+				createAsLocalObject=1;
+				disableSimulation=1;
+			};
+			id=160;
+			type="MedicalGarbage_01_1x1_v3_F";
+			atlOffset=0.00027751923;
+			class CustomAttributes
+			{
+				class Attribute0
+				{
+					property="CSObject";
+					expression="false";
+					class Value
+					{
+						class data
+						{
+							singleType="BOOL";
+							value=1;
+						};
+					};
+				};
+				class Attribute1
+				{
+					property="allowDamage";
+					expression="_this allowdamage _value;";
+					class Value
+					{
+						class data
+						{
+							singleType="BOOL";
+							value=0;
+						};
+					};
+				};
+				nAttributes=2;
+			};
+		};
+		class Item79
+		{
+			dataType="Marker";
+			position[]={2951.415,3.7160001,6017.7939};
+			name="marker_8";
+			text="Ambulance";
+			type="mil_dot";
+			colorName="ColorWhite";
+			id=162;
+			atlOffset=0.36600018;
+			class CustomAttributes
+			{
+				class Attribute0
+				{
+					property="ENH_markerShape";
+					expression="if (_value != 'NONE' && isServer) then {_this setMarkerShape _value}";
+					class Value
+					{
+						class data
+						{
+							singleType="STRING";
+							value="NONE";
+						};
+					};
+				};
+				nAttributes=1;
 			};
 		};
 	};

@@ -13,22 +13,14 @@ if (_requestOwner <= 0 && {hasInterface}) then {
 if (isNull _player || {!alive _player} || {_player getVariable ["RPG_isDowned", false]}) exitWith {
     [false, "Fast travel is unavailable."] remoteExecCall ["RPG_fnc_homeFastTravelResult", 0];
 };
+if (!isNull objectParent _player) exitWith {
+    [false, "Leave the vehicle to fast travel."] remoteExecCall ["RPG_fnc_homeFastTravelResult", _player];
+};
 if (!(RPG_ownedHomes getOrDefault [_homeId, false])) exitWith {
     [false, "The home is not owned."] remoteExecCall ["RPG_fnc_homeFastTravelResult", _player];
 };
 
 private _record = RPG_homes getOrDefault [_homeId, []];
 if (_record isEqualTo []) exitWith {[false, "Unknown home."] remoteExecCall ["RPG_fnc_homeFastTravelResult", _player]};
-private _position = _record select 2;
-
-private _vehicle = vehicle _player;
-if (_vehicle isEqualTo _player) then {
-    _player setPosATL _position;
-} else {
-    if ((driver _vehicle) isEqualTo _player) then {
-        _vehicle setPosATL _position;
-    } else {
-        _player setPosATL _position;
-    };
-};
+_player setPosATL (_record select 2);
 [true, format ["Fast travelled to %1.", _record select 1]] remoteExecCall ["RPG_fnc_homeFastTravelResult", _player];

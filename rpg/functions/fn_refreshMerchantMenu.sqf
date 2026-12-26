@@ -1,4 +1,4 @@
-// Client: refreshes merchant categories and the current item list.
+// Client: rebuilds the merchant item list for the selected category.
 if (!hasInterface) exitWith {};
 
 private _display = findDisplay 9480;
@@ -7,28 +7,7 @@ if (isNull _display) exitWith {};
 private _categories = uiNamespace getVariable ["RPG_merchantMenuCategories", []];
 private _merchant = uiNamespace getVariable ["RPG_merchantMenuMerchant", objNull];
 private _categoryList = _display displayCtrl 9482;
-private _previousCategory = uiNamespace getVariable ["RPG_merchantMenuCategory", ""];
-
-lbClear _categoryList;
-private _allRow = _categoryList lbAdd "ALL OFFERED";
-_categoryList lbSetData [_allRow, ""];
-private _newCategoryIndex = 0;
-
-{
-    private _categoryId = _x;
-    private _definitionIndex = RPG_merchantCategoryDefinitions findIf {(_x select 0) isEqualTo _categoryId};
-    if (_definitionIndex >= 0) then {
-        private _definition = RPG_merchantCategoryDefinitions select _definitionIndex;
-        private _row = _categoryList lbAdd (_definition select 1);
-        _categoryList lbSetData [_row, _categoryId];
-        if (_categoryId isEqualTo _previousCategory) then {_newCategoryIndex = _row};
-    };
-} forEach _categories;
-
-_categoryList lbSetCurSel (if (_previousCategory isEqualTo "") then {0} else {_newCategoryIndex});
-private _categoryIndex = lbCurSel _categoryList;
-private _categoryId = if (_categoryIndex >= 0) then {_categoryList lbData _categoryIndex} else {""};
-uiNamespace setVariable ["RPG_merchantMenuCategory", _categoryId];
+private _categoryId = _categoryList lbData (lbCurSel _categoryList);
 
 private _itemList = _display displayCtrl 9483;
 lbClear _itemList;

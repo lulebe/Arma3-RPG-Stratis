@@ -13,7 +13,7 @@ private _options = _object getVariable ["RPG_interactions", []];
 if (_options isEqualTo []) exitWith {};
 
 private _distance = _object getVariable ["RPG_interactionDistance", RPG_interactDistance];
-private _duration = _object getVariable ["RPG_interactionDuration", 1];
+private _duration = _object getVariable ["RPG_interactionDuration", RPG_interactHoldSeconds];
 private _conditionShow = format ["(player distance _target) <= %1", _distance];
 private _conditionProgress = format ["(player distance _target) <= %1", _distance];
 

@@ -97,8 +97,7 @@ if !(missionNamespace getVariable ["RPG_skillMonitorStarted", false]) then {
                     private _fatigue = getFatigue _unit;
                     if (_sameUnit && {_fatigue > _previousFatigue}) then {
                         private _reduction =
-                            (["stamina"] call RPG_fnc_getSkillRank) * RPG_fatigueReductionPerStaminaRank +
-                            (["strength"] call RPG_fnc_getSkillRank) * RPG_fatigueReductionPerStrengthRank;
+                            (["stamina"] call RPG_fnc_getSkillRank) * RPG_fatigueReductionPerStaminaRank;
                         _reduction = _reduction min RPG_maxSkillFatigueReduction;
                         if (_reduction > 0) then {
                             _fatigue = _previousFatigue +

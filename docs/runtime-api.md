@@ -22,7 +22,7 @@ positional indexes.
 
 Level thresholds use
 `RPG_xpPerLevel` multiplied by the current level; each level gained awards one
-skill point, up to `RPG_maxCharacterLevel`.
+skill point. There is no maximum level.
 
 ## Progression and economy
 
@@ -51,7 +51,7 @@ below zero. Client-provided amounts are trusted in this co-op mission; quest
 rewards should still be granted by server-side quest logic. Transfers require both
 characters to be online, within 5 metres, and have enough funds. Skill purchase
 uses the per-rank skill-point and money cost (`RPG_skillCosts` / `RPG_skillCostDefault`),
-maximum rank, and prerequisites in
+and maximum rank in
 `rpg\config.sqf`. Teacher interactions resolve the character from the requesting
 player's network owner rather than trusting a client-supplied character ID.
 
@@ -66,7 +66,7 @@ bleedout timer continues while a teammate is holding the revive action.
 - **Driving / Pilot:** rank 1 permits the driver/pilot seat; rank 2 permits
   turret, gunner, and commander seats. Rank 3 in either skill grants the Arma
   engineer trait for vehicle repair. Aircraft use Pilot; land vehicles and
-  ships use Driving. Arma reports seat entry after it occurs, so an unauthorized
+  ships use Driving, but driving a ship needs no skill. Arma reports seat entry after it occurs, so an unauthorized
   player is immediately moved back out, or back to a passenger seat after
   switching seats inside the vehicle. Parachutes and passenger seats, including
   those that can fire personal weapons, need no skill. Static weapons do not use
@@ -76,9 +76,12 @@ bleedout timer continues while a teammate is holding the revive action.
   families, `RPG_smallDroneClasses`), rank 2 ground drones, and rank 3 all other
   aerial drones. A player without the rank is disconnected from the drone.
 - **Endurance:** each rank reduces fatigue gained while exerting yourself by
-  10%. **Strength** adds 5% per rank, has no skill prerequisite, and extends the
-  downed time by `RPG_downedDurationIncreasePerStrengthRank` seconds per rank. It combines
-  with Endurance up to a 75% reduction. These values are tunable in
+  10%.
+- **Strength:** each rank reduces damage taken by 5%
+  (`RPG_damageReductionPerStrengthRank`, applied after the damage multipliers and
+  caps), increases the health recovered per regeneration tick by 5% of the base
+  amount (`RPG_healthRegenIncreasePerStrengthRank`), and extends the downed time by
+  `RPG_downedDurationIncreasePerStrengthRank` seconds. These values are tunable in
   `rpg\config.sqf`.
 - **Rifles, Machine Gunner, Marksman, Heavy Weapons, Demolitions:** gate
   standard rifles, machine guns, sniper rifles, launchers, and explosive
@@ -97,6 +100,26 @@ RPG_weaponSkillOverrides = createHashMapFromArray [
     ["myMod_customLMG", "machineGuns"]
 ];
 ```
+
+### NPCs as agents
+
+`agents.sqf` in the mission folder creates merchants, teachers and other NPCs as agents.
+`initServer.sqf` runs it on the server at every mission start, in its own thread.
+
+1. Place the characters in a separate Stratis scenario. A character that is also placed
+   in this mission would appear twice, once as a normal unit.
+2. Put the registration call (`[this, ...] call RPG_fnc_registerMerchant;` and so on) in
+   each character's init field.
+3. Choose **Tools > 3DEN Agency > Export Agents to SQF (Agents Only)**.
+4. Replace the whole content of `agents.sqf` with the export. Repeat this after each change.
+
+The export runs the init field calls after it has created all agents. It uses only game
+commands, so players do not need the Eden Agency mod. Its `remoteExec` calls only target
+commands, and `CfgRemoteExec` restricts only functions.
+
+`setName` does not work on units in multiplayer. When `initServer.sqf` loads the file, it
+therefore also stores each exported name in `RPG_dialogueName`, which dialogue shows to
+every player. A `RPG_dialogueName` set in the init field wins over the exported name.
 
 ### Skill teacher NPCs
 
@@ -120,7 +143,7 @@ Prices are set in `rpg\config.sqf`: `RPG_skillCostDefault = [skillPoints, money]
 (default `[1, 100]`) applies to every skill rank, and `RPG_skillCosts` lists
 overrides as `[skillId, rank, skillPoints, money]`, e.g. `["driving", 2, 1, 250]`.
 Skill display names are in `RPG_skillNames`. Skill definitions are
-`[skillId, maxRank, prerequisiteSkillIds]`.
+`[skillId, maxRank]`.
 
 ## Merchant NPCs and equipment unlocks
 
@@ -137,7 +160,7 @@ Register a placed unit or agent in its Eden init field:
 ```
 
 The optional fourth argument marks a merchant as civilian for goodwill
-pricing. If omitted, it is inferred from the unit or agent's `side`:
+pricing. If omitted, it is inferred from the unit's side, or from the class for agents:
 
 ```sqf
 [this, ["gear_optics", "gear_utility"], "Civilian Trader", true]
@@ -233,13 +256,50 @@ Purchasable homes show a `Sign_Sphere200cm_F` blue sphere and 3D name/price labe
 scroll-wheel action opens a confirmation dialog before buying the shared home.
 Purchased homes show a map
 marker and become selectable for fast travel by clicking near the owned marker
-while the map is open. Owned terminals expose a hold action; their vehicle,
-gear and ammunition interfaces are deferred to the next implementation stage.
+while the map is open. Fast travel is refused while the player is in any vehicle.
+Owned terminals expose a hold action that opens the terminal
+dialog.
+
+Each home with a vehicle terminal needs an Eden marker of type "Empty" named
+`<homeId>_vehiclespawn`, for example `home_alpha_vehiclespawn`. Vehicles appear there
+and face the marker's direction. Keep `RPG_homeVehicleClearRadius` (7 m) around it clear.
+
+The ammunition terminal offers `RPG_ammoStock` (grenades and explosives) plus all
+magazines that fit the equipped weapons. Prices per piece, from `rpg\config.sqf`:
+
+- `RPG_ammoPrices` holds fixed prices by magazine class and wins over everything else.
+- Bullet magazines cost `rounds * hit * hit * RPG_ammoPriceBulletFactor`, in steps of 5.
+- Other rockets and missiles cost `RPG_ammoPriceRocket`; anything else `RPG_ammoPriceOther`.
+
+Client helpers: `RPG_fnc_equipHomeGear` (`[className]`, returns a message),
+`RPG_fnc_removeUnfitAmmo`, and `RPG_fnc_stowInventory` (`[loadoutEntries, preferredContainer]`,
+returns false if something had to go on the ground). Server requests:
+`RPG_fnc_requestHomeAmmo` and `RPG_fnc_requestHomeVehicle`, both `[terminal, className, player]`.
+
+## Boat spawn points
+
+Place an Eden Game Logic on the water, turn it to the direction the boat should face, and put
+this in its init field:
+
+```sqf
+[this] call RPG_fnc_registerBoatSpawn;
+```
+
+The boat is picked at random from `RPG_boatClasses`. An optional second argument sets the
+classes for one spawn point:
+
+```sqf
+[this, ["C_Rubberboat"]] call RPG_fnc_registerBoatSpawn;
+```
+
+Only the horizontal position of the logic counts; the boat always starts at the water surface.
+Keep spawn points at least 10 m apart, because any boat within `RPG_boatSpawnRadius` (7 m)
+blocks a new one. See `systems-overview.md` for when boats are removed.
 
 ## Interaction system
 
 Players interact with NPCs and objects through Arma hold actions attached to
-the target. Holding for 1 second displays the talk icon and executes the option.
+the target. Holding for `RPG_interactHoldSeconds` (0.25 s, set in `rpg\config.sqf`) executes the option.
 At most `RPG_interactDistance` (3 m) from an object, the action is visible and no custom hotkey binding
 is required. One option uses its label as the hold-action title; several options
 use "Interact" and open a local list menu.
@@ -416,7 +476,7 @@ says. A player who joins mid-conversation sees later lines and answers only.
 
 `[_npc, _player, _skillIds] call RPG_fnc_dialogueSkillTraining` is the standard
 learn-a-skill path (what `registerSkillTeacher` uses). It lists only the next
-rank of each skill the player can learn now (prerequisites met), with skill-point
+rank of each skill the player can learn now, with skill-point
 and money prices; entries the player cannot afford are greyed with a tooltip.
 Choosing one trains it, closes the dialogue and shows a "Skill learned" notification.
 Call it from your own topic handler to build a custom teacher.
@@ -487,13 +547,18 @@ The medical values in `rpg\config.sqf` are:
 - Revive item: one consumed vanilla `FirstAidKit`; player units receive one
   during medical initialization if they do not already carry one.
 - Health regeneration: after `10` seconds without damage, reduce damage by
-  `0.05` every `5` seconds.
+  `0.05` every `5` seconds, plus 5% of that amount per Strength rank.
 
 The handler classifies projectiles through `CfgAmmo`'s `explosive`,
 `indirectHit`, and `indirectHitRange` values. Unrecognized or non-explosive
 projectiles use the non-explosive multiplier. When a hit would cross the downed
-threshold, it is blocked before the engine applies lethal damage, so the player
-remains alive for the revive flow.
+threshold, or Arma itself would count it as lethal (raw damage of 1 or more), it
+is blocked before the engine applies it and the player is downed instead. No body
+part can be damaged past the downed threshold either. Damage therefore never
+kills a player outright, whatever the source; only the bleedout timer does.
+
+A player downed inside a vehicle is moved out once the vehicle is destroyed, or
+is on the ground and nearly stopped, so that teammates can reach them.
 
 If no capable teammate is within revive range, the downed player can self-revive
 with their own First Aid Kit (`FirstAidKit`). The hold action is the revive

@@ -60,7 +60,13 @@ _merchant setVariable ["RPG_merchantName", _label, true];
 if (_civilian isEqualType true) then {
     _merchant setVariable ["RPG_merchantCivilian", _civilian, true];
 } else {
-    _merchant setVariable ["RPG_merchantCivilian", (side _merchant isEqualTo civilian), true];
+    // Agents have no group, so their side comes from the class config (3 = civilian).
+    private _isCivilian = if (isNull group _merchant) then {
+        getNumber (configOf _merchant >> "side") == 3
+    } else {
+        side _merchant isEqualTo civilian
+    };
+    _merchant setVariable ["RPG_merchantCivilian", _isCivilian, true];
 };
 
 [_merchant, "merchant:vehicles"] call RPG_fnc_removeDialogueTopic;

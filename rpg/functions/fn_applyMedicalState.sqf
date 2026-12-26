@@ -14,6 +14,29 @@ switch (_state) do {
         _unit setCaptive true;
         _unit setUnconscious true;
         _unit setDamage 0.95;
+
+        // Teammates cannot reach a player inside a vehicle, so move them out once it is wrecked or has stopped.
+        if (!isNull objectParent _unit) then {
+            [_unit] spawn {
+                params ["_unit"];
+                waitUntil {
+                    sleep 0.5;
+                    private _vehicle = objectParent _unit;
+                    !alive _unit ||
+                    {!(_unit getVariable ["RPG_localDowned", false])} ||
+                    {isNull _vehicle} ||
+                    {!alive _vehicle} ||
+                    {isTouchingGround _vehicle && {abs (speed _vehicle) < 5}}
+                };
+                if (
+                    alive _unit &&
+                    {_unit getVariable ["RPG_localDowned", false]} &&
+                    {!isNull objectParent _unit}
+                ) then {
+                    moveOut _unit;
+                };
+            };
+        };
     };
     case "revived": {
         private _holdActionId = _unit getVariable ["RPG_teammateReviveHoldActionId", -1];

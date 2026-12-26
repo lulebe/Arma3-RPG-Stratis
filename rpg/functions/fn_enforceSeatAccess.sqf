@@ -23,7 +23,7 @@ if (_seatIndex < 0) exitWith {};
 
 // Passenger seats that can fire personal weapons are person turrets, not gunner seats.
 private _requiredRank = switch (toLower _role) do {
-    case "driver": {1};
+    case "driver": {[1, 0] select (_vehicle isKindOf "Ship")}; // Anyone can drive a boat.
     case "gunner";
     case "commander";
     case "turret": {[2, 0] select _personTurret};

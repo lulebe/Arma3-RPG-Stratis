@@ -22,7 +22,7 @@ An AI should ask for any of these that are blank and matter to the task.
 | Mode (singleplayer, co-op, PvP) and max players | |
 | Host type (player-hosted, dedicated, headless clients) | |
 | Join in progress allowed? | |
-| Required mods (CBA_A3, ACE3, others) | |
+| Required mods (CBA_A3, ACE3, others) | CBA_A3 and Enhanced Movement. For editing only, 3den Enhanced and Eden Agency are recommended |
 | Respawn type | |
 | Persistence between sessions? | |
 | Minimum game version | |

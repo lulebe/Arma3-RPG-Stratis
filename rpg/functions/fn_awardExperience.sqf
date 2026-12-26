@@ -12,7 +12,7 @@ private _record = RPG_characterStates getOrDefault [_characterId, [] call RPG_fn
 private _xp = ([_record, "xp", 0] call RPG_fnc_characterRecordGet) + _amount;
 private _level = [_record, "level", 1] call RPG_fnc_characterRecordGet;
 private _skillPoints = [_record, "skillPoints", 0] call RPG_fnc_characterRecordGet;
-while {_level < RPG_maxCharacterLevel && {_xp >= (_level * RPG_xpPerLevel)}} do {
+while {_xp >= (_level * RPG_xpPerLevel)} do {
     _level = _level + 1;
     _skillPoints = _skillPoints + 1;
 };

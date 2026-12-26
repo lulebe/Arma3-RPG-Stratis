@@ -64,6 +64,10 @@ money rewards when the quest completes. There is no per-quest reward policy.
 
 ## Eden authoring
 
+The 3den Enhanced and Eden Agency mods are recommended for editing. Players need
+only CBA_A3 and Enhanced Movement, so a quest must not depend on any other mod.
+See [Mods](../README.md#mods) for links.
+
 1. Do not place a Player or Playable unit in the quest scenario. Keep all units
    on AI control; otherwise Eden can add `selectPlayer` to the export.
 2. Put the entry-area trigger in a bootstrap layer. Its variable name must be

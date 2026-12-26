@@ -161,19 +161,13 @@ switch (_category) do {
             private _rankIndex = _skillRanks findIf {(_x select 0) isEqualTo _key};
             private _rank = if (_rankIndex < 0) then {0} else {(_skillRanks select _rankIndex) select 1};
             private _skillName = RPG_skillNames getOrDefault [_key, _key];
-            private _prerequisites = _definition select 2;
-            private _prerequisiteText = if (_prerequisites isEqualTo []) then {
-                "None"
-            } else {
-                _prerequisites joinString ", "
-            };
             private _effect = switch (_key) do {
                 case "medical": {"Shortens revive time for you and your teammates."};
-                case "driving": {"Rank 1: drive land/sea vehicles. Rank 2: gunner seats. Rank 3: vehicle repairs."};
+                case "driving": {"Rank 1: drive land vehicles. Rank 2: gunner seats. Rank 3: vehicle repairs."};
                 case "piloting": {"Rank 1: pilot aircraft. Rank 2: aircraft gunner seats. Rank 3: vehicle repairs."};
                 case "drones": {"Rank 1: small backpack drones. Rank 2: ground drones. Rank 3: large aerial drones."};
                 case "stamina": {"Each rank reduces fatigue gained while exerting yourself by 10%."};
-                case "strength": {"Each rank further reduces fatigue gained by 5%."};
+                case "strength": {"Each rank reduces damage taken by 5%, speeds up health recovery by 5% and gives you more time while downed."};
                 case "rifles": {"Allows equipping and using standard rifles. Submachine guns need no training."};
                 case "machineGuns": {"Allows equipping and using machine guns, including static ones."};
                 case "sniperRifles": {"Allows equipping and using sniper rifles."};
@@ -196,7 +190,7 @@ switch (_category) do {
                 _nextCost select 1
             ];
             (_display displayCtrl 8598) progressSetPosition (_rank / (_definition select 1));
-            private _paragraphs = [_effect, format ["PREREQUISITES: %1", _prerequisiteText]];
+            private _paragraphs = [_effect];
             if (_rank < (_definition select 1)) then {
                 _paragraphs pushBack format [
                     "NEXT RANK COSTS %1 SKILL POINT(S) AND %2 MONEY. TRAIN WITH A TEACHER.",

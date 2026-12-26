@@ -1,9 +1,10 @@
-// Interaction
 RPG_interactDistance = 3;
+// How long the interact key must be held, in seconds.
+RPG_interactHoldSeconds = 0.25;
 RPG_stateSchemaVersion = 8;
 RPG_saveDebounceSeconds = 2;
 RPG_xpPerLevel = 100;
-RPG_maxCharacterLevel = 50;
+RPG_levelUpNoticeSeconds = 6;
 RPG_nonExplosiveDamageMultiplier = 0.08;
 RPG_nonExplosiveDamageIncrementCap = 0.08;
 RPG_explosiveDamageMultiplier = 0.05;
@@ -18,7 +19,8 @@ RPG_healthRegenIntervalSeconds = 5;
 RPG_healthRegenAmount = 0.05;
 RPG_skillEffectInterval = 0.5;
 RPG_fatigueReductionPerStaminaRank = 0.1;
-RPG_fatigueReductionPerStrengthRank = 0.05;
+RPG_damageReductionPerStrengthRank = 0.05;
+RPG_healthRegenIncreasePerStrengthRank = 0.05;
 RPG_downedDurationIncreasePerStrengthRank = 20;
 RPG_maxSkillFatigueReduction = 0.75;
 RPG_weaponSkillOverrides = createHashMapFromArray [];
@@ -54,13 +56,78 @@ RPG_civilianClasses = [
     "C_man_shorts_2_F", "C_man_hunter_1_F", "C_Man_casual_1_F", "C_Man_casual_2_F"
 ];
 RPG_interactionMarkerColor = [1, 0.8, 0.1];
-RPG_homeSphereColor = [0.2, 0.55, 1];
+
+//homes
+RPG_homeSphereColor = [0.2, 0.55, 1, 1];
 RPG_homeDrawDistance = 100;
 RPG_homeOwnedSphereColor = [0.28, 0.77, 0.27, 1];
 RPG_homePurchaseRadius = 12;
 RPG_homeMarkerHitRadius = 0.06;
 RPG_homeMarkerColor = "#(0.28,0.77,0.27,1.00)";
 RPG_homeMarkerHoverColor = "#(0.70,0.54,0.12,1.00)";
+RPG_homeVehicleClearRadius = 7;
+
+// Boat spawn points (server).
+RPG_boatTickSeconds = 60;
+// Any boat within this distance of a spawn point blocks it, and an empty boat farther away is removed.
+RPG_boatSpawnRadius = 7;
+// No boat is removed while a player is closer than this.
+RPG_boatKeepDistance = 30;
+RPG_boatClasses = ["C_Boat_Civil_01_F", "C_Rubberboat"];
+
+// Home ammunition terminal. Magazines for the equipped weapons are added to this stock automatically.
+// Records: [categoryId, label, magazine classes].
+RPG_ammoStock = [
+    ["grenades", "Grenades and Smoke", [
+        "HandGrenade", "MiniGrenade",
+        "SmokeShell", "SmokeShellRed", "SmokeShellGreen", "SmokeShellYellow",
+        "SmokeShellPurple", "SmokeShellBlue", "SmokeShellOrange",
+        "Chemlight_green", "Chemlight_red", "Chemlight_yellow", "Chemlight_blue"
+    ]],
+    ["explosives", "Explosives and Mines", [
+        "DemoCharge_Remote_Mag", "SatchelCharge_Remote_Mag",
+        "IEDUrbanSmall_Remote_Mag", "IEDLandSmall_Remote_Mag",
+        "IEDUrbanBig_Remote_Mag", "IEDLandBig_Remote_Mag",
+        "ClaymoreDirectionalMine_Remote_Mag", "APERSMine_Range_Mag", "APERSBoundingMine_Range_Mag",
+        "APERSTripMine_Wire_Mag", "SLAMDirectionalMine_Wire_Mag", "ATMine_Range_Mag"
+    ]]
+];
+// Bullets cost rounds * hit * hit * factor; about 30 for a 30-round 6.5 mm magazine.
+RPG_ammoPriceBulletFactor = 0.01;
+RPG_ammoPriceRocket = 400;
+RPG_ammoPriceOther = 20;
+// Fixed prices per piece. These win over the three defaults above.
+RPG_ammoPrices = createHashMapFromArray [
+    ["HandGrenade", 40],
+    ["MiniGrenade", 30],
+    ["Chemlight_green", 5],
+    ["Chemlight_red", 5],
+    ["Chemlight_yellow", 5],
+    ["Chemlight_blue", 5],
+    ["1Rnd_HE_Grenade_shell", 50],
+    ["3Rnd_HE_Grenade_shell", 150],
+    ["DemoCharge_Remote_Mag", 150],
+    ["SatchelCharge_Remote_Mag", 350],
+    ["IEDUrbanSmall_Remote_Mag", 120],
+    ["IEDLandSmall_Remote_Mag", 120],
+    ["IEDUrbanBig_Remote_Mag", 300],
+    ["IEDLandBig_Remote_Mag", 300],
+    ["ClaymoreDirectionalMine_Remote_Mag", 150],
+    ["APERSMine_Range_Mag", 100],
+    ["APERSBoundingMine_Range_Mag", 150],
+    ["APERSTripMine_Wire_Mag", 120],
+    ["SLAMDirectionalMine_Wire_Mag", 200],
+    ["ATMine_Range_Mag", 300],
+    ["RPG7_F", 150],
+    ["RPG32_F", 250],
+    ["RPG32_HE_F", 250],
+    ["MRAWS_HEAT_F", 300],
+    ["MRAWS_HE_F", 300],
+    ["NLAW_F", 400],
+    ["Titan_AA", 700],
+    ["Titan_AP", 700],
+    ["Titan_AT", 800]
+];
 
 
 // Dialogue
@@ -70,23 +137,23 @@ RPG_dialogueSecondsPerCharacter = 0.06;
 
 // Teaching prices as [skillPoints, money]. Any skill rank not listed in
 // RPG_skillCosts costs RPG_skillCostDefault.
-RPG_skillCostDefault = [1, 100];
+RPG_skillCostDefault = [1, 1000];
 // Overrides as [skillId, rank, skillPoints, money], e.g. ["driving", 2, 1, 250],
 RPG_skillCosts = [
 ];
-// Skill definitions: [skillId, maxRank, prerequisiteSkillIds]. Prices live in RPG_skillCosts.
+// Skill definitions: [skillId, maxRank]. Prices live in RPG_skillCosts.
 RPG_skillDefinitions = [
-    ["driving", 3, []],
-    ["piloting", 3, []],
-    ["drones", 3, []],
-    ["stamina", 5, []],
-    ["strength", 5, []],
-    ["medical", 3, []],
-    ["rifles", 1, []],
-    ["machineGuns", 1, []],
-    ["sniperRifles", 1, []],
-    ["launchers", 1, []],
-    ["explosives", 1, []]
+    ["driving", 3],
+    ["piloting", 3],
+    ["drones", 3],
+    ["stamina", 5],
+    ["strength", 5],
+    ["medical", 3],
+    ["rifles", 1],
+    ["machineGuns", 1],
+    ["sniperRifles", 1],
+    ["launchers", 1],
+    ["explosives", 1]
 ];
 RPG_skillNames = createHashMapFromArray [
     ["driving", "Driving"],

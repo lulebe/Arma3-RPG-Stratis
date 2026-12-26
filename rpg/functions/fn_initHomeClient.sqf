@@ -125,7 +125,8 @@ if (isNil "RPG_homeMapHoverStarted") then {
                 if (_record isNotEqualTo []) then {
                     _hoverMarkerName setMarkerSize [2.2, 2.2];
                     _hoverMarkerName setMarkerColor RPG_homeMarkerHoverColor;
-                    _hoverMarkerName setMarkerText format ["%1  /  FAST TRAVEL", _record select 1];
+                    private _hint = if (isNull objectParent player) then {"FAST TRAVEL"} else {"LEAVE VEHICLE TO FAST TRAVEL"};
+                    _hoverMarkerName setMarkerText format ["%1  /  %2", _record select 1, _hint];
                 };
             };
             RPG_homeHoveredMarker = _hoverMarkerName;

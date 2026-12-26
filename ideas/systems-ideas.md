@@ -6,8 +6,8 @@ systems should use SQF, the mission profile, existing interaction/dialogue
 topics and the dependency-free build process.
 
 The systems are grouped by the work needed now, then the work needed later.
-They should be added incrementally; no system should require a client mod or
-external service.
+They should be added incrementally; no system should require an
+external service or any mod beyond the required CBA_A3 and Enhanced Movement.
 
 ## 1. Vehicle unlocks and ownership
 

@@ -18,7 +18,12 @@ folders in and rebuild to assemble their own campaign.
 
 ## Hard constraints and decisions
 
-- **No dependencies for end users.** The build tool is PowerShell
+- **Required mods: CBA_A3 and Enhanced Movement.** The host and every player need
+  both. `L_ambiDrive` calls CBA functions directly. 3den Enhanced and Eden Agency
+  ("3DEN Agency" on the Workshop) are only recommended for editing; runtime code
+  must not depend on them. Do not add other mod dependencies. Workshop links are
+  in `README.md`.
+- **No build tools for end users to install.** The build tool is PowerShell
   (`build.ps1`, launched by `build.cmd`) because it runs on any Windows machine
   without installing Python/Node/etc. Do not introduce Python or other runtimes
   into the build. A Rust/Go binary would be the only acceptable alternative.
@@ -45,6 +50,7 @@ folders in and rebuild to assemble their own campaign.
 build.ps1 / build.cmd        The compiler. Validates quests, copies them, generates the registry.
 description.ext              CfgFunctions (every runtime function), CfgRemoteExec allowlist, UI classes.
 initServer.sqf               Server start: loads config + registry, inits quest system, civilians, L_ambiDrive.
+agents.sqf                   Paste target for the Eden Agency export: merchants, teachers and other NPCs as agents. Run by initServer.sqf.
 initPlayerLocal.sqf          Client start: client state vars, asks the server for character data, HUD, medical/skill init.
 initPlayerServer.sqf         Unused: the engine skips it for joining players while CfgRemoteExec is a whitelist.
 onPlayerRespawn.sqf          Multiplayer respawn: re-adds actions and restarts unit loops on the new body.
@@ -132,11 +138,11 @@ server; it directly adds or subtracts the character balance and rejects overdraf
 Clients use `RPG_fnc_addMoney` / `removeMoney`. Skill points are spent only with teacher
 NPCs (`RPG_fnc_registerSkillTeacher`), never in the Hub. Skill effects
 (vehicle seat gating, weapon gating, fatigue) live in the skill-system
-functions; ranks: driving/piloting 1 = driver/pilot, 2 = gunner/commander,
-3 = engineer; drones 1 = small, 2 = ground, 3 = large aerial; endurance/strength
-reduce fatigue. Static weapons use the machine gun or launcher skill.
+functions; ranks: driving/piloting 1 = driver/pilot (boats need none), 2 = gunner/commander,
+3 = engineer; drones 1 = small, 2 = ground, 3 = large aerial; endurance
+reduces fatigue; strength reduces damage taken and speeds up health regeneration. Static weapons use the machine gun or launcher skill.
 
-**Interaction.** Objects get a 1-second Arma hold action through
+**Interaction.** Objects get a short Arma hold action (`RPG_interactHoldSeconds`, 0.25 s) through
 `RPG_fnc_addInteractionOption`; no custom interaction hotkey or CBA is used.
 Options live in the public variable `RPG_interactions`. Add options on the server with
 `RPG_fnc_addInteractionOption` (handler gets `[object, player, args]`, e.g. a
@@ -151,14 +157,19 @@ subtitles; voice via `playSound3D`, files from `quests\<id>\audio\`). Both parti
 are protected and held in place during a conversation (`protectDialogueUnit`); there is no
 Esc/force-cancel or distance watchdog, so offer `RPG_fnc_dialogueEndOption` in option lists. Skill teaching and
 quest offers are prebuilt handlers; skill prices are `RPG_skillCosts` in config
-(definitions are `[id, maxRank, prerequisites]`). All client->server dialogue
+(definitions are `[id, maxRank]`). All client->server dialogue
 input goes through `RPG_fnc_dialogueChoose`, which revalidates against the
 session's current options.
 
 **Medical.** A casual downed/revive system in `fn_initMedicalUnit.sqf`: damage
-is scaled and capped, a lethal hit becomes a "downed" state, a First Aid Kit
+is scaled and capped, a lethal hit becomes a "downed" state (damage must never
+kill a player outright; only the bleedout timer does), a First Aid Kit
 revives (self or teammate), and health regenerates slowly. Tunables are in
 `rpg\config.sqf`.
+
+**Boat spawn points.** Eden Game Logics call `RPG_fnc_registerBoatSpawn`, which only records
+them, so it is safe before the config loads. One server loop in `RPG_fnc_initBoatSpawns`
+removes left-behind boats and refills the points.
 
 **UI.** `description.ext` defines the Campaign Hub dialog (Overview, Operations,
 Character pages) and a compact bottom-anchored HUD. User feedback has been
@@ -209,17 +220,19 @@ Implemented: build system, quest lifecycle, spawn sets/triggers, quest givers,
 per-quest init scripts, persistence/JIP sync, tasks/journal, XP/levels/skills,
 money, skill teachers, Hub and HUD, medical, ambient civilians, civilian runtime
 quests and markers, campaign-wide vehicle/gear merchant unlocks, and purchasable
-homes with map markers and fast travel (their terminals are placeholders).
+homes with map markers, fast travel, and gear, ammo and vehicle terminals.
 
-Not yet built: loadouts, vehicle ownership/garage, faction effects, money transfer
-UI, and home terminals. Unlocked items will be free to take from a home, with no
-cost per use. Quest-giver and teacher NPCs are placed by hand in Eden and set up
-with calls in their init fields; none are placed yet. Each additional playable
+Not yet built: saved loadouts, vehicle ownership/persistence, faction effects and money
+transfer UI. Unlocked items are free to take from a home, with no cost per use; ammunition
+is paid per piece. Merchant, teacher and quest-giver NPCs are meant to be agents: they are
+authored in a separate scenario with registration calls in their init fields, exported with
+Eden Agency and pasted into `agents.sqf`. Do not overwrite a pasted export. Each additional playable
 slot needs its own `RPG_characterId`.
 
-Needs in-game validation: `HandleDamage` blocking lethal hits, revive in
-hosted MP, respawn, seat/weapon gating, JIP actions, money RPCs, civilian
+Needs in-game validation: `HandleDamage` blocking lethal hits (incl. vehicle
+explosions and moving downed players out of vehicles), revive in hosted MP, respawn, seat/weapon gating, JIP actions, money RPCs, civilian
 agent `moveTo` behaviour and marker attachment, the dialogue window/subtitles,
+home terminals (dialog, gear swaps, kept and removed ammunition, vehicle spawning), boat spawn points, the level-up notice,
 `disableAI`/`allowDamage` on dialogue NPCs (incl. agents), `playSound3D` of
 mission files, and `CfgRemoteExec` target 0 on a hosted server.
 

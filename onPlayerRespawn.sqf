@@ -15,6 +15,7 @@ if (_characterId isNotEqualTo "") then {
     ["RPG_localDowned", false],
     ["RPG_skillRepairTraitApplied", -1]
 ];
+_newUnit setVariable ["RPG_isDowned", false, true];
 [] call RPG_fnc_addPlayerMenuAction;
 [_newUnit] call RPG_fnc_initMedicalUnit;
 [_newUnit] call RPG_fnc_initSkillSystem;

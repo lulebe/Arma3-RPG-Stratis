@@ -54,6 +54,41 @@ if (_stateReceived) then {
     (_display displayCtrl 9107) ctrlSetText "¤ --";
 };
 
+// Level-up notice. RPG_clientCharacterId is set with the first real character record, so loading a
+// saved level shows nothing. Dialogs would cover the notice, so it waits until they are closed.
+if !(isNil "RPG_clientCharacterId") then {
+    private _level = [RPG_clientCharacterState, "level", 1] call RPG_fnc_characterRecordGet;
+    if (isNil "RPG_hudLevel") then {RPG_hudLevel = _level};
+    if (_level isNotEqualTo RPG_hudLevel && {!dialog}) then {
+        private _gained = _level - RPG_hudLevel;
+        RPG_hudLevel = _level;
+        if (_gained > 0) then {
+            (_display displayCtrl 9114) ctrlSetText format ["+%1 SKILL POINT%2", _gained, ["", "S"] select (_gained > 1)];
+            _display setVariable ["RPG_levelUpNoticeUntil", time + RPG_levelUpNoticeSeconds];
+            {
+                private _control = _display displayCtrl _x;
+                _control ctrlShow true;
+                _control ctrlSetFade 1;
+                _control ctrlCommit 0;
+                _control ctrlSetFade 0;
+                _control ctrlCommit 0.3;
+            } forEach [9113, 9114];
+        };
+    };
+};
+private _noticeUntil = _display getVariable ["RPG_levelUpNoticeUntil", -10];
+if (time > _noticeUntil) then {
+    {
+        private _control = _display displayCtrl _x;
+        if (time > _noticeUntil + 1) then {
+            _control ctrlShow false;
+        } else {
+            _control ctrlSetFade 1;
+            _control ctrlCommit 0.5;
+        };
+    } forEach [9113, 9114];
+};
+
 private _activeQuestIds = (keys RPG_clientQuestStates) select {
     (RPG_clientQuestStates get _x) isEqualTo "active"
 };

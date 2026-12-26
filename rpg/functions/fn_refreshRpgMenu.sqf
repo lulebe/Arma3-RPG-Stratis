@@ -81,20 +81,11 @@ for "_index" from 0 to 4 do {
 private _level = [_character, "level", 1] call RPG_fnc_characterRecordGet;
 private _xp = [_character, "xp", 0] call RPG_fnc_characterRecordGet;
 private _xpForCurrentLevel = (_level - 1) * RPG_xpPerLevel;
-private _xpForNextLevel = _level * RPG_xpPerLevel;
-private _xpProgress = if (_level >= RPG_maxCharacterLevel) then {
-    1
-} else {
-    ((_xp - _xpForCurrentLevel) / RPG_xpPerLevel) max 0 min 1
-};
+private _xpProgress = ((_xp - _xpForCurrentLevel) / RPG_xpPerLevel) max 0 min 1;
 (_display displayCtrl 8566) ctrlSetText (if (!_stateReceived) then {
     "SYNCHRONIZING CHARACTER DATA"
 } else {
-    if (_level >= RPG_maxCharacterLevel) then {
-        format ["MAXIMUM LEVEL  /  %1 XP TOTAL", _xp]
-    } else {
-        format ["NEXT LEVEL  /  %1 OF %2 XP", _xp - _xpForCurrentLevel, RPG_xpPerLevel]
-    }
+    format ["NEXT LEVEL  /  %1 OF %2 XP", _xp - _xpForCurrentLevel, RPG_xpPerLevel]
 });
 (_display displayCtrl 8567) progressSetPosition (if (_stateReceived) then {_xpProgress} else {0});
 
@@ -157,7 +148,7 @@ private _taskLists = [8533, 8556];
 private _skillList = _display displayCtrl 8563;
 lbClear _skillList;
 {
-    _x params ["_skillId", "_maxRank", "_prerequisites"];
+    _x params ["_skillId", "_maxRank"];
     private _rankIndex = _skillRanks findIf {(_x select 0) isEqualTo _skillId};
     private _rank = if (_rankIndex < 0) then {0} else {(_skillRanks select _rankIndex) select 1};
     private _skillName = RPG_skillNames getOrDefault [_skillId, _skillId];

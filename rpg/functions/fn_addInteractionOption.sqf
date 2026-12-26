@@ -6,10 +6,11 @@
 //               scheduled, so it may sleep.
 //   _args     : anything; handed to the handler (e.g. a questId or document id).
 // Options are not saved: re-add them from the quest's init.sqf at every start.
-params [["_object", objNull], ["_optionId", ""], ["_label", ""], ["_handler", {}], ["_args", []], ["_distance", 0], ["_duration", 1]];
+params [["_object", objNull], ["_optionId", ""], ["_label", ""], ["_handler", {}], ["_args", []], ["_distance", 0], ["_duration", 0]];
 
 if (!isServer || {isNull _object} || {_optionId isEqualTo ""}) exitWith { false };
 if (_distance <= 0) then {_distance = RPG_interactDistance};
+if (_duration <= 0) then {_duration = RPG_interactHoldSeconds};
 
 private _options = (_object getVariable ["RPG_interactions", []]) select {
     (_x select 0) isNotEqualTo _optionId

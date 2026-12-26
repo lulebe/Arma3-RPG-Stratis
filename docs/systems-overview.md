@@ -87,7 +87,9 @@ Arma simple tasks and rebuilt from snapshots. The custom Campaign Hub currently
 shows overview, quest/task, character, faction, and journal information. Its
 bottom HUD displays health/downed status, First Aid Kits, level, skill points,
 funds, the first active operation, and its first assigned objective. The
-character page also shows XP progress toward the next level. These displays are
+character page also shows XP progress toward the next level. A small "LEVEL UP!"
+notice appears above the HUD bar for `RPG_levelUpNoticeSeconds` when the level
+rises, and waits for open dialogs to close first. These displays are
 client-side projections of local health/inventory and the latest server
 snapshot; they do not own campaign state.
 
@@ -111,11 +113,12 @@ quest logic.
 The skill page displays skill ranks but does not spend skill points. Configured
 teacher NPCs offer a "learn a skill" dialogue topic listing only the next learnable
 rank of each skill, with skill-point and money prices (`RPG_skillCosts`); the server
-checks the character, prerequisites, points and money before training.
-Driving (land vehicles and ships) and piloting (aircraft) rank 1 gate driver seats,
+checks the character, points and money before training.
+Driving (land vehicles) and piloting (aircraft) rank 1 gate driver seats. Anyone can drive a boat;
 rank 2 gates turret/gunner/commander seats, and rank 3 in either line grants vehicle-repair capability
 through Arma's engineer trait. Endurance reduces fatigue gained by 10% per rank;
-Strength adds 5% per rank (up to 75% combined) and has no skill prerequisite.
+Strength reduces damage taken by 5% and increases health regeneration by 5% per rank,
+and extends the downed time.
 Rifle, machine gun, sniper, launcher, and explosive categories are enforced on
 the local player, including when firing from a passenger seat. Unauthorized vehicle
 seats are exited immediately; switching to one inside the vehicle returns the player
@@ -142,8 +145,12 @@ are also outstanding.
 The medical layer targets vanilla Arma only. Non-explosive damage is scaled to
 8% with per-hitpoint increments capped at 0.08; explosive ammo is scaled to
 5% and capped at 0.1 per increment. When damage would cross the 0.9 downed
-threshold, that increment is rejected and further damage is blocked while the
-player is down. The handler classifies ammo using `CfgAmmo`
+threshold, or Arma would count the hit as lethal, that damage is rejected and
+further damage is blocked while the player is down. Damage never kills a player
+outright: bullets, explosions, falls, crashes and exploding vehicles all lead to
+the revivable downed state, and only the bleedout timer ends in death. Players
+downed in a vehicle are moved out once it is wrecked or stopped on the ground.
+The handler classifies ammo using `CfgAmmo`
 explosive/indirect-damage properties. These values aim to make small-arms fire
 less lethal while keeping nearby shell blasts survivable; actual results still
 depend on ammo definitions and Arma's damage events and need in-game tuning.
@@ -159,17 +166,18 @@ player can self-revive with their own consumed First Aid Kit. If not revived
 before the Strength-scaled timer expires, the player dies.
 
 Health regenerates after 10 seconds without taking damage: 5% damage
-reduction every 5 seconds. These values are configurable in
+reduction every 5 seconds, increased by 5% of that amount per Strength rank. These values are configurable in
 `rpg\config.sqf`. This is a first implementation;
 especially verify `HandleDamage` behavior, locality, item consumption,
 unconscious-state replication, respawn, and bleedout on hosted
-servers. Endurance/strength fatigue tuning and vehicle/weapon skill gates are
+servers. Endurance and Strength tuning and vehicle/weapon skill gates are
 implemented but likewise need in-game validation.
 
 ### Merchants and equipment unlocks
 
 Merchants are regular units or agents registered through
-`RPG_fnc_registerMerchant`. Eden init code supplies category IDs and an optional
+`RPG_fnc_registerMerchant`. Agents exported from Eden go in `agents.sqf`, which the
+server runs at every start (see "NPCs as agents" in `runtime-api.md`). Eden init code supplies category IDs and an optional
 display name. Vehicle categories register a "Buy vehicles" dialogue topic;
 gear categories register "Buy gear".
 
@@ -178,8 +186,8 @@ weapon classes from `rpg\config.sqf`. The compact merchant dialog shows category
 filters, item names, prices and config pictures. It is sorted by category and
 price. Purchasing an item spends the initiating character's credits and adds
 one campaign-wide unlock ID. The unlock is shared by all players and persisted
-with the campaign. Once unlocked, items are free to take from owned homes, with no
-cost per use. The home terminals that hand them out are not implemented yet.
+with the campaign. Once unlocked, items are free to take from the terminals of owned
+homes, with no cost per use.
 
 Civilian merchants use campaign civilian reputation as a price modifier:
 positive reputation grants up to 25% off, while negative reputation adds up to
@@ -201,7 +209,18 @@ Default terminal variable names are `<id>_vehicles`, `<id>_gear`, and
 Objects for the vehicle, gear and ammunition terminals call
 `RPG_fnc_registerHomeTerminal` with the home ID and terminal type.
 Their interaction appears only after the shared home is purchased.
-Vehicle/gear/ammunition terminal UI and spawning logic are deferred.
+All three open the `RPG_HomeTerminal` dialog on the player's machine:
+
+- **Gear:** equips unlocked gear for free, locally on the client. The item replaces what
+  is in its slot. New clothing keeps the contents of the old one; what does not fit is
+  laid on the ground. After a weapon change, magazines that no equipped weapon can use
+  are removed, except grenades, explosives and items without ammunition.
+- **Ammo:** sells single magazines for the equipped weapons, grenades and explosives. The
+  server takes the money, then the client adds the item to its inventory.
+- **Vehicles:** the server spawns an unlocked vehicle for free on the Eden marker
+  `<id>_vehiclespawn`, with the marker's direction and empty cargo. Wrecks and empty
+  vehicles from the terminal on that spot are deleted; anything else there blocks the spawn.
+  Spawned vehicles are not saved with the campaign.
 
 Purchasable homes use a 2 m `Sign_Sphere200cm_F` blue sphere and player scroll-wheel action
 with a confirmation dialog. The
@@ -209,11 +228,25 @@ price is shown in the action label and by a nearby 3D label at 8 m, displayed
 only within `RPG_homeDrawDistance` (100 m). Purchase state is
 campaign-wide, persisted and synchronized by JIP snapshots. Owned homes
 become visible map markers and can be selected by clicking within the configured
-fast-travel radius on the open map.
+fast-travel radius on the open map. The server refuses fast travel while the player is in
+any vehicle seat.
+
+### Boat spawn points
+
+Eden Game Logics that call `RPG_fnc_registerBoatSpawn` keep one boat available each. A single
+server loop (`RPG_fnc_initBoatSpawns`) runs at mission start and every `RPG_boatTickSeconds` (60):
+
+- Boats from spawn points are deleted when nobody alive is on board, no player is closer than
+  `RPG_boatKeepDistance` (30 m), and they are destroyed or more than `RPG_boatSpawnRadius` (7 m)
+  from their own spawn point.
+- A spawn point with no boat within that radius then gets a new one, with empty cargo.
+
+Boats from quests or other scripts are never deleted, but they block a spawn point they are
+parked on. Boats are not saved with the campaign. Driving a boat needs no skill.
 
 ### Interaction system
 
-Each target has a 1-second Arma hold action (`BIS_fnc_holdActionAdd`) within
+Each target has an Arma hold action (`BIS_fnc_holdActionAdd`, held for `RPG_interactHoldSeconds`, 0.25 s) within
 `RPG_interactDistance` (3 m). Options are a public object variable
 (`RPG_interactions`: `[[optionId, label], ...]`), set on the server by
 `RPG_fnc_addInteractionOption`. One option uses its label; several open a list

@@ -5,7 +5,8 @@ call RPG_fnc_initCivilians;
 [] call RPG_fnc_refreshHomeMarkers;
 [] call RPG_fnc_refreshHomeTerminals;
 call RPG_fnc_initCivilianReputation;
-call RPG_fnc_initBoatSpawns;
+call RPG_fnc_initVehicleSpawns;
+call RPG_fnc_startWeatherCycle;
 
 // Merchants, teachers and other NPCs exported as agents. Runs in its own thread so a
 // broken paste cannot stop the rest of the server start.

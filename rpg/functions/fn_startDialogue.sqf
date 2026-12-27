@@ -50,7 +50,12 @@ private _thread = [_npc, _player, _session] spawn {
         if (_picked isEqualTo "") exitWith {};
 
         private _topic = _available select (_available findIf {(_x select 0) isEqualTo _picked});
-        [_npc, _player, _topic select 3] call (_topic select 2);
+        private _handler = _topic select 2;
+        if (_handler isEqualType []) then {
+            [_npc, _player, _handler, _topic select 3] call RPG_fnc_dialogueTree;
+        } else {
+            [_npc, _player, _topic select 3] call _handler;
+        };
     };
 
     [_session] call RPG_fnc_endDialogue;

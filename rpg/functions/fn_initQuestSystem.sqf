@@ -4,6 +4,7 @@ RPG_questStates = createHashMap;
 RPG_questSpawnSetStates = createHashMap;
 RPG_savedSpawnSetStates = createHashMap;
 RPG_runtimeQuestAssets = createHashMap;
+RPG_questStepThreads = createHashMap;
 RPG_questCheckpoints = createHashMap;
 RPG_questParticipants = createHashMap;
 RPG_characterStates = createHashMap;

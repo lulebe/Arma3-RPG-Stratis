@@ -19,9 +19,9 @@
       "trigger": "RPG_quest_replace_me_area"
     },
     {
-      "id": "pickup",
-      "layer": "pickup",
-      "trigger": ""
+      "id": "reinforcements",
+      "layer": "reinforcements",
+      "trigger": "manual"
     }
   ]
 }

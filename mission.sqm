@@ -675,7 +675,7 @@ class Mission
 				position[]={2802.4048,0,6033.0913};
 				angles[]={0,5.4201355,0};
 			};
-			init="[this] call RPG_fnc_registerBoatSpawn;";
+			init="[this, [""C_Boat_Civil_01_F"", ""C_Rubberboat""]] call RPG_fnc_registerVehicleSpawn;";
 			id=62;
 			type="Logic";
 			atlOffset=2.5073195;
@@ -688,7 +688,7 @@ class Mission
 				position[]={2192.2451,0.00035393238,5952.3271};
 				angles[]={0,2.6422014,0};
 			};
-			init="[this] call RPG_fnc_registerBoatSpawn;";
+			init="[this, [""C_Boat_Civil_01_F"", ""C_Rubberboat""]] call RPG_fnc_registerVehicleSpawn;";
 			id=63;
 			type="Logic";
 			atlOffset=1.63;
@@ -701,7 +701,7 @@ class Mission
 				position[]={1960.8674,0,5324.9272};
 				angles[]={0,3.438314,0};
 			};
-			init="[this] call RPG_fnc_registerBoatSpawn;";
+			init="[this, [""C_Boat_Civil_01_F"", ""C_Rubberboat""]] call RPG_fnc_registerVehicleSpawn;";
 			id=64;
 			type="Logic";
 			atlOffset=3.3633676;
@@ -714,7 +714,7 @@ class Mission
 				position[]={2109.3098,0,5076.5869};
 				angles[]={0,4.0393448,0};
 			};
-			init="[this] call RPG_fnc_registerBoatSpawn;";
+			init="[this, [""C_Boat_Civil_01_F"", ""C_Rubberboat""]] call RPG_fnc_registerVehicleSpawn;";
 			id=65;
 			type="Logic";
 			atlOffset=0.68503052;
@@ -727,7 +727,7 @@ class Mission
 				position[]={1945.0259,0,4177.2974};
 				angles[]={0,4.716145,0};
 			};
-			init="[this] call RPG_fnc_registerBoatSpawn;";
+			init="[this, [""C_Boat_Civil_01_F"", ""C_Rubberboat""]] call RPG_fnc_registerVehicleSpawn;";
 			id=66;
 			type="Logic";
 			atlOffset=0.93449104;
@@ -740,7 +740,7 @@ class Mission
 				position[]={1893.151,0,3534.4683};
 				angles[]={0,3.8965774,0};
 			};
-			init="[this] call RPG_fnc_registerBoatSpawn;";
+			init="[this, [""C_Boat_Civil_01_F"", ""C_Rubberboat""]] call RPG_fnc_registerVehicleSpawn;";
 			id=67;
 			type="Logic";
 			atlOffset=0.84385073;
@@ -753,7 +753,7 @@ class Mission
 				position[]={1883.611,0,2933.1892};
 				angles[]={0,3.8870184,0};
 			};
-			init="[this] call RPG_fnc_registerBoatSpawn;";
+			init="[this, [""C_Boat_Civil_01_F"", ""C_Rubberboat""]] call RPG_fnc_registerVehicleSpawn;";
 			id=68;
 			type="Logic";
 			atlOffset=2.2273285;
@@ -766,7 +766,7 @@ class Mission
 				position[]={1939.1661,0,2712.0095};
 				angles[]={0,4.5888548,0};
 			};
-			init="[this] call RPG_fnc_registerBoatSpawn;";
+			init="[this, [""C_Boat_Civil_01_F"", ""C_Rubberboat""]] call RPG_fnc_registerVehicleSpawn;";
 			id=69;
 			type="Logic";
 			atlOffset=1.3331298;
@@ -779,7 +779,7 @@ class Mission
 				position[]={2111.094,0,1864.5024};
 				angles[]={0,4.1317291,0};
 			};
-			init="[this] call RPG_fnc_registerBoatSpawn;";
+			init="[this, [""C_Boat_Civil_01_F"", ""C_Rubberboat""]] call RPG_fnc_registerVehicleSpawn;";
 			id=70;
 			type="Logic";
 			atlOffset=1.6312358;
@@ -792,7 +792,7 @@ class Mission
 				position[]={2377.8923,0,1116.2559};
 				angles[]={0,5.0940537,0};
 			};
-			init="[this] call RPG_fnc_registerBoatSpawn;";
+			init="[this, [""C_Boat_Civil_01_F"", ""C_Rubberboat""]] call RPG_fnc_registerVehicleSpawn;";
 			id=71;
 			type="Logic";
 			atlOffset=0.65593451;
@@ -805,7 +805,7 @@ class Mission
 				position[]={2376.2969,0,836.32489};
 				angles[]={0,4.4935985,0};
 			};
-			init="[this] call RPG_fnc_registerBoatSpawn;";
+			init="[this, [""C_Boat_Civil_01_F"", ""C_Rubberboat""]] call RPG_fnc_registerVehicleSpawn;";
 			id=72;
 			type="Logic";
 			atlOffset=0.62078369;
@@ -818,7 +818,7 @@ class Mission
 				position[]={4277.3193,0,2639.2334};
 				angles[]={0,3.5754271,0};
 			};
-			init="[this] call RPG_fnc_registerBoatSpawn;";
+			init="[this, [""C_Boat_Civil_01_F"", ""C_Rubberboat""]] call RPG_fnc_registerVehicleSpawn;";
 			id=73;
 			type="Logic";
 			atlOffset=0.70885986;
@@ -831,7 +831,7 @@ class Mission
 				position[]={5401.6572,-1.8228039,3741.3159};
 				angles[]={6.0690212,2.7429264,6.0930119};
 			};
-			init="[this] call RPG_fnc_registerBoatSpawn;";
+			init="[this, [""C_Boat_Civil_01_F"", ""C_Rubberboat""]] call RPG_fnc_registerVehicleSpawn;";
 			id=74;
 			type="Logic";
 		};
@@ -843,7 +843,7 @@ class Mission
 				position[]={6525.1274,0,4903.752};
 				angles[]={0,3.0402689,0};
 			};
-			init="[this] call RPG_fnc_registerBoatSpawn;";
+			init="[this, [""C_Boat_Civil_01_F"", ""C_Rubberboat""]] call RPG_fnc_registerVehicleSpawn;";
 			id=75;
 			type="Logic";
 			atlOffset=1.7226416;
@@ -856,7 +856,7 @@ class Mission
 				position[]={3182.7891,0,6881.7524};
 				angles[]={0,5.6364937,0};
 			};
-			init="[this] call RPG_fnc_registerBoatSpawn;";
+			init="[this, [""C_Boat_Civil_01_F"", ""C_Rubberboat""]] call RPG_fnc_registerVehicleSpawn;";
 			id=76;
 			type="Logic";
 			atlOffset=1.9437646;

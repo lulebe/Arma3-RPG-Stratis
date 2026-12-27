@@ -20,7 +20,7 @@ private _conditionProgress = format ["(player distance _target) <= %1", _distanc
 private _title = if (count _options == 1) then {
     (_options select 0) select 1
 } else {
-    "Interact"
+    _object getVariable ["RPG_interactionTitle", "Interact"]
 };
 private _icon = "a3\ui_f\data\igui\cfg\holdactions\holdaction_connect_ca.paa";
 

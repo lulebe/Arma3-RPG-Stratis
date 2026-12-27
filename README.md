@@ -52,7 +52,7 @@ and affect fatigue, downed time and revive time. Civilian reputation changes
 civilian merchant prices; other faction effects are not implemented.
 
 Merchants sell campaign-wide unlocks and homes can be bought. Home terminals equip
-unlocked gear, sell ammunition and spawn unlocked vehicles. Saved loadouts, vehicle ownership, and complete persistent-world entity
+unlocked gear, sell ammunition and spawn unlocked vehicles. Home beds skip time for all players. Saved loadouts, vehicle ownership, and complete persistent-world entity
 behavior remain unimplemented. A vanilla-only damage,
 downed/revive (including a First Aid Kit self-revive when no teammate is nearby),
 and slow-regeneration baseline is present.

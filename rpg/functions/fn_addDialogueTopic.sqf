@@ -6,13 +6,28 @@
 //   _handler   : scheduled code run as [_npc, _player, _args] once the player
 //                picks the topic. It drives the conversation with
 //                RPG_fnc_dialogueSay / dialogueAsk / endDialogue. Returning
-//                brings the player back to the topic menu.
+//                brings the player back to the topic menu. Instead of code, a list of
+//                nodes for a branching conversation: see RPG_fnc_dialogueTree.
 //   _args      : anything; handed to the handler and the condition.
 //   _condition : optional code [_npc, _player, _args] -> bool; false hides the topic.
 //   _questId   : optional quest ID for automatic quest-sphere behavior.
 params [["_npc", objNull], ["_topicId", ""], ["_label", ""], ["_handler", {}], ["_args", []], ["_condition", {true}], ["_questId", ""]];
 
 if (!isServer || {isNull _npc} || {_topicId isEqualTo ""}) exitWith {false};
+
+if (_handler isEqualType []) then {
+    // Report typos now instead of when a player reaches the answer.
+    private _nodeIds = _handler apply {_x select 0};
+    {
+        _x params ["_nodeId", "", ["_answers", []]];
+        {
+            private _nextId = _x param [1, ""];
+            if (_nextId isNotEqualTo "" && {!(_nextId in _nodeIds)}) then {
+                diag_log format ["[RPG] Dialogue '%1', node '%2': unknown next node '%3'.", _topicId, _nodeId, _nextId];
+            };
+        } forEach _answers;
+    } forEach _handler;
+};
 
 private _registeredTopicId = _topicId;
 if (_questId isNotEqualTo "") then {

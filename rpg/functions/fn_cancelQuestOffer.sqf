@@ -21,12 +21,7 @@ RPG_questCheckpoints deleteAt _questId;
 RPG_questParticipants set [_questId, []];
 RPG_completedQuestIds deleteAt _questId;
 
-private _taskIdPrefix = format ["task:%1", _questId];
-{
-    if ((_x find _taskIdPrefix) isEqualTo 0) then {
-        RPG_taskRecords deleteAt _x;
-    };
-} forEach (keys RPG_taskRecords);
+[_questId, "canceled"] call RPG_fnc_closeQuestTasks;
 
 if ((_questId find "civilian_") isEqualTo 0) then {
     private _runtimeDefinitionIndex = RPG_questDefinitions findIf {(_x select 0) isEqualTo _questId};

@@ -250,7 +250,30 @@ Place the three terminal objects in Eden and register them by explicit IDs:
 ```
 
 Without explicit parameters, terminal objects can use variable names ending in
-`_vehicles`, `_gear`, or `_ammo`; the prefix becomes the home ID.
+`_vehicles`, `_gear`, `_ammo` or `_bed`; the prefix becomes the home ID.
+
+### Beds
+
+Any object can be a bed. Place it in Eden, keep it a normal object (not a simple object),
+and put this in its init field:
+
+```sqf
+[this, "home_alpha", "bed"] call RPG_fnc_registerHomeTerminal;
+```
+
+Once the home is owned, any player can hold the "Sleep" action and pick a time from
+`RPG_sleepOptions`: 8 AM, 4 PM or midnight. It always skips to the next time the clock
+shows that hour. All players see a black sleep screen while the server skips the time and
+picks random clouds, rain and wind. Sleeping until 8 AM has a 30% chance of
+low valley fog that lifts within an hour. Players cannot be hurt or move meanwhile.
+
+Sleeping is refused while any player is downed, in a conversation, or in a moving or flying
+vehicle. Tuning is in the `RPG_sleep*` values in `rpg\config.sqf`. Server handler:
+`RPG_fnc_sleepAtHome` (`[bed, player, optionRecord]`); client screen:
+`RPG_fnc_showSleepScreen` (`[timeText]`).
+
+An object with several interaction options can set the public variable
+`RPG_interactionTitle` to replace the default "Interact" title, as beds do.
 
 Purchasable homes show a `Sign_Sphere200cm_F` blue sphere and 3D name/price label. The
 scroll-wheel action opens a confirmation dialog before buying the shared home.
@@ -276,25 +299,23 @@ Client helpers: `RPG_fnc_equipHomeGear` (`[className]`, returns a message),
 returns false if something had to go on the ground). Server requests:
 `RPG_fnc_requestHomeAmmo` and `RPG_fnc_requestHomeVehicle`, both `[terminal, className, player]`.
 
-## Boat spawn points
+## Vehicle spawn points
 
-Place an Eden Game Logic on the water, turn it to the direction the boat should face, and put
-this in its init field:
-
-```sqf
-[this] call RPG_fnc_registerBoatSpawn;
-```
-
-The boat is picked at random from `RPG_boatClasses`. An optional second argument sets the
-classes for one spawn point:
+Place an Eden Game Logic, turn it to the direction the vehicle should face, and put this in
+its init field:
 
 ```sqf
-[this, ["C_Rubberboat"]] call RPG_fnc_registerBoatSpawn;
+[this, ["C_Offroad_01_F", "C_Quadbike_01_F"]] call RPG_fnc_registerVehicleSpawn;
 ```
 
-Only the horizontal position of the logic counts; the boat always starts at the water surface.
-Keep spawn points at least 10 m apart, because any boat within `RPG_boatSpawnRadius` (7 m)
-blocks a new one. See `systems-overview.md` for when boats are removed.
+The array is required and can hold any vehicle classes: land vehicles, aircraft, boats or
+drones. One is picked at random for every new vehicle, so repeat a class to make it more
+likely. Unknown classes are skipped and written to the RPT log.
+
+Boats on water always start at the surface. Everything else spawns at the height of the logic,
+so roofs and piers work. Keep spawn points at least 10 m apart, and farther for large aircraft,
+because any vehicle within `RPG_vehicleSpawnRadius` (7 m) blocks a new one. See
+`systems-overview.md` for when vehicles are removed.
 
 ## Interaction system
 
@@ -417,6 +438,11 @@ topic is registered:
 // Removes it and refreshes the sphere.
 [_npc, _questId, "report_contact"] call RPG_fnc_removeQuestDialogueTopic;
 ```
+
+Instead of the handler code, both functions also accept a list of nodes for a branching
+conversation, run by `RPG_fnc_dialogueTree`. That is the simplest way to write quest dialogue; see
+"Quest dialogue" in `quest-authoring.md`. `addQuestDialogueTopic` takes an optional condition as
+its seventh argument.
 
 Use this for quest offers, in-progress updates and final report/completion
 dialogue. Quest code adds the topic only at the appropriate stage and removes it

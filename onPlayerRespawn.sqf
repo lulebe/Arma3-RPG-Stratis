@@ -20,3 +20,12 @@ _newUnit setVariable ["RPG_isDowned", false, true];
 [_newUnit] call RPG_fnc_initMedicalUnit;
 [_newUnit] call RPG_fnc_initSkillSystem;
 [_newUnit] call RPG_fnc_refreshReviveHoldActions;
+
+// Arma tasks belong to the old body: show them again on the new one without notifications.
+if !(isNil "RPG_clientTaskObjects") then {
+    {
+        _newUnit removeSimpleTask ((RPG_clientTaskObjects get _x) select 0);
+    } forEach (keys RPG_clientTaskObjects);
+    RPG_clientTaskObjects = createHashMap;
+    [true] call RPG_fnc_syncTaskPresentation;
+};

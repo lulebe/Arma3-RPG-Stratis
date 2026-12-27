@@ -15,7 +15,8 @@ quests\
     quest.json
     quest.sqf
     resume.sqf          (optional)
-    init.sqf            (optional)
+    init.sqf            (optional: offers the quest)
+    steps.sqf           (optional: runs the quest step by step)
     audio\              (optional voice files for dialogue, .ogg/.wav/.wss)
 ```
 
@@ -48,7 +49,8 @@ Example manifest:
       "layer": "[def] main",
       "trigger": "RPG_quest_rescue_contact_area"
     },
-    { "id": "pickup", "layer": "pickup", "trigger": "" }
+    { "id": "pickup", "layer": "pickup", "trigger": "" },
+    { "id": "reinforcements", "layer": "reinforcements", "trigger": "manual" }
   ]
 }
 ```
@@ -80,7 +82,11 @@ See [Mods](../README.md#mods) for links.
 5. In `spawnSets`, use the exact exported Eden layer name tested by the
    `_layerWhiteList` check (for example, `"bootstrap"` or `"[def] main"`).
    An empty trigger means the layer is spawned when the quest starts. A named
-   trigger means it is spawned after that trigger activates.
+   trigger means it is spawned after that trigger activates. `"manual"` means it is
+   spawned only when quest code asks for it (see [Spawning layers](#spawning-layers)).
+   Put every object in a layer: the build warns about layers without a spawn set and
+   objects outside any layer, because they never spawn. Leave out `spawnSets` entirely
+   to spawn the whole export at the start.
 6. Configure trigger activation and conditions in Eden. The runtime preserves
    the trigger's original condition/activation statements and appends the RPG
    spawn callback. The trigger must activate on the server (use a multiplayer
@@ -95,17 +101,205 @@ assets in it. The main layer is deferred until the trigger condition is met.
 Optional pickups can spawn at quest start or have their own trigger, so the
 quest need not be all-or-nothing.
 
-## Runtime API
+## Spawning layers
 
-Quest lifecycle functions should run on the server:
+| `trigger` in `spawnSets` | The layer spawns |
+| --- | --- |
+| `""` | when the quest starts |
+| `"RPG_quest_<questId>_<suffix>"` | when that Eden trigger activates |
+| `"manual"` | when you call `RPG_fnc_spawnQuestSet` |
+
+Spawn a manual layer from any server code, using the spawn set's `id` (not the layer name):
 
 ```sqf
-["rescue_contact"] call RPG_fnc_startQuest;
-["rescue_contact"] call RPG_fnc_completeQuest;
-["rescue_contact"] call RPG_fnc_failQuest;
+["rescue_contact", "reinforcements"] call RPG_fnc_spawnQuestSet;
 ```
 
-`RPG_fnc_startQuest` is server-only. For player interaction, put a quest-giver
+The quest must be active. Calling it twice is safe; the layer spawns once. When the call
+returns, the Eden variable names of that layer can be used. Spawned layers are recorded in
+the save, come back after loading, and are removed when the quest ends. In an Eden trigger,
+put the call in "On Activation" and tick "Server Only".
+
+`steps.sqf` can wait for any layer, whichever way it is spawned:
+
+```sqf
+[_questId, "main"] call RPG_fnc_waitForQuestSet;
+// The units of "main" exist here, also after a restart.
+```
+
+If you write a `resume.sqf`, it must recreate layers with `RPG_fnc_spawnQuestSet`, or this
+wait never ends.
+
+## Quest dialogue
+
+Give an NPC a conversation by listing its nodes. The first node starts it, and every answer
+names the node that follows:
+
+```sqf
+[RPG_quest_rescue_contact_npc, _questId, "talk", "Are you the contact?", [
+    ["start", "Who sent you?", [
+        ["The resistance.", "friend"],
+        ["Hand over the papers.", "threat"],
+        ["Nobody. Goodbye.", ""]
+    ]],
+    ["friend", ["Finally.", "They are watching the road."], [
+        ["Who is watching?", "who"],
+        ["Then let's go.", "leave"]
+    ]],
+    ["who", "A patrol. Four men.", [
+        ["Let me ask something else.", "friend"],
+        ["Then let's go.", "leave"]
+    ]],
+    ["threat", "Guards! Over here!", [], {
+        ["rescue_contact", "reinforcements"] call RPG_fnc_spawnQuestSet;
+    }],
+    ["leave", "Lead the way.", [], {
+        ["rescue_contact", "completed"] call RPG_fnc_setQuestStatus;
+    }]
+]] call RPG_fnc_addQuestDialogueTopic;
+```
+
+A node is `[id, lines, answers, code]`; `answers` and `code` are optional.
+
+- **lines:** one text, or a list. For a voice file use a list entry
+  `[text, [_questId, "file.ogg"] call RPG_fnc_questAudio, seconds]`.
+- **answers:** `[label, nextNodeId, condition]`. `""` as the next node ends the conversation.
+  An answer may lead back to an earlier node. `condition` is optional code; the answer is
+  hidden while it returns false.
+- **no answers:** the conversation closes after the lines.
+- **code:** runs before the answers are shown, or after the conversation has closed if there
+  are none. Complete the quest only in a node without answers.
+
+Code and conditions get `params ["_npc", "_player", "_args"]`. Local variables of the script
+such as `_questId` do not exist inside them. Pass values as the sixth argument, after the
+nodes, or write the quest ID out as above. A seventh argument is a condition that
+hides the whole topic while it returns false.
+
+Remove a topic that should not be repeated:
+
+```sqf
+[_npc, "rescue_contact", "talk"] call RPG_fnc_removeQuestDialogueTopic;
+```
+
+Topics are not saved. Add them inside their step in `steps.sqf`, so they return after a
+restart, and use `RPG_fnc_setQuestCheckpoint` to remember choices. For anything
+nodes cannot express, pass a code block instead of the list and use `RPG_fnc_dialogueSay` and
+`RPG_fnc_dialogueAsk` (see the Dialogue system in `runtime-api.md`).
+
+`quest-template\steps.sqf` shows the whole flow.
+
+## Quest status
+
+Every quest has one status, shared by all players and saved with the campaign:
+
+| Status | Meaning | Can change to |
+| --- | --- | --- |
+| `available` | Not accepted yet. Every quest begins here; it may still be locked by `requires` or `minProgress`. | `active`, `canceled` |
+| `active` | Accepted and running. Layers, tasks and checkpoints only work now. | `completed`, `failed`, `canceled` |
+| `completed` | Done. Everyone online got the rewards, and quests that require this one unlock. | final |
+| `failed` | Lost. No rewards; players must reload a savegame to try again. | final |
+| `canceled` | Given up without failing: the offer was declined, the quest was canceled in the Campaign Hub, or quest code ended it. No rewards. | final |
+
+One server function changes it, and one reads it:
+
+```sqf
+["rescue_contact", "completed"] call RPG_fnc_setQuestStatus;   // "active", "completed", "failed", "canceled"
+
+if ((["rescue_contact"] call RPG_fnc_getQuestStatus) isEqualTo "active") then { /* ... */ };
+```
+
+Quests offered by an NPC become `active` by themselves when a player accepts. Ending a quest
+removes its spawned layers and closes its open tasks. Changes that are not allowed do nothing
+and are written to the RPT log. `allowCancel` only controls the Hub button, not quest code.
+
+## Tasks
+
+Tasks appear in the normal Arma logbook and as a marker on the map for all players, including
+those who join later or respawn. They are saved, and players get the usual notifications.
+A quest can have any number of tasks. Use **one task per step**:
+
+```sqf
+[_questId, "find", "Find the contact", "Search the village.", "village_marker", "search"]
+    call RPG_fnc_addQuestTask;
+
+// The step is done, the next one starts:
+[_questId, "find", "succeeded"] call RPG_fnc_setQuestTaskState;
+[_questId, "escort", "Bring them home", "Drive the contact to the base.", [4500, 6700, 0], "move"]
+    call RPG_fnc_addQuestTask;
+```
+
+Move the marker of a task when the step stays the same but the place changes:
+
+```sqf
+[_questId, "find", _newPosition, "They moved to the harbor."] call RPG_fnc_updateQuestTask;
+```
+
+| Server function | Arguments |
+| --- | --- |
+| `RPG_fnc_addQuestTask` | `[questId, taskId, title, description, destination, type]` |
+| `RPG_fnc_updateQuestTask` | `[questId, taskId, destination, description, title]`; `nil` or `""` keeps the old value |
+| `RPG_fnc_setQuestTaskState` | `[questId, taskId, state]` |
+| `RPG_fnc_getQuestTaskState` | `[questId, taskId]`, returns `""` when there is no such task |
+| `RPG_fnc_removeQuestTask` | `[questId, taskId]`, deletes it without a notification |
+
+- **taskId:** any name without colons, unique within the quest.
+- **destination:** a position, an object, a map marker name, or `[]` for no marker. An object only gives
+  its current position; the marker does not follow it.
+- **type:** the icon, for example `move`, `meet`, `talk`, `search`, `attack`, `defend` or
+  `destroy`. Optional.
+- **state:** `assigned` (open), `succeeded`, `failed` or `canceled`.
+
+Task states and the quest status are separate: finishing the last task does not complete the
+quest, so call `RPG_fnc_setQuestStatus` too. When the quest ends, tasks that are still open
+become `succeeded`, `failed` or `canceled` to match. They stay in the logbook until the next
+mission start.
+
+`addQuestTask` ignores tasks that already exist, so an unfinished step can safely run again after a
+restart. Call `updateQuestTask` only from code that runs once, such as dialogue, or it moves the
+marker back.
+
+Players follow one task at a time. When it is done, the game switches to an open one; they can
+pick another in the logbook.
+
+## Steps and loading
+
+`steps.sqf` holds what happens while the quest runs. It starts when the quest becomes `active`
+and is stopped when the quest ends. Finished tasks are its entry points:
+
+```sqf
+params ["_questId", "_doneTasks"];   // _doneTasks is [] when the quest just started
+
+if !("reach" in _doneTasks) then {
+    [_questId, "reach", "Reach the village", "Drive there.", "village_marker", "move"] call RPG_fnc_addQuestTask;
+    [_questId, "main"] call RPG_fnc_waitForQuestSet;
+    [_questId, "reach", "succeeded"] call RPG_fnc_setQuestTaskState;
+};
+if !("contact" in _doneTasks) then {
+    // add the task and the dialogue; the dialogue sets the task to "succeeded"
+    [_questId, "contact"] call RPG_fnc_waitForQuestTask;
+};
+[_questId, "completed"] call RPG_fnc_setQuestStatus;
+```
+
+What happens on loading depends on how the game is loaded:
+
+| | Arma savegame | New mission start with a saved campaign |
+| --- | --- | --- |
+| Scripts | continue where they were, including `waitUntil` | all start from the top |
+| `init.sqf` | not run again | runs in full, for every quest |
+| `steps.sqf` | not run again | runs for active quests, with the finished tasks in `_doneTasks` |
+| Layers | as they were | spawned ones are created new: dead enemies return, also those of finished steps |
+| Status, tasks, checkpoint | as they were | restored |
+
+`_doneTasks` holds every task that is not open, including failed and canceled ones; use
+`RPG_fnc_getQuestTaskState` to tell them apart. An unfinished step runs again from its
+beginning, so keep steps short, and give each one a task. Store anything else a step needs to
+remember with `RPG_fnc_setQuestCheckpoint` and read it from
+`RPG_questCheckpoints getOrDefault [_questId, ["", []]]`.
+
+## Runtime API
+
+For player interaction, put a quest-giver
 NPC in the persistent campaign mission, or create one from the quest's
 `init.sqf` (preferred, so the quest stays self-contained), and register the quests it offers:
 
@@ -122,11 +316,11 @@ are runtime state; registering from `init.sqf` recreates them on every start. Th
 are created when accepted; trigger-bound sets still wait for their own triggers.
 
 A main-mission trigger can start a quest instead by calling the server-only
-function from its activation code:
+status function from its activation code:
 
 ```sqf
 if (isServer) then {
-  ["lurpg_quest_stratis_kh1"] call RPG_fnc_startQuest;
+  ["lurpg_quest_stratis_kh1", "active"] call RPG_fnc_setQuestStatus;
 };
 ```
 
@@ -137,25 +331,12 @@ Other current server APIs:
 ```sqf
 ["rescue_contact", "contact_rescued", [true, 2]] call RPG_fnc_setQuestCheckpoint;
 
-[
-  "rescue_contact_contact",
-  "Find the contact",
-  "Search the village for the informant.",
-  "assigned",
-  [5000, 5000, 0],
-  "campaign",
-  ""
-] call RPG_fnc_setTask;
-
-["rescue_contact_contact"] call RPG_fnc_removeTask;
 ["rescue_contact_found", "Contact found", "The informant is safe."]
   call RPG_fnc_addJournalEntry;
 ["rescue_contact_found"] call RPG_fnc_removeJournalEntry;
 ```
 
-Task states accepted by `RPG_fnc_setTask`: `assigned`, `succeeded`, `failed`,
-and `canceled`. Scopes are `campaign` or `character`; character scope requires
-the owner character ID. Journal entries use the same scopes.
+Journal scopes are `campaign` or `character`; character scope requires the owner character ID.
 
 `RPG_fnc_setQuestCheckpoint` stores `[stageId, data]` for an active quest. Keep
 `data` serializable and small (arrays, strings, numbers, booleans); deep type
@@ -187,8 +368,8 @@ These states are saved, so scripts can wait for them.
 params ["_questId"];
 
 // Reveal the giver only after another quest was completed.
-waitUntil { sleep 5; (RPG_questStates getOrDefault ["intro_quest", ""]) isEqualTo "completed" };
-if ((RPG_questStates getOrDefault [_questId, "available"]) isNotEqualTo "available") exitWith {};
+waitUntil { sleep 5; (["intro_quest"] call RPG_fnc_getQuestStatus) isEqualTo "completed" };
+if (([_questId] call RPG_fnc_getQuestStatus) isNotEqualTo "available") exitWith {};
 
 private _giver = createAgent ["C_man_1", [1234, 5678, 0], [], 0, "NONE"];
 [_giver, [_questId]] call RPG_fnc_registerQuestGiver;
@@ -227,7 +408,7 @@ The generic `RPG_fnc_addDialogueTopic` accepts the same quest ID as an optional
 seventh argument if you prefer not to use the quest wrapper. Quest code should
 register/remove it according to the dialogue stage.
 
-Other uses: create a trigger that calls `RPG_fnc_startQuest` automatically,
+Other uses: create a trigger that starts the quest with `RPG_fnc_setQuestStatus`,
 place a pick-up vehicle that must exist before the quest area is entered, or
 register teachers. An Eden "Export as SQF" file also works as `init.sqf` (it is
 rejected if it contains `selectPlayer`). Objects created here are not tracked or
@@ -235,6 +416,8 @@ cleaned up by the framework. Keep names unique per quest (prefix them with the
 quest ID). See `quest-template\init.sqf`.
 
 ### Resume script
+
+Most quests need only `steps.sqf`. Use a resume script to control which layers come back.
 
 An optional `resume.sqf` is copied into the generated quest folder. On restore,
 the server executes it as:
@@ -253,7 +436,7 @@ spawned trigger sets, which may reset their world state.
 
 ## Failure and cleanup
 
-`RPG_fnc_failQuest` and `RPG_fnc_completeQuest` both clean up the assets returned
+Ending a quest with any status cleans up the assets returned
 by the Eden export for every spawn set tracked by the framework. A failed quest
 also clears its checkpoint and stays `failed`: it cannot be restarted, players
 reload a savegame instead. A quest that fails to start because of a technical

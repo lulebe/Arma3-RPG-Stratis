@@ -83,7 +83,10 @@ and trust quest sources before installing them.
 
 The server stores task and journal records and includes APIs to set/remove
 tasks and add/remove journal entries. Task records are projected into local
-Arma simple tasks and rebuilt from snapshots. The custom Campaign Hub currently
+Arma simple tasks and rebuilt from snapshots; `RPG_fnc_syncTaskPresentation` touches only
+changed tasks and shows the notifications. Quest tasks are stored as `task:<questId>:<taskId>`
+and changed through the functions under "Tasks" in `quest-authoring.md`. Tasks of an ended quest
+stay in the logbook until the next mission start. The custom Campaign Hub currently
 shows overview, quest/task, character, faction, and journal information. Its
 bottom HUD displays health/downed status, First Aid Kits, level, skill points,
 funds, the first active operation, and its first assigned objective. The
@@ -222,6 +225,11 @@ All three open the `RPG_HomeTerminal` dialog on the player's machine:
   vehicles from the terminal on that spot are deleted; anything else there blocks the spawn.
   Spawned vehicles are not saved with the campaign.
 
+Beds use the same registration with the type `bed`, but offer sleep times instead of the
+dialog. Sleeping blacks out all screens, skips the time and randomizes the weather for
+everyone. The time of day and weather are not saved with the campaign. See "Beds" in
+`runtime-api.md`.
+
 Purchasable homes use a 2 m `Sign_Sphere200cm_F` blue sphere and player scroll-wheel action
 with a confirmation dialog. The
 price is shown in the action label and by a nearby 3D label at 8 m, displayed
@@ -231,18 +239,30 @@ become visible map markers and can be selected by clicking within the configured
 fast-travel radius on the open map. The server refuses fast travel while the player is in
 any vehicle seat.
 
-### Boat spawn points
+### Weather
 
-Eden Game Logics that call `RPG_fnc_registerBoatSpawn` keep one boat available each. A single
-server loop (`RPG_fnc_initBoatSpawns`) runs at mission start and every `RPG_boatTickSeconds` (60):
+The mission starts with the Eden weather. Every `RPG_weatherIntervalSeconds` (1 hour) one server
+loop (`RPG_fnc_startWeatherCycle`) picks new random clouds, rain and wind
+(`RPG_fnc_pickWeather`) and moves to them over `RPG_weatherTransitionSeconds` (5 minutes).
+Rain then fades out before the next change. Sleeping sets new weather at once and restarts the
+interval. Rain and wind need Manual Control in Eden's environment attributes; otherwise the
+engine may override them.
 
-- Boats from spawn points are deleted when nobody alive is on board, no player is closer than
-  `RPG_boatKeepDistance` (30 m), and they are destroyed or more than `RPG_boatSpawnRadius` (7 m)
-  from their own spawn point.
-- A spawn point with no boat within that radius then gets a new one, with empty cargo.
+### Vehicle spawn points
 
-Boats from quests or other scripts are never deleted, but they block a spawn point they are
-parked on. Boats are not saved with the campaign. Driving a boat needs no skill.
+Eden Game Logics that call `RPG_fnc_registerVehicleSpawn` keep one vehicle available each,
+picked at random from their class list. A single server loop (`RPG_fnc_initVehicleSpawns`)
+runs at mission start and every `RPG_vehicleSpawnTickSeconds` (60):
+
+- Vehicles from spawn points are deleted when nobody alive is on board, no player is closer than
+  `RPG_vehicleKeepDistance` (100 m), and they are destroyed or more than `RPG_vehicleSpawnRadius`
+  (7 m) from their own spawn point. There is no extra waiting time. Drones count as empty when
+  no player is connected to them.
+- A spawn point with no vehicle within that radius then gets a new one, with empty cargo.
+
+Vehicles from quests, homes or other scripts are never deleted by this loop, but they block a
+spawn point they are parked on. Spawned vehicles are not saved with the campaign. The normal
+seat skills apply; driving a boat needs none.
 
 ### Interaction system
 

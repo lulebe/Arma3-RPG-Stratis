@@ -134,13 +134,16 @@ if (Test-Path -LiteralPath $questSourceDirectory) {
                 }
                 $spawnLayerNames += $layerName
 
-                $layerWhitelistCheck = '(?m)"' + [regex]::Escape($layerName) + '"\s+in\s+_layerWhiteList\b'
-                if ($questScript -notmatch $layerWhitelistCheck) {
+                $layerWhitelistCheck = '"(' + [regex]::Escape($layerName) + ')"\s+in\s+_layerWhiteList\b'
+                $layerMatch = [regex]::Match($questScript, $layerWhitelistCheck, 'IgnoreCase')
+                if (-not $layerMatch.Success) {
                     throw "$manifestPath`: layer '$layerName' was not found in the Eden export's layer whitelist checks."
                 }
+                # The export compares names case-sensitively, so use its spelling.
+                $layerName = $layerMatch.Groups[1].Value
 
                 $triggerName = [string]$spawnSet.trigger
-                if (-not [string]::IsNullOrEmpty($triggerName)) {
+                if ($triggerName -notin @("", "manual")) {
                     $triggerPrefix = "RPG_quest_${id}_"
                     if ($triggerName -notmatch ('^' + [regex]::Escape($triggerPrefix) + '[A-Za-z0-9_]+$')) {
                         throw "$manifestPath`: trigger variables must start with '$triggerPrefix' to avoid cross-quest name collisions."
@@ -158,6 +161,18 @@ if (Test-Path -LiteralPath $questSourceDirectory) {
                     Trigger = $triggerName
                 }
             }
+
+            # Anything outside the declared layers never spawns, which is easy to miss in Eden.
+            $exportedLayers = [regex]::Matches($questScript, '"([^"]+)"\s+in\s+_layerWhiteList\b', 'IgnoreCase') |
+                ForEach-Object { $_.Groups[1].Value } | Sort-Object -Unique
+            foreach ($exportedLayer in $exportedLayers) {
+                if ($spawnLayerNames -notcontains $exportedLayer) {
+                    Write-Warning "$manifestPath`: Eden layer '$exportedLayer' has no spawn set and will never spawn."
+                }
+            }
+            if ($questScript -match 'if\s*\(_layerRoot\)') {
+                Write-Warning "$scriptPath`: some Eden objects are not in any layer and will never spawn."
+            }
         }
         else {
             $spawnSets += [pscustomobject]@{
@@ -167,7 +182,7 @@ if (Test-Path -LiteralPath $questSourceDirectory) {
             }
         }
 
-        if (@($spawnSets | Where-Object { $_.Trigger -ne "" }).Count -gt 0 -and
+        if (@($spawnSets | Where-Object { $_.Trigger -notin @("", "manual") }).Count -gt 0 -and
             @($spawnSets | Where-Object { $_.Trigger -eq "" }).Count -eq 0) {
             throw "$manifestPath`: trigger-bound spawn sets require at least one start-layer spawn set containing their trigger."
         }
@@ -208,6 +223,11 @@ if (Test-Path -LiteralPath $questSourceDirectory) {
             }
             $initScriptToBuild = $initScriptPath
         }
+        $stepsScriptPath = Join-Path $directory.FullName "steps.sqf"
+        $stepsScriptToBuild = ""
+        if (Test-Path -LiteralPath $stepsScriptPath -PathType Leaf) {
+            $stepsScriptToBuild = $stepsScriptPath
+        }
         $resumeScriptToBuild = ""
         if (Test-Path -LiteralPath $resumeScriptPath -PathType Leaf) {
             $resumeScriptToBuild = $resumeScriptPath
@@ -234,6 +254,7 @@ if (Test-Path -LiteralPath $questSourceDirectory) {
             ScriptPath     = $scriptPath
             ResumeScriptPath = $resumeScriptToBuild
             InitScriptPath = $initScriptToBuild
+            StepsScriptPath = $stepsScriptToBuild
         }
     }
 }
@@ -299,6 +320,9 @@ foreach ($quest in $quests) {
     if ($quest.ResumeScriptPath -ne "") {
         Copy-Item -LiteralPath $quest.ResumeScriptPath -Destination (Join-Path $questOutputDirectory "resume.sqf") -Force
     }
+    if ($quest.StepsScriptPath -ne "") {
+        Copy-Item -LiteralPath $quest.StepsScriptPath -Destination (Join-Path $questOutputDirectory "steps.sqf") -Force
+    }
             if ($quest.InitScriptPath -ne "") {
                 Copy-Item -LiteralPath $quest.InitScriptPath -Destination (Join-Path $questOutputDirectory "init.sqf") -Force
             }
@@ -329,11 +353,15 @@ for ($index = 0; $index -lt $quests.Count; $index++) {
     if ($quest.InitScriptPath -ne "") {
         $initPath = "rpg\generated\quests\$($quest.Id)\init.sqf"
     }
+    $stepsPath = ""
+    if ($quest.StepsScriptPath -ne "") {
+        $stepsPath = "rpg\generated\quests\$($quest.Id)\steps.sqf"
+    }
     $allowCancelLiteral = "false"
     if ($quest.AllowCancel) {
         $allowCancelLiteral = "true"
     }
-    $questLine = '    [{0}, {1}, [{2}], {3}, {4}, {5}, {6}, {7}, [{8}], {9}, {10}, {11}, {12}]' -f `
+    $questLine = '    [{0}, {1}, [{2}], {3}, {4}, {5}, {6}, {7}, [{8}], {9}, {10}, {11}, {12}, {13}]' -f `
         (ConvertTo-SqfString $quest.Id), `
         (ConvertTo-SqfString $quest.Name), `
         $sqfRequirements, `
@@ -346,7 +374,8 @@ for ($index = 0; $index -lt $quests.Count; $index++) {
         (ConvertTo-SqfString $resumePath), `
         (ConvertTo-SqfString $quest.Briefing), `
         (ConvertTo-SqfString $initPath), `
-        $allowCancelLiteral
+        $allowCancelLiteral, `
+        (ConvertTo-SqfString $stepsPath)
 
     if ($index -lt $quests.Count - 1) {
         $questLine += ","

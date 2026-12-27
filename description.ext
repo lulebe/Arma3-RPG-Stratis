@@ -1226,6 +1226,52 @@ class RPG_HomeTerminal
     };
 };
 
+class RPG_SleepScreen
+{
+    idd = 9600;
+    movingEnable = 0;
+    enableSimulation = 1;
+    // Swallows every key, including Esc. The screen closes itself.
+    onKeyDown = "true";
+
+    class controls
+    {
+        class SleepBackdrop: RPG_RscText
+        {
+            idc = -1;
+            x = safezoneXAbs;
+            y = safezoneY;
+            w = safezoneWAbs;
+            h = safezoneH;
+            colorBackground[] = {0, 0, 0, 1};
+        };
+        class SleepTitle: RPG_RscText
+        {
+            idc = 9601;
+            x = safezoneX;
+            y = safezoneY + safezoneH * 0.40;
+            w = safezoneW;
+            h = safezoneH * 0.07;
+            style = 2;
+            sizeEx = 0.07;
+            text = "Sleeping until";
+        };
+        class SleepTime: RPG_RscText
+        {
+            idc = 9602;
+            x = safezoneX;
+            y = safezoneY + safezoneH * 0.47;
+            w = safezoneW;
+            h = safezoneH * 0.13;
+            style = 2;
+            sizeEx = 0.14;
+            font = "RobotoCondensedBold";
+            colorText[] = {0.95, 0.68, 0.27, 1};
+            text = "";
+        };
+    };
+};
+
 class RPG_InteractMenu
 {
     idd = 8460;
@@ -1289,6 +1335,10 @@ class CfgFunctions
             class registerQuestGiver {};
             class questStartResult {};
             class spawnQuestSet {};
+            class waitForQuestSet {};
+            class runQuestSteps {};
+            class stopQuestSteps {};
+            class waitForQuestTask {};
             class cleanupQuest {};
             class activateQuestTrigger {};
             class bindQuestTriggers {};
@@ -1376,13 +1426,26 @@ class CfgFunctions
             class getAmmoPrice {};
             class requestHomeAmmo {};
             class requestHomeVehicle {};
-            class registerBoatSpawn {};
-            class initBoatSpawns {};
+            class sleepAtHome {};
+            class showSleepScreen {};
+            class pickWeather {};
+            class startWeatherCycle {};
+            class registerVehicleSpawn {};
+            class initVehicleSpawns {};
             class addHomeScrollAction {};
             class removeHomeScrollAction {};
             class setQuestCheckpoint {};
             class setTask {};
             class removeTask {};
+            class setQuestStatus {};
+            class getQuestStatus {};
+            class addQuestTask {};
+            class updateQuestTask {};
+            class setQuestTaskState {};
+            class getQuestTaskState {};
+            class removeQuestTask {};
+            class closeQuestTasks {};
+            class getTaskDestination {};
             class addJournalEntry {};
             class removeJournalEntry {};
             class setFactionReputation {};
@@ -1403,6 +1466,7 @@ class CfgFunctions
             class startDialogue {};
             class dialogueSay {};
             class dialogueAsk {};
+            class dialogueTree {};
             class endDialogue {};
             class dialogueBroadcast {};
             class dialogueChoose {};
@@ -1519,6 +1583,10 @@ class CfgRemoteExec
         class RPG_fnc_requestHomeVehicle
         {
             allowedTargets = 2;
+        };
+        class RPG_fnc_showSleepScreen
+        {
+            allowedTargets = 0;
         };
         class RPG_fnc_addHomeScrollAction
         {

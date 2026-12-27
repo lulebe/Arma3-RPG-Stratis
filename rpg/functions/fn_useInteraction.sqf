@@ -29,6 +29,7 @@ private _width = safezoneW * 0.22;
 private _left = safezoneX + safezoneW * 0.5 - _width / 2;
 
 private _title = _display displayCtrl 9300;
+_title ctrlSetText (_target getVariable ["RPG_interactionTitle", "Interact"]);
 _title ctrlSetPosition [_left, _top, _width, _titleHeight];
 _title ctrlCommit 0;
 _list ctrlSetPosition [_left, _top + _titleHeight, _width, _listHeight];

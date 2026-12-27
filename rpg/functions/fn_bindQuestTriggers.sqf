@@ -9,7 +9,7 @@ private _spawnSets = (RPG_questDefinitions select _definitionIndex) select 8;
 private _triggerNames = [];
 {
     private _triggerName = _x select 2;
-    if (_triggerName isNotEqualTo "" && {!(_triggerName in _triggerNames)}) then {
+    if (!(_triggerName in ["", "manual"]) && {!(_triggerName in _triggerNames)}) then {
         _triggerNames pushBack _triggerName;
     };
 } forEach _spawnSets;

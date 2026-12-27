@@ -85,8 +85,10 @@ RPG_homes = createHashMapFromArray (_snapshot select 12);
 RPG_ownedHomes = createHashMapFromArray (_snapshot select 13);
 
 private _taskIdsToRemove = (keys RPG_taskRecords) select {
-    private _taskId = _x;
-    (RPG_taskRecords get _taskId) param [2, ""] isNotEqualTo "assigned"
+    // Finished steps of a running quest stay, so its init.sqf does not add them again.
+    private _questId = (_x splitString ":") param [1, ""];
+    ((RPG_taskRecords get _x) param [2, ""]) isNotEqualTo "assigned" &&
+    {(RPG_questStates getOrDefault [_questId, "available"]) isNotEqualTo "active"}
 };
 {
     RPG_taskRecords deleteAt _x;

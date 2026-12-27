@@ -45,6 +45,7 @@ if (!isServer) exitWith {};
                 _bindResult select 1
             ];
         };
+        [_questId] call RPG_fnc_runQuestSteps;
         [] call RPG_fnc_markCampaignDirty;
     };
 } forEach RPG_questDefinitions;

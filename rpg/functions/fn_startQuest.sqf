@@ -83,5 +83,6 @@ if !(_bindResult select 0) exitWith {
     [false, format ["Quest '%1' could not bind trigger '%2'.", _name, _bindResult select 1]]
 };
 
+[_id] call RPG_fnc_runQuestSteps;
 [] call RPG_fnc_markCampaignDirty;
 [true, format ["Quest '%1' started.", _name]]

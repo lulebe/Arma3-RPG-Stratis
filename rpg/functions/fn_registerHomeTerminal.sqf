@@ -1,4 +1,4 @@
-// Server: links a terminal object to one home.
+// Server: links a terminal object or bed to one home.
 // Explicit: [this, "home_alpha", "vehicles"] call RPG_fnc_registerHomeTerminal
 // Convention: [this, "", "vehicles"] where vehicleVarName is home_alpha_vehicles.
 params [["_terminal", objNull], ["_homeId", ""], ["_terminalType", ""]];
@@ -25,7 +25,7 @@ if (isNil "RPG_homeTerminals" || {isNil "RPG_ownedHomes"}) exitWith {
 
 private _variableName = vehicleVarName _terminal;
 if (_homeId isEqualTo "" && {_variableName isNotEqualTo ""}) then {
-    private _suffixes = ["_vehicles", "_gear", "_ammo"];
+    private _suffixes = ["_vehicles", "_gear", "_ammo", "_bed"];
     {
         if (_variableName find (format ["%1", _x]) == (count _variableName - count _x)) then {
             _homeId = _variableName select [0, count _variableName - count _x];
@@ -34,13 +34,14 @@ if (_homeId isEqualTo "" && {_variableName isNotEqualTo ""}) then {
 };
 
 if (_terminalType isEqualTo "" && {_variableName isNotEqualTo ""}) then {
+    if (_variableName find "_bed" >= 0) then {_terminalType = "bed"};
     if (_variableName find "_vehicles" >= 0) then {_terminalType = "vehicles"};
     if (_variableName find "_gear" >= 0) then {_terminalType = "gear"};
     if (_variableName find "_ammo" >= 0) then {_terminalType = "ammo"};
 };
 
-if (!(_terminalType in ["vehicles", "gear", "ammo"])) exitWith {
-    [false, "Terminal type must be vehicles, gear or ammo."]
+if (!(_terminalType in ["vehicles", "gear", "ammo", "bed"])) exitWith {
+    [false, "Terminal type must be vehicles, gear, ammo or bed."]
 };
 if (_homeId isEqualTo "") exitWith {[false, "A home ID is required."]};
 

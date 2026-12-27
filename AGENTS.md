@@ -58,7 +58,7 @@ mission.sqm                  Eden mission; one playable slot with RPG_characterI
 rpg\config.sqf               All tuning constants and RPG_skillDefinitions.
 rpg\functions\fn_*.sqf       Runtime functions, called as RPG_fnc_<name>.
 rpg\generated\               BUILD OUTPUT (questRegistry.sqf and copied quests). Never edit.
-quests\<id>\                 Authored quests: quest.json, quest.sqf, optional init.sqf, resume.sqf, audio\ (voice files).
+quests\<id>\                 Authored quests: quest.json, quest.sqf, optional init.sqf, steps.sqf, resume.sqf, audio\ (voice files).
 quest-template\              Starting files for a new quest.
 L_ambiDrive\                 Third-party ambient road traffic by LAxemann (github.com/LAxemann/L_ambiDrive); config in L_ambiDrive\config.sqf. Do not modify beyond config.
 docs\                        systems-overview.md, runtime-api.md, quest-authoring.md.
@@ -89,7 +89,7 @@ briefing, requires, minProgress, progressReward, xpReward, moneyReward,
 spawnSets). `quest.sqf` is the Eden export. The builder emits
 `rpg\generated\questRegistry.sqf`, an array of positional records:
 `[id, name, requires, minProgress, progressReward, xp, money, scriptPath,
-spawnSets, resumePath, briefing, initPath, allowCancel]`. **If you change the record shape,
+spawnSets, resumePath, briefing, initPath, allowCancel, stepsPath]`. **If you change the record shape,
 update the builder and every `select N` consumer** (`fn_startQuest`,
 `fn_spawnQuestSet`, `fn_bindQuestTriggers`, `fn_activateQuestTrigger`,
 `fn_resumeActiveQuests`, `fn_runQuestInitScripts`, `fn_registerQuestGiver`,
@@ -99,7 +99,8 @@ client code).
 Eden **layer name string** from the export whitelist check (e.g. `"bootstrap"`,
 `"[def] main"`). An empty `trigger`
 spawns when the quest starts; a named trigger (placed in the bootstrap layer)
-spawns that set when a player enters it. The export is called with a named
+spawns that set when a player enters it; `"manual"`
+sets spawn only through `RPG_fnc_spawnQuestSet` (`RPG_fnc_waitForQuestSet` waits for any set). The export is called with a named
 layer whitelist, which is how the runtime spawns one Eden layer at a time. Do not put
 player units in a quest export (`selectPlayer` is rejected).
 
@@ -108,7 +109,10 @@ player units in a quest export (`selectPlayer` is rejected).
 stay in `RPG_questStates`, are saved, and the quest cannot be offered or started
 again. A quest is canceled by declining its offer or from the Campaign Hub.
 Runtime civilian quests are the exception: their records are deleted when they end. Server-only: `RPG_fnc_startQuest`, `cancelQuestOffer`,
-`completeQuest`, `failQuest`. Quests are offered by explicitly attached object topics
+`completeQuest`, `failQuest`; quest code uses `RPG_fnc_setQuestStatus` / `getQuestStatus`, which wrap them.
+Quest tasks use `RPG_fnc_addQuestTask` / `updateQuestTask` / `setQuestTaskState` (records in `RPG_taskRecords`,
+key `task:<questId>:<taskId>`); replace records, never mutate them in place, because the client
+compares them. Quests are offered by explicitly attached object topics
 (`RPG_fnc_registerQuestGiver` or `RPG_fnc_addQuestOfferTopic` -> `dialogueQuestOffer`
 -> `startQuest`) or may be started by quest author code in `init.sqf`. In-progress
 and final quest dialogue use `RPG_fnc_addQuestDialogueTopic`; quest code adds and
@@ -119,6 +123,10 @@ Rewards always go to all online players with a character ID (no reward policy).
 after saved active quests are restored, in its own scheduled thread with
 `params ["_questId"]`. It attaches quest-offer topics to NPCs, creates a trigger, or waits on other
 quests. It must be idempotent (check `RPG_questStates`).
+
+**steps.sqf (optional, per quest).** The running quest's logic. `RPG_fnc_runQuestSteps` spawns it with
+`[_questId, _doneTasks]` when the quest starts (`[]`) and when a mission start restores it (IDs of
+finished tasks). `RPG_fnc_stopQuestSteps` terminates it when the quest ends.
 
 **Persistence and sync.** The server owns campaign state (quest states,
 checkpoints, tasks, journal, faction reputation, character records, transaction
@@ -150,7 +158,7 @@ document's quest ID). Do not add new `addAction` scroll-menu entries for NPCs.
 
 **Dialogue.** NPCs get topics via `RPG_fnc_addDialogueTopic` (runtime-only,
 re-registered from quest `init.sqf`); handlers are scheduled server scripts using
-`RPG_fnc_dialogueSay` / `dialogueAsk` / `endDialogue`. Session state is a hashmap
+`RPG_fnc_dialogueSay` / `dialogueAsk` / `endDialogue`, or a node list run by `RPG_fnc_dialogueTree`. Session state is a hashmap
 on NPC and player (`RPG_dialogueSession`); the server broadcasts UI events to
 `RPG_fnc_dialogueClientEvent` (initiator: `RPG_DialogueMenu` dialog; others: HUD
 subtitles; voice via `playSound3D`, files from `quests\<id>\audio\`). Both parties
@@ -167,9 +175,14 @@ kill a player outright; only the bleedout timer does), a First Aid Kit
 revives (self or teammate), and health regenerates slowly. Tunables are in
 `rpg\config.sqf`.
 
-**Boat spawn points.** Eden Game Logics call `RPG_fnc_registerBoatSpawn`, which only records
-them, so it is safe before the config loads. One server loop in `RPG_fnc_initBoatSpawns`
-removes left-behind boats and refills the points.
+**Weather.** One server loop (`RPG_fnc_startWeatherCycle`) changes the weather gradually every hour;
+sleeping restarts it. The engine runs only one scripted fog or cloud change at a time, so do not
+overlap `setFog` and `setOvercast` transitions.
+
+**Vehicle spawn points.** Eden Game Logics call `RPG_fnc_registerVehicleSpawn` with an array of
+vehicle classes (land, air or boats). It only records them, so it is safe before the config
+loads. One server loop in `RPG_fnc_initVehicleSpawns` removes left-behind vehicles and refills
+the points.
 
 **UI.** `description.ext` defines the Campaign Hub dialog (Overview, Operations,
 Character pages) and a compact bottom-anchored HUD. User feedback has been
@@ -220,7 +233,7 @@ Implemented: build system, quest lifecycle, spawn sets/triggers, quest givers,
 per-quest init scripts, persistence/JIP sync, tasks/journal, XP/levels/skills,
 money, skill teachers, Hub and HUD, medical, ambient civilians, civilian runtime
 quests and markers, campaign-wide vehicle/gear merchant unlocks, and purchasable
-homes with map markers, fast travel, and gear, ammo and vehicle terminals.
+homes with map markers, fast travel, gear, ammo and vehicle terminals, and beds that skip time.
 
 Not yet built: saved loadouts, vehicle ownership/persistence, faction effects and money
 transfer UI. Unlocked items are free to take from a home, with no cost per use; ammunition
@@ -232,7 +245,7 @@ slot needs its own `RPG_characterId`.
 Needs in-game validation: `HandleDamage` blocking lethal hits (incl. vehicle
 explosions and moving downed players out of vehicles), revive in hosted MP, respawn, seat/weapon gating, JIP actions, money RPCs, civilian
 agent `moveTo` behaviour and marker attachment, the dialogue window/subtitles,
-home terminals (dialog, gear swaps, kept and removed ammunition, vehicle spawning), boat spawn points, the level-up notice,
+home terminals (dialog, gear swaps, kept and removed ammunition, vehicle spawning), gradual weather changes, steps.sqf restore and termination, quest tasks (logbook, marker moves, notifications, respawn), beds (sleep screen, time skip and weather sync, fog density), vehicle spawn points, the level-up notice,
 `disableAI`/`allowDamage` on dialogue NPCs (incl. agents), `playSound3D` of
 mission files, and `CfgRemoteExec` target 0 on a hosted server.
 

@@ -67,13 +67,38 @@ RPG_homeMarkerColor = "#(0.28,0.77,0.27,1.00)";
 RPG_homeMarkerHoverColor = "#(0.70,0.54,0.12,1.00)";
 RPG_homeVehicleClearRadius = 7;
 
-// Boat spawn points (server).
-RPG_boatTickSeconds = 60;
-// Any boat within this distance of a spawn point blocks it, and an empty boat farther away is removed.
-RPG_boatSpawnRadius = 7;
-// No boat is removed while a player is closer than this.
-RPG_boatKeepDistance = 30;
-RPG_boatClasses = ["C_Boat_Civil_01_F", "C_Rubberboat"];
+// Home beds. Records: [hour, menu label, time on the sleep screen, chance of valley fog].
+RPG_sleepOptions = [
+    [8, "Next morning, 8 AM", "8:00 AM", 0.3],
+    [16, "Afternoon, 4 PM", "4:00 PM", 0],
+    [0, "Midnight, 12 AM", "12:00 AM", 0]
+];
+RPG_sleepFadeSeconds = 2;
+RPG_sleepHoldSeconds = 5;
+// Fog density at sea level, [minimum, maximum] of 0 to 1. It thins out with height by the decay
+// value, so it stays in the valleys: about half is left at 28 m and a tenth at 92 m.
+RPG_sleepFogDensity = [0.12, 0.25];
+RPG_sleepFogDecay = 0.025;
+// Keep this below RPG_weatherIntervalSeconds: the engine runs only one fog or cloud change at a time.
+RPG_sleepFogLiftSeconds = 3000;
+
+// Weather. Every interval it slowly changes to new random values; sleeping restarts the interval.
+RPG_weatherIntervalSeconds = 3600;
+// Short on purpose: visible clouds lag well behind the set transition time.
+RPG_weatherTransitionSeconds = 300;
+// Rain is only possible above this overcast value (the engine needs at least 0.5).
+RPG_weatherRainOvercast = 0.6;
+RPG_weatherRainChance = 0.5;
+RPG_weatherRainMax = 0.6;
+// Metres per second.
+RPG_weatherWindMax = 6;
+
+// Vehicle spawn points (server).
+RPG_vehicleSpawnTickSeconds = 60;
+// Any vehicle within this distance of a spawn point blocks it, and an empty vehicle farther away is removed.
+RPG_vehicleSpawnRadius = 7;
+// No vehicle is removed while a player is closer than this.
+RPG_vehicleKeepDistance = 100;
 
 // Home ammunition terminal. Magazines for the equipped weapons are added to this stock automatically.
 // Records: [categoryId, label, magazine classes].

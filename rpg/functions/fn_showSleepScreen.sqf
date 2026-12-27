@@ -23,7 +23,10 @@ if (remoteExecutedOwner > 0 && {remoteExecutedOwner isNotEqualTo 2}) exitWith {}
         _x ctrlSetFade 0;
         _x ctrlCommit RPG_sleepFadeSeconds;
     } forEach _controls;
-    sleep (RPG_sleepFadeSeconds + RPG_sleepHoldSeconds);
+    sleep (RPG_sleepFadeSeconds + RPG_sleepHoldSeconds - 1);
+    // Redraws the clouds to match the new weather. It can freeze briefly, so do it while black.
+    simulWeatherSync;
+    sleep 1;
 
     {
         _x ctrlSetFade 1;

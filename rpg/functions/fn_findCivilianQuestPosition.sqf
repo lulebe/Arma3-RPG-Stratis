@@ -29,6 +29,7 @@ for "_i" from 1 to 24 do {
     if (
         _outsideHouse &&
         {!surfaceIsWater _candidate} &&
+        {(RPG_civilianNoSpawnMarkers findIf {_candidate inArea _x}) < 0} &&
         {_candidate distance2D _civilian >= _minimumDistance} &&
         {(_players findIf {(_x distance2D _candidate) < 25}) < 0} &&
         {(RPG_civilians findIf {alive _x && {(_x distance2D _candidate) < 15}}) < 0}

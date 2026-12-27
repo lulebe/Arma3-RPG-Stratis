@@ -1,0 +1,19 @@
+{
+  "id": "lurpg_quest_stratis_cleartempest",
+  "name": "Clear Camp Tempest",
+  "briefing": "Kill all the enemies.",
+  "requires": [],
+  "minProgress": 0,
+  "progressReward": 1,
+  "xpReward": 100,
+  "moneyReward": 1000,
+  "allowCancel": false,
+  "spawnSets": [
+    { "id": "bootstrap", "layer": "bootstrap", "trigger": "" },
+    {
+      "id": "main",
+      "layer": "main",
+      "trigger": "RPG_quest_lurpg_quest_stratis_cleartempest_main"
+    }
+  ]
+}

@@ -264,8 +264,9 @@ and put this in its init field:
 Once the home is owned, any player can hold the "Sleep" action and pick a time from
 `RPG_sleepOptions`: 8 AM, 4 PM or midnight. It always skips to the next time the clock
 shows that hour. All players see a black sleep screen while the server skips the time and
-picks random clouds, rain and wind. Sleeping until 8 AM has a 30% chance of
-low valley fog that lifts within an hour. Players cannot be hurt or move meanwhile.
+picks random clouds, rain and wind. Each option has its own chance of low valley fog, which
+lifts within an hour, and of moody clouds: 60% and 70% at 8 AM, 10% and 50% at 4 PM, 25% and
+50% at midnight. Rain only comes with heavy clouds. Players cannot be hurt or move meanwhile.
 
 Sleeping is refused while any player is downed, in a conversation, or in a moving or flying
 vehicle. Tuning is in the `RPG_sleep*` values in `rpg\config.sqf`. Server handler:

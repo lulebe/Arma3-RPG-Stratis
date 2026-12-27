@@ -1347,6 +1347,8 @@ class CfgFunctions
             class initCivilians {};
             class spawnCivilian {};
             class findCivilianSpawn {};
+            class populateCivilians {};
+            class getCivilianCenters {};
             class updateCivilians {};
             class persistCivilian {};
             class endCivilianPersistence {};

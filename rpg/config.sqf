@@ -1,10 +1,9 @@
 RPG_interactDistance = 3;
-// How long the interact key must be held, in seconds.
 RPG_interactHoldSeconds = 0.25;
 RPG_stateSchemaVersion = 8;
 RPG_saveDebounceSeconds = 2;
 RPG_xpPerLevel = 100;
-RPG_levelUpNoticeSeconds = 6;
+RPG_levelUpNoticeSeconds = 4;
 RPG_nonExplosiveDamageMultiplier = 0.08;
 RPG_nonExplosiveDamageIncrementCap = 0.08;
 RPG_explosiveDamageMultiplier = 0.05;
@@ -31,11 +30,28 @@ RPG_smallDroneClasses = ["UAV_01_base_F", "UAV_06_base_F"];
 // Ambient civilians (server).
 RPG_civilianEnabled = true;
 RPG_civilianMaxCount = 20;
+// Eden area markers whose variable name starts with this (lower case) keep civilians out.
+RPG_civilianNoSpawnPrefix = "civ_block";
+// Removal and wandering run every RPG_civilianTickSeconds, spawning every RPG_civilianSpawnTickSeconds.
 RPG_civilianTickSeconds = 4;
-RPG_civilianSpawnMinDistance = 100;
+RPG_civilianSpawnTickSeconds = 1;
+// Civilians per spawn pass while fewer than half of the wanted number are around; otherwise 1.
+RPG_civilianSpawnBurst = 4;
+// Wanted civilians per building in spawn range, up to RPG_civilianMaxCount.
+RPG_civilianPerBuilding = 0.5;
+// Farthest a civilian spawns from the outside of a building.
+RPG_civilianBuildingDistance = 15;
+// Spawning is centred this far ahead of a moving player.
+RPG_civilianLookAheadSeconds = 8;
+// Keep this at or below RPG_civilianDespawnDistance - RPG_civilianSpawnMaxDistance, or civilians
+// ahead are removed when the player brakes.
+RPG_civilianLookAheadMaxDistance = 150;
+RPG_civilianSpawnMinDistance = 60;
+// Closer than this, civilians only spawn where no player can see them.
+RPG_civilianSpawnHiddenDistance = 200;
 RPG_civilianSpawnMaxDistance = 300;
 RPG_civilianDespawnDistance = 450;
-RPG_civilianWanderChance = 0.6;
+RPG_civilianWanderChance = 0.5;
 RPG_civilianWanderRadius = 150;
 RPG_civilianWaitMin = 8;
 RPG_civilianWaitMax = 40;
@@ -67,11 +83,12 @@ RPG_homeMarkerColor = "#(0.28,0.77,0.27,1.00)";
 RPG_homeMarkerHoverColor = "#(0.70,0.54,0.12,1.00)";
 RPG_homeVehicleClearRadius = 7;
 
-// Home beds. Records: [hour, menu label, time on the sleep screen, chance of valley fog].
+// Home beds. Records: [hour, menu label, time on the sleep screen, chance of valley fog,
+// chance of moody clouds].
 RPG_sleepOptions = [
-    [8, "Next morning, 8 AM", "8:00 AM", 0.3],
-    [16, "Afternoon, 4 PM", "4:00 PM", 0],
-    [0, "Midnight, 12 AM", "12:00 AM", 0]
+    [8, "Next morning, 8 AM", "8:00 AM", 0.6, 0.7],
+    [16, "Afternoon, 4 PM", "4:00 PM", 0.1, 0.5],
+    [0, "Midnight, 12 AM", "12:00 AM", 0.25, 0.5]
 ];
 RPG_sleepFadeSeconds = 2;
 RPG_sleepHoldSeconds = 5;
@@ -86,9 +103,17 @@ RPG_sleepFogLiftSeconds = 3000;
 RPG_weatherIntervalSeconds = 3600;
 // Short on purpose: visible clouds lag well behind the set transition time.
 RPG_weatherTransitionSeconds = 300;
-// Rain is only possible above this overcast value (the engine needs at least 0.5).
-RPG_weatherRainOvercast = 0.6;
-RPG_weatherRainChance = 0.5;
+// Clouds, [minimum, maximum] of 0 (blue sky) to 1 (storm). Weather is either fair or moody, and
+// only moody weather can bring rain, always with the heavier rain clouds.
+RPG_weatherFairOvercast = [0, 0.5];
+RPG_weatherMoodyOvercast = [0.65, 0.85];
+RPG_weatherRainOvercast = [0.85, 1];
+// Chance of moody weather at the hourly change. Beds have their own chance in RPG_sleepOptions.
+RPG_weatherMoodyChance = 0.5;
+// Chance that moody weather brings rain.
+RPG_weatherRainChance = 0.4;
+// During play, rain waits until the clouds have grown to this value (the engine needs about 0.7).
+RPG_weatherRainStartOvercast = 0.8;
 RPG_weatherRainMax = 0.6;
 // Metres per second.
 RPG_weatherWindMax = 6;

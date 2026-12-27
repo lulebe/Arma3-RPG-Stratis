@@ -248,9 +248,12 @@ any vehicle seat.
 The mission starts with the Eden weather. Every `RPG_weatherIntervalSeconds` (1 hour) one server
 loop (`RPG_fnc_startWeatherCycle`) picks new random clouds, rain and wind
 (`RPG_fnc_pickWeather`) and moves to them over `RPG_weatherTransitionSeconds` (5 minutes).
-Rain then fades out before the next change. Sleeping sets new weather at once and restarts the
-interval. Rain and wind need Manual Control in Eden's environment attributes; otherwise the
-engine may override them.
+Weather is either fair or moody, and only moody weather can bring rain. Visible clouds need much
+longer than the set time, so rain starts only once `overcast` reaches
+`RPG_weatherRainStartOvercast`, and fades out before the next change. Sleeping sets new weather
+at once and restarts the interval. It skips back a day and forward again, because clouds only
+reliably follow a change that runs during skipped time. Rain and wind need Manual Override in
+Eden's environment attributes; otherwise the engine may override them.
 
 ### Vehicle spawn points
 
@@ -303,14 +306,28 @@ The server keeps a small population of ambient civilians around players
 (`RPG_fnc_initCivilians`, started from `initServer.sqf`; settings live in the
 "Ambient civilians" block of `rpg\config.sqf`).
 
+- Distances are measured from a point ahead of a moving player
+  (`RPG_civilianLookAheadSeconds`, `RPG_fnc_getCivilianCenters`), so a town fills
+  before a driver arrives and civilians behind are removed sooner.
 - Every `RPG_civilianTickSeconds` the server removes civilians farther than
-  `RPG_civilianDespawnDistance` from every player, then spawns up to 2 new ones
-  while below `RPG_civilianMaxCount`.
-- Spawn spots are outside a house, preferably near a nearby road, between
-  `RPG_civilianSpawnMinDistance` and `RPG_civilianSpawnMaxDistance` from a
-  random player. Candidates inside the building footprint or on the road are
+  `RPG_civilianDespawnDistance` from every such point.
+- Every `RPG_civilianSpawnTickSeconds` `RPG_fnc_populateCivilians` spawns around the
+  player with the fewest civilians: up to `RPG_civilianSpawnBurst` at once while fewer
+  than half of the wanted number are there, otherwise one. The wanted number is
+  `RPG_civilianPerBuilding` per building in range, up to `RPG_civilianMaxCount`. If that
+  limit is reached, civilians outside every player's spawn range are removed to make room.
+  The limit is shared by all players.
+- Spawn spots are within `RPG_civilianBuildingDistance` of a building's outside,
+  preferably beside a road, up to `RPG_civilianSpawnMaxDistance` from the point ahead and
+  at least `RPG_civilianSpawnMinDistance` from every player. Closer than
+  `RPG_civilianSpawnHiddenDistance` they must be out of sight. Candidates inside the building footprint or on the road are
   rejected; road candidates are offset perpendicular to the road segment.
-- About `RPG_civilianWanderChance` (60%) walk between nearby houses, pause
+- **No-spawn areas:** place a rectangle or ellipse area marker in Eden and start its
+  variable name with `civ_block` (`civ_block_1`, `civ_block_2`, ...). Civilians do not
+  spawn there or pick it as a walking target, though a path may cross it. Civilian quests
+  do not use positions there and `L_ambiDrive` spawns no traffic there, but its cars may
+  drive through. The markers are read at mission start and hidden on the map.
+- About `RPG_civilianWanderChance` (50%) walk between nearby houses, pause
   8-40 s at each, then pick a new one. A single server loop drives all of them
   (no thread per civilian). The rest stand facing the street.
 - Civilians are lightweight agents (no group) set to careless and forced to

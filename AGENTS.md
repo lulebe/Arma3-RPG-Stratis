@@ -195,10 +195,11 @@ real controls.
 
 **Ambient civilians.** `RPG_fnc_initCivilians` runs a single server loop that
 spawns up to `RPG_civilianMaxCount` lightweight agent civilians near players out of
-sight, makes about two thirds wander between houses, despawns far ones, and
+sight, makes some wander between houses, despawns far ones, and
 flags a share of standing ones as quest sources with a generic interaction
 floating sphere. They are intentionally **not** linked to authored
-quests. Standing civilians can offer runtime quest families (donation, message
+quests. `RPG_fnc_populateCivilians` does the spawning; Eden area markers named `civ_block...` keep
+civilians and `L_ambiDrive` spawns out. Standing civilians can offer runtime quest families (donation, message
 delivery, dropped-bag return, nearby location scout) through the existing
 dialogue and interaction systems.
 Runtime civilian quests are not recreated from world state after load; active

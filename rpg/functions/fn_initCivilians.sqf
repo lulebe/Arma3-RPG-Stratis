@@ -6,6 +6,17 @@ if (!isNil "RPG_civilians") exitWith {};
 
 RPG_civilians = [];
 
+// Area markers placed in Eden. They are hidden on the map in the game.
+RPG_civilianNoSpawnMarkers = allMapMarkers select {
+    (toLower _x) find RPG_civilianNoSpawnPrefix == 0
+};
+{
+    _x setMarkerAlpha 0;
+    if !(markerShape _x in ["RECTANGLE", "ELLIPSE"]) then {
+        diag_log format ["RPG: marker '%1' has no area, so it does not keep civilians out.", _x];
+    };
+} forEach RPG_civilianNoSpawnMarkers;
+
 // A mission/savegame may already contain agents or units from before restore.
 // Track them instead of recreating or deleting them immediately.
 private _existingUnits = (allUnits + (entities "CAManBase") + agents);
@@ -34,35 +45,15 @@ if (!RPG_civilianEnabled) exitWith {};
 
 [] spawn {
     waitUntil {time > 0};
+    private _nextMaintenance = 0;
     while {true} do {
-        sleep RPG_civilianTickSeconds;
-        private _players = allPlayers select {alive _x};
-        if (_players isNotEqualTo []) then {
-            call RPG_fnc_updateCivilians;
-
-            private _cap = RPG_civilianMaxCount;
-            private _spawned = 0;
-            while {
-                _spawned < 2 &&
-                {(count (RPG_civilians select {
-                    alive _x && {!(_x getVariable ["RPG_civilianPersistent", false])}
-                })) < _cap}
-            } do {
-                _spawned = _spawned + 1;
-                private _spot = [_players] call RPG_fnc_findCivilianSpawn;
-                if (_spot isEqualTo []) exitWith {};
-
-                private _wander = random 1 < RPG_civilianWanderChance;
-                private _offersQuest = false;
-                if (!_wander && {random 1 < RPG_civilianQuestChance}) then {
-                    _offersQuest = true;
-                };
-
-                private _civilian = [_spot select 0, _spot select 1, _wander, _offersQuest] call RPG_fnc_spawnCivilian;
-                if (!isNull _civilian) then {
-                    RPG_civilians pushBack _civilian;
-                };
+        sleep RPG_civilianSpawnTickSeconds;
+        if ((allPlayers findIf {alive _x}) >= 0) then {
+            if (time >= _nextMaintenance) then {
+                _nextMaintenance = time + RPG_civilianTickSeconds;
+                call RPG_fnc_updateCivilians;
             };
+            call RPG_fnc_populateCivilians;
         };
     };
 };

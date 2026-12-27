@@ -344,4 +344,109 @@ isNil
 	};
 };
 
+
+private _agent7 = objNull;
+if (_layerRoot) then 
+{
+	_agent7 = createAgent ['C_Man_casual_7_F_euro', [1973.58,2824.07,0], [], 0, 'CAN_COLLIDE'];
+	_agents pushBack _agent7;
+	_this = _agent7;
+	_this setPosWorld [1973.58,2824.12,24.7297];
+	_this setVectorDirAndUp [[-0.997882,0.0650552,0],[0,0,1]];
+	RPG_lu_npc_victor = _this;
+	_this setVehicleVarName "RPG_lu_npc_victor";
+	[_this, 0] remoteExec ['setFeatureType', 0, _this];
+	_this allowdamage false;;
+	_this enablestamina false;;
+	_this setVariable ['M9SD_3DEN_replaceWithAgent', true];;
+	[_this, false] remoteExec ['allowSprint', _this];
+	if (!is3DEN && !isMultiplayer) then {_this setVariable ['ENH_SPR_Tickets', 0]};
+	_this setname "Victor";;
+	_this setface "WhiteHead_07";;
+	_this setpitch 1.02;;
+	if (0.5 != 0.5) then {[_this, ['aimingShake', 0.5]] remoteExec ['setSkill', _this]};
+	if (0.5 != 0.5) then {[_this, ['aimingSpeed', 0.5]] remoteExec ['setSkill', _this]};
+	if (0.5 != 0.5) then {[_this, ['aimingAccuracy', 0.5]] remoteExec ['setSkill', _this]};
+	if (0.5 != 0.5) then {[_this, ['commanding', 0.5]] remoteExec ['setSkill', _this]};
+	if (0.5 != 0.5) then {[_this, ['courage', 0.5]] remoteExec ['setSkill', _this]};
+	if (0.5 != 0.5) then {[_this, ['general', 0.5]] remoteExec ['setSkill', _this]};
+	if (0.5 != 0.5) then {[_this, ['reloadSpeed', 0.5]] remoteExec ['setSkill', _this]};
+	if (0.5 != 0.5) then {[_this, ['spotDistance', 0.5]] remoteExec ['setSkill', _this]};
+	if (0.5 != 0.5) then {[_this, ['spotTime', 0.5]] remoteExec ['setSkill', _this]};
+	if (0.5 != 0.5) then {[_this, 0.5] remoteExec ['allowFleeing', _this]};
+	if (!isClass (configFile >> 'CfgPatches' >> 'ace_common') || isClass (configFile >> 'CfgPatches' >> 'ace_nomedical')) then {[_this, ['Medic', false]] remoteExec ['setUnitTrait', _this]};
+	if !(isClass (configFile >> 'CfgPatches' >> 'ace_common')) then {[_this, ['Engineer', false]] remoteExec ['setUnitTrait', _this]};
+	if !(isClass (configFile >> 'CfgPatches' >> 'ace_common')) then {[_this, ['ExplosiveSpecialist', false]] remoteExec ['setUnitTrait', _this]};
+	[_this, ['UAVHacker', false]] remoteExec ['setUnitTrait', _this];
+	if !(isClass (configFile >> 'CfgPatches' >> 'ace_common')) then {[_this, ['CamouflageCoef', 1]] remoteExec ['setUnitTrait', _this]};
+	if !(isClass (configFile >> 'CfgPatches' >> 'ace_common')) then {[_this, ['AudibleCoef', 1]] remoteExec ['setUnitTrait', _this]};
+	if !(isClass (configFile >> 'CfgPatches' >> 'ace_common')) then {[_this, ['LoadCoef', 1]] remoteExec ['setUnitTrait', _this]};
+	if !(isClass (configFile >> 'CfgPatches' >> 'ace_common')) then {[_this, ['StaminaDrainCoef', 1]] remoteExec ['setUnitTrait', _this]};
+	;
+};
+
+
+isNil 
+{
+	if !(isnull _agent7) then 
+	{
+		this = _agent7;
+		[this, ["gear_handgun"], "Victor"] call RPG_fnc_registerMerchant;;
+	};
+};
+
+private _agent8 = objNull;
+if (_layerRoot) then 
+{
+	_agent8 = createAgent ['C_Farmer_01_enoch_F', [2053.07,2788.5,0], [], 0, 'CAN_COLLIDE'];
+	_agents pushBack _agent8;
+	_this = _agent8;
+	_this setPosWorld [2053.07,2788.55,6.13041];
+	_this setVectorDirAndUp [[0.512597,-0.857686,-0.0402444],[0.0324748,-0.0274711,0.999095]];
+	RPG_lu_npc_Carlo = _this;
+	_this setVehicleVarName "RPG_lu_npc_Carlo";
+	[_this, 0] remoteExec ['setFeatureType', 0, _this];
+	_this allowdamage false;;
+	_this enablestamina false;;
+	_this setVariable ['M9SD_3DEN_replaceWithAgent', true];;
+	[_this, false] remoteExec ['allowSprint', _this];
+	if (!is3DEN && !isMultiplayer) then {_this setVariable ['ENH_SPR_Tickets', 0]};
+	_this setname "Victor";;
+	_this setface "WhiteHead_19";;
+	_this setspeaker "Male02POL";;
+	_this setpitch 1.02;;
+	if (0.5 != 0.5) then {[_this, ['aimingShake', 0.5]] remoteExec ['setSkill', _this]};
+	if (0.5 != 0.5) then {[_this, ['aimingSpeed', 0.5]] remoteExec ['setSkill', _this]};
+	if (0.5 != 0.5) then {[_this, ['aimingAccuracy', 0.5]] remoteExec ['setSkill', _this]};
+	if (0.5 != 0.5) then {[_this, ['commanding', 0.5]] remoteExec ['setSkill', _this]};
+	if (0.5 != 0.5) then {[_this, ['courage', 0.5]] remoteExec ['setSkill', _this]};
+	if (0.5 != 0.5) then {[_this, ['general', 0.5]] remoteExec ['setSkill', _this]};
+	if (0.5 != 0.5) then {[_this, ['reloadSpeed', 0.5]] remoteExec ['setSkill', _this]};
+	if (0.5 != 0.5) then {[_this, ['spotDistance', 0.5]] remoteExec ['setSkill', _this]};
+	if (0.5 != 0.5) then {[_this, ['spotTime', 0.5]] remoteExec ['setSkill', _this]};
+	if (0.5 != 0.5) then {[_this, 0.5] remoteExec ['allowFleeing', _this]};
+	if (!isClass (configFile >> 'CfgPatches' >> 'ace_common') || isClass (configFile >> 'CfgPatches' >> 'ace_nomedical')) then {[_this, ['Medic', false]] remoteExec ['setUnitTrait', _this]};
+	if !(isClass (configFile >> 'CfgPatches' >> 'ace_common')) then {[_this, ['Engineer', false]] remoteExec ['setUnitTrait', _this]};
+	if !(isClass (configFile >> 'CfgPatches' >> 'ace_common')) then {[_this, ['ExplosiveSpecialist', false]] remoteExec ['setUnitTrait', _this]};
+	[_this, ['UAVHacker', false]] remoteExec ['setUnitTrait', _this];
+	if !(isClass (configFile >> 'CfgPatches' >> 'ace_common')) then {[_this, ['CamouflageCoef', 1]] remoteExec ['setUnitTrait', _this]};
+	if !(isClass (configFile >> 'CfgPatches' >> 'ace_common')) then {[_this, ['AudibleCoef', 1]] remoteExec ['setUnitTrait', _this]};
+	if !(isClass (configFile >> 'CfgPatches' >> 'ace_common')) then {[_this, ['LoadCoef', 1]] remoteExec ['setUnitTrait', _this]};
+	if !(isClass (configFile >> 'CfgPatches' >> 'ace_common')) then {[_this, ['StaminaDrainCoef', 1]] remoteExec ['setUnitTrait', _this]};
+	;
+};
+
+
+isNil 
+{
+	if !(isnull _agent8) then 
+	{
+		this = _agent8;
+		[this, ["vehicle_civilian"], "Carlo"] call RPG_fnc_registerMerchant; [this, ["driving"]] call RPG_fnc_registerSkillTeacher;;
+	};
+};
+
+_agents;
+
+
 _agents;

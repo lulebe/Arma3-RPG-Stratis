@@ -8,7 +8,7 @@ if !(RPG_ownedHomes getOrDefault [_bed getVariable ["RPG_homeTerminalId", ""], f
 if (missionNamespace getVariable ["RPG_sleepInProgress", false]) exitWith {};
 RPG_sleepInProgress = true;
 
-_option params ["_hour", "", "_timeText", "_fogChance"];
+_option params ["_hour", "", "_timeText", "_fogChance", "_moodyChance"];
 private _sleepers = allPlayers select {alive _x};
 
 // Everyone sleeps at once, so nobody may be in a situation that a blackout would ruin.
@@ -43,9 +43,8 @@ private _hours = (_hour - dayTime + 24) % 24;
 if (_hours < 1 / 60) then {_hours = _hours + 24};
 // Also stops a gradual change that is still running.
 call RPG_fnc_startWeatherCycle;
-skipTime _hours;
 
-(call RPG_fnc_pickWeather) params ["_overcast", "_rain", "_wind"];
+([_moodyChance] call RPG_fnc_pickWeather) params ["_overcast", "_rain", "_wind"];
 private _isFoggy = random 1 < _fogChance;
 private _fog = [0, 0, 0];
 if (_isFoggy) then {
@@ -53,7 +52,12 @@ if (_isFoggy) then {
     _fog = [_minimum + random (_maximum - _minimum), RPG_sleepFogDecay, 0];
 };
 
-0 setOvercast _overcast;
+// Visible clouds do not reliably follow an instant change, which can leave rain under a blue
+// sky. They follow a day-long change while that day is skipped, so go back a day first.
+skipTime (_hours - 24);
+86400 setOvercast _overcast;
+skipTime 24;
+// Only after the skip: a fog change stops a cloud change that is still running.
 0 setRain _rain;
 0 setFog _fog;
 setWind [_wind select 0, _wind select 1, true];
@@ -63,5 +67,7 @@ sleep (RPG_sleepHoldSeconds + RPG_sleepFadeSeconds - 1);
 {[_x, false] call RPG_fnc_protectDialogueUnit} forEach (_sleepers select {!isNull _x});
 // Morning fog and rain end by themselves before the next gradual change.
 if (_isFoggy) then {RPG_sleepFogLiftSeconds setFog 0};
-if (_rain > 0) then {(1200 + random 2400) setRain 0};
+// In dry weather this keeps the engine from adding its own rain.
+private _rainFadeSeconds = if (_rain > 0) then {1200 + random 2400} else {RPG_weatherIntervalSeconds};
+_rainFadeSeconds setRain 0;
 RPG_sleepInProgress = false;

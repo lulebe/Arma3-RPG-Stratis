@@ -14,6 +14,10 @@ RPG_clientCharacterState = [] call RPG_fnc_characterRecordNew;
 call compile preprocessFileLineNumbers "rpg\config.sqf";
 call compile preprocessFileLineNumbers "rpg\generated\questRegistry.sqf";
 
+addMissionEventHandler ["Loaded", {
+    call RPG_fnc_onSavegameLoaded;
+}];
+
 [_didJIP] spawn {
     params ["_didJIP"];
     waitUntil {!isNull player};

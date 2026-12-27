@@ -31,8 +31,8 @@ _unit selectWeapon _fallbackWeapon;
 private _lastNotice = _unit getVariable ["RPG_skillAccessNotice", []];
 if (
     (_lastNotice param [0, ""]) isNotEqualTo _weapon ||
-    {diag_tickTime - (_lastNotice param [1, -10]) > 3}
+    {time - (_lastNotice param [1, -10]) > 3}
 ) then {
     systemChat format ["Requires %1 training to use that weapon.", _requiredSkill];
-    _unit setVariable ["RPG_skillAccessNotice", [_weapon, diag_tickTime]];
+    _unit setVariable ["RPG_skillAccessNotice", [_weapon, time]];
 };

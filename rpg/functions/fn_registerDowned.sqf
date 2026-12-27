@@ -17,6 +17,9 @@ private _strengthRank = if (_characterId isEqualTo "") then {0} else {
 private _downedDuration = RPG_downedDurationSeconds + (_strengthRank * RPG_downedDurationIncreasePerStrengthRank);
 private _expiresAt = serverTime + _downedDuration;
 _unit setVariable ["RPG_downedUntil", _expiresAt, true];
+// A savegame restores "time" but not serverTime, so the bleedout itself counts with "time".
+private _deadline = time + _downedDuration;
+_unit setVariable ["RPG_downedDeadline", _deadline];
 _unit setVariable ["RPG_downedDuration", _downedDuration, true];
 diag_log format ["[RPG] Player %1 is downed; bleedout in %2 seconds (strength rank %3).", _unit, _downedDuration, _strengthRank];
 
@@ -27,13 +30,13 @@ if (_ownerId isEqualTo 2 && {hasInterface}) then {
     [_unit, "downed"] remoteExecCall ["RPG_fnc_applyMedicalState", _ownerId];
 };
 
-[_unit, _expiresAt] spawn {
-    params ["_unit", "_expiresAt"];
+[_unit, _deadline] spawn {
+    params ["_unit", "_deadline"];
     waitUntil {
         sleep 1;
         !alive _unit ||
         {!(_unit getVariable ["RPG_isDowned", false])} ||
-        {serverTime >= _expiresAt}
+        {time >= _deadline}
     };
 
     if (alive _unit && {_unit getVariable ["RPG_isDowned", false]}) then {

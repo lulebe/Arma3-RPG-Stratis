@@ -1366,6 +1366,7 @@ class CfgFunctions
             class mapToPairs {};
             class loadCampaignState {};
             class saveCampaignState {};
+            class onSavegameLoaded {};
             class markCampaignDirty {};
             class makeStateSnapshot {};
             class receiveStateSnapshot {};
@@ -1412,6 +1413,7 @@ class CfgFunctions
             class refreshHomeMarkers {};
             class requestHomeFastTravel {};
             class initHomeClient {};
+            class initHomeMap {};
             class homePurchaseResult {};
             class homeFastTravelResult {};
             class homeTerminalResult {};

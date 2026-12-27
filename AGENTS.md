@@ -135,6 +135,9 @@ and pushes snapshots to clients (also for JIP). Characters are keyed by a
 stable `RPG_characterId` object variable. Character records are named hashmaps
 (`xp`, `level`, `skillPoints`, `money`, `skills`). Use the character-record
 get/set/new helpers; do not add positional `select`/`set` access for fields.
+Arma savegames restore variables and scripts; `RPG_fnc_onSavegameLoaded` writes the loaded state to the
+campaign save and repairs the rest. Use `time`, not `diag_tickTime` or `serverTime`, for timers that
+must survive a savegame, and keep "handler added" marks for UI on the control itself.
 Compatibility with previous code layouts or saved states is not a requirement.
 Do not add migration, legacy fallback, dual-format or conversion logic solely
 to preserve old development builds. Keep snapshot and save formats simple and
@@ -245,7 +248,7 @@ slot needs its own `RPG_characterId`.
 Needs in-game validation: `HandleDamage` blocking lethal hits (incl. vehicle
 explosions and moving downed players out of vehicles), revive in hosted MP, respawn, seat/weapon gating, JIP actions, money RPCs, civilian
 agent `moveTo` behaviour and marker attachment, the dialogue window/subtitles,
-home terminals (dialog, gear swaps, kept and removed ammunition, vehicle spawning), gradual weather changes, steps.sqf restore and termination, quest tasks (logbook, marker moves, notifications, respawn), beds (sleep screen, time skip and weather sync, fog density), vehicle spawn points, the level-up notice,
+home terminals (dialog, gear swaps, kept and removed ammunition, vehicle spawning), gradual weather changes, savegame loading (`Loaded` handler, map handlers, task links, bleedout), steps.sqf restore and termination, quest tasks (logbook, marker moves, notifications, respawn), beds (sleep screen, time skip and weather sync, fog density), vehicle spawn points, the level-up notice,
 `disableAI`/`allowDamage` on dialogue NPCs (incl. agents), `playSound3D` of
 mission files, and `CfgRemoteExec` target 0 on a hosted server.
 

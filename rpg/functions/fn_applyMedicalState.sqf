@@ -54,8 +54,8 @@ switch (_state) do {
         };
         _unit setUnconscious false;
         _unit setDamage 0.95;
-        _unit setVariable ["RPG_lastDamageAt", diag_tickTime];
-        _unit setVariable ["RPG_nextRegenAt", diag_tickTime + RPG_healthRegenDelaySeconds];
+        _unit setVariable ["RPG_lastDamageAt", time];
+        _unit setVariable ["RPG_nextRegenAt", time + RPG_healthRegenDelaySeconds];
     };
     case "bleedout": {
         private _holdActionId = _unit getVariable ["RPG_teammateReviveHoldActionId", -1];

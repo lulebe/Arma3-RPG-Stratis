@@ -37,6 +37,10 @@ for campaign state, money, rewards, or quest completion.
 - Supported modes are single player and player-hosted co-op with up to 4 players.
   In multiplayer, dead players respawn after 5 seconds at `respawn_guerrila`
   markers, or at their start position when there are none (`description.ext`).
+- Loading an Arma savegame restores the campaign of that moment, because all campaign state is
+  part of the saved world. `RPG_fnc_onSavegameLoaded` then overwrites the campaign save with it, so
+  a later fresh mission start continues from the loaded state. It also repairs the map handlers,
+  task links and the downed countdown.
 - Savegame restore, hosted multiplayer, and JIP still need validation in Arma. The
   engine's savegame restore behavior must not be assumed to be identical to JIP.
 

@@ -51,7 +51,7 @@ if !(_unit getVariable ["RPG_medicalHandlerAdded", false]) then {
             (_oldUnitDamage + _damageIncrease) min 1
         };
         if (_adjustedUnitDamage > _oldUnitDamage) then {
-            _unit setVariable ["RPG_lastDamageAt", diag_tickTime];
+            _unit setVariable ["RPG_lastDamageAt", time];
         };
 
         if (_unit getVariable ["RPG_dialogueProtected", false]) exitWith {
@@ -89,10 +89,11 @@ if !(_unit getVariable ["RPG_medicalHandlerAdded", false]) then {
     }];
 };
 
+// These timers use "time", which a savegame restores, and not diag_tickTime, which restarts with the game.
 if !(_unit getVariable ["RPG_medicalRegenStarted", false]) then {
     _unit setVariable ["RPG_medicalRegenStarted", true];
-    _unit setVariable ["RPG_lastDamageAt", diag_tickTime];
-    _unit setVariable ["RPG_nextRegenAt", diag_tickTime + RPG_healthRegenDelaySeconds];
+    _unit setVariable ["RPG_lastDamageAt", time];
+    _unit setVariable ["RPG_nextRegenAt", time + RPG_healthRegenDelaySeconds];
 
     [_unit] spawn {
         params ["_unit"];
@@ -101,13 +102,13 @@ if !(_unit getVariable ["RPG_medicalRegenStarted", false]) then {
             if (
                 !(_unit getVariable ["RPG_localDowned", false]) &&
                 {damage _unit > 0} &&
-                {diag_tickTime >= (_unit getVariable ["RPG_nextRegenAt", 0])} &&
-                {diag_tickTime - (_unit getVariable ["RPG_lastDamageAt", 0]) >= RPG_healthRegenDelaySeconds}
+                {time >= (_unit getVariable ["RPG_nextRegenAt", 0])} &&
+                {time - (_unit getVariable ["RPG_lastDamageAt", 0]) >= RPG_healthRegenDelaySeconds}
             ) then {
                 private _regenAmount = RPG_healthRegenAmount *
                     (1 + (["strength"] call RPG_fnc_getSkillRank) * RPG_healthRegenIncreasePerStrengthRank);
                 _unit setDamage ((damage _unit - _regenAmount) max 0);
-                _unit setVariable ["RPG_nextRegenAt", diag_tickTime + RPG_healthRegenIntervalSeconds];
+                _unit setVariable ["RPG_nextRegenAt", time + RPG_healthRegenIntervalSeconds];
             };
         };
     };

@@ -175,7 +175,10 @@ Esc/force-cancel or distance watchdog, so offer `RPG_fnc_dialogueEndOption` in o
 quest offers are prebuilt handlers; skill prices are `RPG_skillCosts` in `rpg\config\teachers.sqf`
 (definitions are `[id, maxRank]`). All client->server dialogue
 input goes through `RPG_fnc_dialogueChoose`, which revalidates against the
-session's current options.
+session's current options. Ambient dialogue has no session: `RPG_fnc_ambientSay` shows one line in the chat
+log of nearby players, and one server loop (`RPG_fnc_initAmbientDialogue`) plays the lines of
+`RPG_fnc_registerAmbientDialogue` and starts one-time speeches (`RPG_fnc_registerAmbientSpeech`). `playSound3D` is global by default; client code that runs on several
+machines must pass `true` as its ninth argument (local).
 
 **Medical.** A casual downed/revive system in `fn_initMedicalUnit.sqf`: damage
 is scaled and capped, a lethal hit becomes a "downed" state (damage must never
@@ -261,7 +264,7 @@ explosions and moving downed players out of vehicles), revive in hosted MP, resp
 agent `moveTo` behaviour and marker attachment, the dialogue window/subtitles,
 home terminals (dialog, gear swaps, kept and removed ammunition, vehicle spawning), gradual weather changes, savegame loading (`Loaded` handler, map handlers, task links, bleedout), steps.sqf restore and termination, dynamic simulation on all groups, world layers (trigger copies, spawning, removal, taken vehicles, sleeping triggers, clearing before and after accepting), quest tasks (logbook, marker moves, notifications, respawn), beds (sleep screen, time skip and weather sync, fog density), vehicle spawn points, the level-up notice,
 `disableAI`/`allowDamage` on dialogue NPCs (incl. agents), `playSound3D` of
-mission files, and `CfgRemoteExec` target 0 on a hosted server.
+mission files, ambient dialogue and speeches (range, chat lines, voices stopping on death), and `CfgRemoteExec` target 0 on a hosted server.
 
 ## Further reading
 

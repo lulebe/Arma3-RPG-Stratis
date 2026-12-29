@@ -262,6 +262,26 @@ restart, and use `RPG_fnc_setQuestCheckpoint` to remember choices. For anything
 nodes cannot express, pass a code block instead of the list and use `RPG_fnc_dialogueSay` and
 `RPG_fnc_dialogueAsk` (see the Dialogue system in `runtime-api.md`).
 
+For people who only talk in passing, without a conversation, see
+[Ambient dialogue](runtime-api.md#ambient-dialogue). A [speech](runtime-api.md#speeches) plays once when
+players get close. As a step with its own task it is not repeated after a restart:
+
+```sqf
+if !("funeral" in _doneTasks) then {
+    [_questId, "funeral", "Attend the funeral", "Go to the graveyard.", RPG_quest_funeral_pastor, "move"]
+        call RPG_fnc_addQuestTask;
+    [RPG_quest_funeral_pastor, [
+        ["We are gathered here today.", [_questId, "pastor1.ogg"] call RPG_fnc_questAudio, 4],
+        ["He was a good man.", [_questId, "pastor2.ogg"] call RPG_fnc_questAudio, 3.5]
+    ], 60, 25] call RPG_fnc_registerAmbientSpeech;
+    [RPG_quest_funeral_pastor] call RPG_fnc_waitForAmbientSpeech;
+    [_questId, "funeral", "succeeded"] call RPG_fnc_setQuestTaskState;
+};
+```
+
+`RPG_quest_funeral_pastor` is the pastor's variable name in Eden. If their layer does not spawn at the
+start of the quest, wait for it first with `RPG_fnc_waitForQuestSet`.
+
 `quest-template\steps.sqf` shows the whole flow.
 
 ## Quest status

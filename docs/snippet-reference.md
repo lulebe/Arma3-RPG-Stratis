@@ -6,7 +6,7 @@ not listed here are mostly internal.
 
 **1. Core mission:** [Players](#players) · [Merchants and teachers](#merchants-and-teachers) ·
 [Homes](#homes) · [Vehicles](#vehicles) · [World and AI](#world-and-ai) ·
-[Money, XP and reputation](#money-xp-and-reputation) · [Settings](#settings)
+[Ambient dialogue](#ambient-dialogue) · [Money, XP and reputation](#money-xp-and-reputation) · [Settings](#settings)
 
 **2. Quests:** [Quest files](#quest-files) · [quest.json](#questjson) · [Layers](#layers) ·
 [Offering and starting](#offering-and-starting) · [Status and progress](#status-and-progress) ·
@@ -75,6 +75,20 @@ All parts of a home share its ID, here `home_a`.
 | Area without civilian or traffic spawns | `civ_block_1`, `civ_block_2`, ... | Name of a rectangle or ellipse marker | [Ambient civilians](systems-overview.md#ambient-civilians-and-interaction-markers) |
 | Keep an AI group active far from players, also in quests | `this setVariable ["RPG_noDynamicSimulation", true];` | Init field of the group or one of its units | [Dynamic simulation](quest-authoring.md#dynamic-simulation) |
 
+## Ambient dialogue
+
+People who just talk, like a beggar in the street. Players nearby read the lines in the chat log and
+hear the voice from the speaker, while they keep playing. This also works in quests, see
+[Dialogue](#dialogue).
+
+| Purpose | Snippet | Where | Details |
+| --- | --- | --- | --- |
+| Say random lines while players are near | `[this, ["Spare a coin?", "I had a boat once."]] call RPG_fnc_registerAmbientDialogue;` | Init field of the person or object | [Ambient dialogue](runtime-api.md#ambient-dialogue) |
+| Same, with a voice file of 2.5 seconds for a line | `[this, [["Spare a coin?", "audio\coin.ogg", 2.5], "I had a boat once."]] call RPG_fnc_registerAmbientDialogue;` | Init field of the person or object | [Ambient dialogue](runtime-api.md#ambient-dialogue) |
+| Same, heard within 40 m and with 5 to 10 seconds of silence between lines | `[this, ["Fresh fish!", "Cheap melons!"], 40, [5, 10]] call RPG_fnc_registerAmbientDialogue;` | Init field of the person or object | [Ambient dialogue](runtime-api.md#ambient-dialogue) |
+| Give a speech once, all lines in order: heard within 60 m, starts when the first player is within 25 m | `[this, ["We are gathered here today.", "He was a good man."], 60, 25] call RPG_fnc_registerAmbientSpeech;` | Init field of the person or object | [Speeches](runtime-api.md#speeches) |
+| Stop the random lines | `[_npc, []] call RPG_fnc_registerAmbientDialogue;` | Script or trigger | [Ambient dialogue](runtime-api.md#ambient-dialogue) |
+
 ## Money, XP and reputation
 
 For triggers, dialogue and scripts, in the main mission or in quests. Quests already pay the rewards
@@ -112,6 +126,7 @@ setting explains it.
 | Distance at which world layers disappear | `RPG_worldDespawnMargin` | [`general.sqf`](../rpg/config/general.sqf) | [World layers](quest-authoring.md#world-layers) |
 | Interaction distance and hold time | `RPG_interactDistance`, `RPG_interactHoldSeconds` | [`general.sqf`](../rpg/config/general.sqf) | [Interactions](runtime-api.md#interaction-system) |
 | Dialogue speed and "Goodbye" text | `RPG_dialogue*` | [`general.sqf`](../rpg/config/general.sqf) | [Dialogue system](runtime-api.md#dialogue-system) |
+| Ambient dialogue distance and pauses | `RPG_ambientDialogue*` | [`general.sqf`](../rpg/config/general.sqf) | [Ambient dialogue](runtime-api.md#ambient-dialogue) |
 | Road traffic | `L_ambiDrive_*` | [`L_ambiDrive\config.sqf`](../L_ambiDrive/config.sqf) | [Traffic](systems-overview.md#ambient-traffic-l_ambidrive) |
 
 # 2. Quests
@@ -234,6 +249,10 @@ and `""` ends the talk.
 | Remove it | `[_npc, "greet"] call RPG_fnc_removeDialogueTopic;` | [Dialogue system](runtime-api.md#dialogue-system) |
 | Say one line, also outside a conversation | `[_npc, "Not yet!"] call RPG_fnc_dialogueSay;` | [Dialogue system](runtime-api.md#dialogue-system) |
 | Say a line with a voice file of 3.5 seconds | `[_npc, "Hello.", [_questId, "hello.ogg"] call RPG_fnc_questAudio, 3.5] call RPG_fnc_dialogueSay;` | [Dialogue system](runtime-api.md#dialogue-system) |
+| Say one line in passing: only nearby players get it, in the chat log | `[_npc, "Did you hear that?"] call RPG_fnc_ambientSay;` | [Ambient dialogue](runtime-api.md#ambient-dialogue) |
+| Say random lines in passing again and again | `[_npc, ["Did you hear that?", "I want to go home."]] call RPG_fnc_registerAmbientDialogue;` | [Ambient dialogue](runtime-api.md#ambient-dialogue) |
+| Give a speech once when players get close (heard within 60 m, starts within 25 m) | `[_npc, ["We are gathered here today.", "He was a good man."], 60, 25] call RPG_fnc_registerAmbientSpeech;` | [Speeches](runtime-api.md#speeches) |
+| Wait in `steps.sqf` until the speech is over | `[_npc] call RPG_fnc_waitForAmbientSpeech;` | [Speeches](runtime-api.md#speeches) |
 | Ask for an answer in topic code; returns its ID | `private _answer = [_player, [["yes", "Yes."], ["no", "No."]], "Ready?"] call RPG_fnc_dialogueAsk;` | [Dialogue system](runtime-api.md#dialogue-system) |
 | "Goodbye" entry for such an answer list | `[] call RPG_fnc_dialogueEndOption` | [Dialogue system](runtime-api.md#dialogue-system) |
 | Close the conversation from code | `[_player] call RPG_fnc_endDialogue;` | [Dialogue system](runtime-api.md#dialogue-system) |

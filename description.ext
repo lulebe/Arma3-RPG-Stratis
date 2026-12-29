@@ -1474,6 +1474,11 @@ class CfgFunctions
             class removeDialogueTopic {};
             class startDialogue {};
             class dialogueSay {};
+            class ambientSay {};
+            class registerAmbientDialogue {};
+            class registerAmbientSpeech {};
+            class waitForAmbientSpeech {};
+            class initAmbientDialogue {};
             class dialogueAsk {};
             class dialogueTree {};
             class endDialogue {};

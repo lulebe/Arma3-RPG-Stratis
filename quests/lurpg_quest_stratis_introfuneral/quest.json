@@ -1,0 +1,20 @@
+{
+  "id": "lurpg_quest_stratis_introfuneral",
+  "name": "Funeral",
+  "briefing": "Attend the funeral.",
+  "requires": [],
+  "minProgress": 0,
+  "progressReward": 1,
+  "xpReward": 100,
+  "moneyReward": 250,
+  "allowCancel": false,
+  "spawnSets": [
+    { "id": "bootstrap", "layer": "bootstrap", "trigger": "" },
+    {
+      "id": "main",
+      "layer": "main",
+      "trigger": "lurpg_quest_stratis_introfuneral_main",
+      "world": true
+    }
+  ]
+}

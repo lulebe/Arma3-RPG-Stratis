@@ -313,6 +313,12 @@ watchdog cancels conversations whose NPC/player vanished or died. The player is 
 topic handlers. Topics are runtime-only and re-registered from quest `init.sqf`.
 See `runtime-api.md`.
 
+**Ambient dialogue** has no conversation: `RPG_fnc_ambientSay` sends a line to the players near the
+speaker, who get it with `systemChat` and `playSound3D`. One server loop
+(`RPG_fnc_initAmbientDialogue`) checks every second which speakers registered with
+`RPG_fnc_registerAmbientDialogue` have a player near and are due for a line. The same loop starts the
+speeches of `RPG_fnc_registerAmbientSpeech`; a running speech has its own thread until it is over.
+
 ### Ambient civilians and interaction markers
 
 The server keeps a small population of ambient civilians around players

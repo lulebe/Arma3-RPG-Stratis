@@ -1,6 +1,6 @@
 // Client: handles dialogue UI events sent by the server (RPG_fnc_dialogueBroadcast).
 // The player in the conversation gets the dialogue window; everyone else sees
-// subtitles. Voice files play for everyone.
+// subtitles. Voice files play for everyone. "ambient" lines go only to nearby players, as chat.
 params [["_event", ""], ["_data", []]];
 
 if (!hasInterface) exitWith {};
@@ -47,7 +47,8 @@ switch (_event) do {
     case "line": {
         _data params ["_initiator", "_speaker", "_name", "_line", "_sound", "_seconds"];
         if (_sound isNotEqualTo "" && {!isNull _speaker}) then {
-            playSound3D [getMissionPath _sound, _speaker, false, getPosASL _speaker, 3, 1, 60];
+            // Every client gets this event, so each one plays the file only for itself (last argument).
+            playSound3D [getMissionPath _sound, _speaker, false, getPosASL _speaker, 3, 1, 60, 0, true];
         };
         if (player isEqualTo _initiator && {!isNull _display}) then {
             (_display displayCtrl 9401) ctrlSetText _name;
@@ -95,6 +96,25 @@ switch (_event) do {
         if (player isEqualTo _initiator && {!isNull _display}) then {
             uiNamespace setVariable ["RPG_dialogueOpen", false];
             closeDialog 0;
+        };
+    };
+    case "ambient": {
+        _data params ["_speaker", "_name", "_line", "_sound", "_distance"];
+        // systemChat instead of globalChat: it needs no group or radio, so it works for agents and
+        // objects, and it shows RPG_dialogueName instead of the engine's name.
+        systemChat format ["%1: %2", _name, _line];
+        if (_sound isEqualTo "" || {isNull _speaker}) exitWith {};
+        // Audible beyond _distance, so that the voice is still clear there and fades out after it.
+        private _soundId = playSound3D [
+            getMissionPath _sound, _speaker, false, getPosASL _speaker, 3, 1, _distance * 3, 0, true
+        ];
+        [_speaker, _soundId] spawn {
+            params ["_speaker", "_soundId"];
+            waitUntil {
+                sleep 0.25;
+                !alive _speaker || {soundParams _soundId isEqualTo []}
+            };
+            if (!alive _speaker) then {stopSound _soundId};
         };
     };
     case "notice": {

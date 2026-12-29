@@ -512,6 +512,84 @@ save), so register topics there and use conditions based on persistent data
 (`RPG_questStates`, quest checkpoints, character records) to decide what an NPC
 says. A player who joins mid-conversation sees later lines and answers only.
 
+### Ambient dialogue
+
+People who just talk while everyone keeps playing: a beggar, a market trader, two guards. Each line
+appears in the normal chat log as `Name: text`, and an optional voice file plays in 3D from where the
+speaker stands. Only players within range get it, and all of them get the same line. It works for
+units, agents and other objects such as a radio.
+
+To choose the name, set it in the same init field:
+`this setVariable ["RPG_dialogueName", "Beggar", true];`
+
+For lines that repeat while players are near, put this in the init field of the person, in the
+mission, in the `agents.sqf` scenario or in a quest layer:
+
+```sqf
+[this, [
+    "Spare a coin?",
+    ["I had a boat once.", "audio\boat.ogg", 2.5]
+]] call RPG_fnc_registerAmbientDialogue;
+```
+
+- **`RPG_fnc_registerAmbientDialogue [_speaker, _lines, _distance, _pause]`**: `_lines` holds texts
+  and `[text, sound, duration]`. One is picked at random, never the same twice in a row. The first
+  comes as soon as a player is within `_distance` (`-1`, the default, uses
+  `RPG_ambientDialogueDistance`, 20 m). `_pause` is `[shortest, longest]` silence in seconds between
+  two lines (default `RPG_ambientDialoguePause`, 15 to 40). Register again to replace the lines, or
+  with `[]` to stop. The person is silent while in a conversation and stops for good when dead.
+- **`RPG_fnc_ambientSay [_speaker, _text, _sound, _duration, _distance]`**: one line, now. In
+  scheduled code such as `steps.sqf` it waits until the line is over, so calls in a row make a
+  conversation between several people:
+
+```sqf
+[_guardA, "Did you hear that?"] call RPG_fnc_ambientSay;
+[_guardB, "Just a goat. Relax."] call RPG_fnc_ambientSay;
+```
+
+Both run on the server, and neither is saved: like topics, register again at every start (init
+fields do that by themselves). Set `duration` to the length of the voice file.
+
+Voice files of a quest go into its `audio\` folder and are named with `RPG_fnc_questAudio`. In an init
+field of a quest layer, write the quest ID out: `["my_quest", "boat.ogg"] call RPG_fnc_questAudio`.
+Files for the main mission can be anywhere in the mission folder except `rpg\generated`, which the
+build overwrites. Create a folder such as `audio` and give the path from the mission folder, as above.
+
+The voice stays where the line began, even if the speaker walks on.
+
+### Speeches
+
+A speech is played once, with all its lines in order, when the first player gets close. For example
+a pastor at a funeral, heard across the graveyard:
+
+```sqf
+[_pastor, [
+    ["We are gathered here today.", [_questId, "pastor1.ogg"] call RPG_fnc_questAudio, 4],
+    ["He was a good man.", [_questId, "pastor2.ogg"] call RPG_fnc_questAudio, 3.5]
+], 60, 25] call RPG_fnc_registerAmbientSpeech;
+```
+
+- **`RPG_fnc_registerAmbientSpeech [_speaker, _lines, _distance, _startDistance]`**: `_lines` is a
+  list as for ambient dialogue; one line is enough. Players within `_distance` read and hear a line
+  (`-1`, the default, uses `RPG_ambientDialogueDistance`, 20 m). The speech starts when a player is
+  within `_startDistance` (default: the same as `_distance`). Register again to play it once more, or
+  with `[]` to cancel it.
+- **`RPG_fnc_waitForAmbientSpeech [_speaker]`**: waits in scheduled code until the speech is over.
+  Returns false if the speaker died instead.
+
+Make `duration` longer than the voice file for a pause after a line. Once started, the speech goes on
+even if everybody leaves. It is interrupted while a player talks to the speaker and ends when the
+speaker dies. Someone with a speech and random lines says the random lines only after the speech.
+
+Each line goes to the players who are near when it begins, so someone who arrives late joins in at the
+next line. Use one voice file per line for that reason. A single long file, given with the first line,
+also works (give the later lines `""` as sound), but late arrivals then only get the text.
+
+Whether a speech was already given is not saved. From an init field it plays again after a new mission
+start and when its quest layer was removed and spawns again. An Arma savegame does continue where it
+was. To play it only once in the campaign, tie it to a task in `steps.sqf`, see
+[Quest dialogue](quest-authoring.md#quest-dialogue).
+
 ### Skill training
 
 `[_npc, _player, _skillIds] call RPG_fnc_dialogueSkillTraining` is the standard

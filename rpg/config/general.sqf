@@ -18,6 +18,10 @@ RPG_dialogueEndLabel = "Goodbye.";
 RPG_dialogueMinSeconds = 2;
 // Reading time per character. Lines longer than the minimum above stay for this long.
 RPG_dialogueSecondsPerCharacter = 0.06;
+// How close a player must be to read and hear people who just talk in passing, like beggars.
+RPG_ambientDialogueDistance = 20;
+// [shortest, longest] silence between two such lines of the same person.
+RPG_ambientDialoguePause = [15, 40];
 
 // --- Saving ---
 

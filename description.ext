@@ -1335,6 +1335,11 @@ class CfgFunctions
             class registerQuestGiver {};
             class questStartResult {};
             class spawnQuestSet {};
+            class updateWorldSets {};
+            class updateDynamicSimulation {};
+            class removeWorldSet {};
+            class isQuestSetCleared {};
+            class pauseQuestTriggers {};
             class waitForQuestSet {};
             class runQuestSteps {};
             class stopQuestSteps {};

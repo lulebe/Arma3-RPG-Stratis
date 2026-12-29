@@ -55,7 +55,8 @@ initPlayerLocal.sqf          Client start: client state vars, asks the server fo
 initPlayerServer.sqf         Unused: the engine skips it for joining players while CfgRemoteExec is a whitelist.
 onPlayerRespawn.sqf          Multiplayer respawn: re-adds actions and restarts unit loops on the new body.
 mission.sqm                  Eden mission; one playable slot with RPG_characterId = stratis_operator_1.
-rpg\config.sqf               All tuning constants and RPG_skillDefinitions.
+rpg\config.sqf               Loads the settings files below with #include. Holds no settings itself.
+rpg\config\*.sqf             All tuning constants: general, medical, skillEffects, teachers (RPG_skillDefinitions, prices), civilians, homes, weather, merchants.
 rpg\functions\fn_*.sqf       Runtime functions, called as RPG_fnc_<name>.
 rpg\generated\               BUILD OUTPUT (questRegistry.sqf and copied quests). Never edit.
 quests\<id>\                 Authored quests: quest.json, quest.sqf, optional init.sqf, steps.sqf, resume.sqf, audio\ (voice files).
@@ -89,7 +90,9 @@ briefing, requires, minProgress, progressReward, xpReward, moneyReward,
 spawnSets). `quest.sqf` is the Eden export. The builder emits
 `rpg\generated\questRegistry.sqf`, an array of positional records:
 `[id, name, requires, minProgress, progressReward, xp, money, scriptPath,
-spawnSets, resumePath, briefing, initPath, allowCancel, stepsPath]`. **If you change the record shape,
+spawnSets, resumePath, briefing, initPath, allowCancel, stepsPath, completeOnClear]`. A spawn set is
+`[id, layer, trigger, worldTrigger]`; `worldTrigger` is `[]` unless it is a world layer, else
+`[position, area, activation, condition, timeout]`. **If you change the record shape,
 update the builder and every `select N` consumer** (`fn_startQuest`,
 `fn_spawnQuestSet`, `fn_bindQuestTriggers`, `fn_activateQuestTrigger`,
 `fn_resumeActiveQuests`, `fn_runQuestInitScripts`, `fn_registerQuestGiver`,
@@ -101,7 +104,9 @@ Eden **layer name string** from the export whitelist check (e.g. `"bootstrap"`,
 spawns when the quest starts; a named trigger (placed in the bootstrap layer)
 spawns that set when a player enters it; `"manual"`
 sets spawn only through `RPG_fnc_spawnQuestSet` (`RPG_fnc_waitForQuestSet` waits for any set). The export is called with a named
-layer whitelist, which is how the runtime spawns one Eden layer at a time. Do not put
+layer whitelist, which is how the runtime spawns one Eden layer at a time. A set with `"world": true`
+exists without an active quest: `RPG_fnc_updateWorldSets` spawns it through a copy of its Eden trigger, removes it when players have left,
+and marks it `"cleared"` when its enemies are dead; `cleanupQuest` leaves it alone. Do not put
 player units in a quest export (`selectPlayer` is rejected).
 
 **Quest lifecycle.** States: `available`, `active`, `completed`, `failed`,
@@ -146,7 +151,7 @@ repository's existing validation behavior.
 
 **Economy and skills.** Money changes go through `RPG_fnc_adjustMoney` on the
 server; it directly adds or subtracts the character balance and rejects overdraft.
-Clients use `RPG_fnc_addMoney` / `removeMoney`. Skill points are spent only with teacher
+Server code uses `RPG_fnc_addMoney` / `removeMoney`. Skill points are spent only with teacher
 NPCs (`RPG_fnc_registerSkillTeacher`), never in the Hub. Skill effects
 (vehicle seat gating, weapon gating, fatigue) live in the skill-system
 functions; ranks: driving/piloting 1 = driver/pilot (boats need none), 2 = gunner/commander,
@@ -167,7 +172,7 @@ on NPC and player (`RPG_dialogueSession`); the server broadcasts UI events to
 subtitles; voice via `playSound3D`, files from `quests\<id>\audio\`). Both parties
 are protected and held in place during a conversation (`protectDialogueUnit`); there is no
 Esc/force-cancel or distance watchdog, so offer `RPG_fnc_dialogueEndOption` in option lists. Skill teaching and
-quest offers are prebuilt handlers; skill prices are `RPG_skillCosts` in config
+quest offers are prebuilt handlers; skill prices are `RPG_skillCosts` in `rpg\config\teachers.sqf`
 (definitions are `[id, maxRank]`). All client->server dialogue
 input goes through `RPG_fnc_dialogueChoose`, which revalidates against the
 session's current options.
@@ -176,7 +181,7 @@ session's current options.
 is scaled and capped, a lethal hit becomes a "downed" state (damage must never
 kill a player outright; only the bleedout timer does), a First Aid Kit
 revives (self or teammate), and health regenerates slowly. Tunables are in
-`rpg\config.sqf`.
+`rpg\config\medical.sqf`.
 
 **Weather.** One server loop (`RPG_fnc_startWeatherCycle`) changes the weather gradually every hour;
 sleeping restarts it. The engine runs only one scripted fog or cloud change at a time, so do not
@@ -215,6 +220,10 @@ civilian; it does not install per-civilian triggers.
 Quest-offer and quest-dialogue topics use the generic interaction system.
 Markers appear and disappear with interaction options, never with direct marker calls.
 
+**Dynamic simulation.** `RPG_fnc_updateDynamicSimulation` turns it on for every AI group each
+`RPG_worldTickSeconds`, except aircraft, drones, `L_ambiDrive` traffic and groups with the variable
+`RPG_noDynamicSimulation`. Script-made AI that must act far from players needs that variable.
+
 ## Conventions
 
 - SQF style: `params` entries use a name plus a default only, never a third
@@ -225,8 +234,9 @@ Markers appear and disappear with interaction options, never with direct marker 
 - New runtime function: create `rpg\functions\fn_name.sqf`, add
   `class name {};` to the right `CfgFunctions` category, and add a
   `CfgRemoteExec` entry only if it must be called remotely.
-- Tunables go in `rpg\config.sqf`. Both server and clients compile it
-  (`initServer.sqf`, `initPlayerLocal.sqf`).
+- Tunables go in the fitting file in `rpg\config\`, each with a short comment on its
+  purpose. Both server and clients compile them through `rpg\config.sqf`
+  (`initServer.sqf`, `initPlayerLocal.sqf`); a new settings file needs an `#include` there.
 - Never hand-edit `rpg\generated`. Re-run the build.
 - Keep docs in sync with code: update `docs\` when behaviour or APIs change.
 - Make surgical changes; do not refactor unrelated code.
@@ -249,7 +259,7 @@ slot needs its own `RPG_characterId`.
 Needs in-game validation: `HandleDamage` blocking lethal hits (incl. vehicle
 explosions and moving downed players out of vehicles), revive in hosted MP, respawn, seat/weapon gating, JIP actions, money RPCs, civilian
 agent `moveTo` behaviour and marker attachment, the dialogue window/subtitles,
-home terminals (dialog, gear swaps, kept and removed ammunition, vehicle spawning), gradual weather changes, savegame loading (`Loaded` handler, map handlers, task links, bleedout), steps.sqf restore and termination, quest tasks (logbook, marker moves, notifications, respawn), beds (sleep screen, time skip and weather sync, fog density), vehicle spawn points, the level-up notice,
+home terminals (dialog, gear swaps, kept and removed ammunition, vehicle spawning), gradual weather changes, savegame loading (`Loaded` handler, map handlers, task links, bleedout), steps.sqf restore and termination, dynamic simulation on all groups, world layers (trigger copies, spawning, removal, taken vehicles, sleeping triggers, clearing before and after accepting), quest tasks (logbook, marker moves, notifications, respawn), beds (sleep screen, time skip and weather sync, fog density), vehicle spawn points, the level-up notice,
 `disableAI`/`allowDamage` on dialogue NPCs (incl. agents), `playSound3D` of
 mission files, and `CfgRemoteExec` target 0 on a hosted server.
 

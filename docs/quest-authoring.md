@@ -61,6 +61,7 @@ minimum campaign progress. Rewards are non-negative whole numbers.
 maximum length of 120 characters.
 `allowCancel` is optional and defaults to `false`. Set it to `true` to show a
 Campaign Hub cancel button for active instances of this quest. Canceling is final.
+`completeOnClear` is optional and defaults to `false`; see [World layers](#world-layers).
 All online players with a stable character ID receive the configured XP and
 money rewards when the quest completes. There is no per-quest reward policy.
 
@@ -129,6 +130,81 @@ put the call in "On Activation" and tick "Server Only".
 
 If you write a `resume.sqf`, it must recreate layers with `RPG_fnc_spawnQuestSet`, or this
 wait never ends.
+
+## World layers
+
+A layer normally exists only while its quest is active. Add `"world": true` to a spawn set to put
+the layer into the world whatever the quest's status, so players can find an outpost and attack
+it before anyone asked them to:
+
+```json
+"completeOnClear": true,
+"spawnSets": [
+  { "id": "bootstrap", "layer": "bootstrap", "trigger": "" },
+  { "id": "main", "layer": "main", "trigger": "RPG_quest_rescue_contact_area", "world": true }
+]
+```
+
+The set needs a named trigger, and that trigger alone decides when the layer appears: its area,
+activation, condition and timeout from Eden all count, with or without an active quest. The build
+copies them from the export, so the trigger can stay in the bootstrap layer, which still spawns
+only with the quest. The copy is always repeatable and does not run the trigger's "On Activation"
+code. A condition must also work before the quest has started, so use no variables of the quest.
+
+- **Spawns** when the trigger activates. Nothing else brings it into the world.
+- **Is removed** when the trigger is no longer active and every player is more than
+  `RPG_worldDespawnMargin` (300 m) outside its area and away from its living enemies, unless
+  the quest is active. Whoever was killed stays dead when the layer spawns again; survivors are
+  back at their Eden positions. Vehicles that players drove away stay with them.
+- **Is cleared** when all its enemies are dead (units of a side hostile to Independent). This is
+  saved for good. A cleared layer does not spawn again, except without its enemies for an active
+  quest, so that its other objects exist. Partial losses are kept in Arma savegames, but a new
+  mission start brings those enemies back.
+- **Accepting the quest** takes over the layer as it is, including enemies that are already dead.
+- **When the quest ends** the layer stays until the players have left. After `completed` it never
+  returns; after `canceled` it stays part of the world.
+- **Eden triggers inside the layer** sleep until the quest starts.
+
+Set the quest's `completeOnClear` to `true` when clearing the place is all there is to do. The
+quest then completes with its rewards as soon as all its world layers are cleared, even when
+nobody accepted it. If prerequisites are missing, it completes once they are met. A quest without
+`steps.sqf` also gets a task with a map marker while it is active. A quest that was declined or
+canceled gives no rewards.
+
+For anything more, leave `completeOnClear` out and check in `steps.sqf`:
+
+```sqf
+waitUntil {sleep 2; [_questId, "main"] call RPG_fnc_isQuestSetCleared};
+```
+
+This is also true when the place was cleared before the quest started. It works for every spawn
+set, but only world layers remember it after a restart.
+
+`waitForQuestSet` does not tell you that players reached a world layer, because the layer can
+already exist when the quest starts. Test the trigger area instead:
+
+```sqf
+waitUntil {sleep 1; (allPlayers findIf {_x inArea RPG_quest_rescue_contact_area}) >= 0};
+```
+
+Things that must always be there, such as tents and walls, belong in the main mission.
+
+## Dynamic simulation
+
+The mission turns Arma's dynamic simulation on for every AI group, also for groups that scripts
+create, so it does not matter whether it is ticked in Eden. A frozen group does nothing until a
+player comes within the engine's distance, by default 500 m for infantry (Eden: Attributes >
+Performance). Aircraft, drones and `L_ambiDrive` traffic are left out.
+
+**Groups that must move while no player is near**, such as a convoy or attackers that start far
+away, need an exception. Put this in the init field of the group or one of its units:
+
+```sqf
+this setVariable ["RPG_noDynamicSimulation", true];
+```
+
+For ground vehicles with a crew, also tick Dynamic Simulation on the vehicle in Eden. The engine
+does not accept it for a vehicle that already has a crew.
 
 ## Quest dialogue
 
@@ -437,7 +513,8 @@ spawned trigger sets, which may reset their world state.
 ## Failure and cleanup
 
 Ending a quest with any status cleans up the assets returned
-by the Eden export for every spawn set tracked by the framework. A failed quest
+by the Eden export for every spawn set tracked by the framework, except [world layers](#world-layers),
+which stay until the players have left. A failed quest
 also clears its checkpoint and stays `failed`: it cannot be restarted, players
 reload a savegame instead. A quest that fails to start because of a technical
 error (spawn set or trigger problem) returns to `available`. Server-side quest

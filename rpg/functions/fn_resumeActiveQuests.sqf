@@ -10,7 +10,7 @@ if (!isServer) exitWith {};
         {
             _x params ["_spawnSetId", "_layerName", "_triggerName"];
             private _stateKey = format ["%1:%2", _questId, _spawnSetId];
-            if ((RPG_savedSpawnSetStates getOrDefault [_stateKey, ""]) isEqualTo "spawned") then {
+            if ((RPG_savedSpawnSetStates getOrDefault [_stateKey, ""]) in ["spawned", "cleared"]) then {
                 _savedSetIds pushBack _spawnSetId;
             };
         } forEach _spawnSets;
@@ -22,7 +22,7 @@ if (!isServer) exitWith {};
 
             {
                 private _stateKey = format ["%1:%2", _questId, _x];
-                if ((RPG_questSpawnSetStates getOrDefault [_stateKey, ""]) isNotEqualTo "spawned") then {
+                if ((RPG_questSpawnSetStates getOrDefault [_stateKey, ""]) isEqualTo "") then {
                     RPG_questSpawnSetStates set [_stateKey, "spawned"];
                 };
             } forEach _savedSetIds;
@@ -30,7 +30,7 @@ if (!isServer) exitWith {};
             {
                 _x params ["_spawnSetId", "_layerName", "_triggerName"];
                 private _stateKey = format ["%1:%2", _questId, _spawnSetId];
-                private _wasSpawned = (RPG_savedSpawnSetStates getOrDefault [_stateKey, ""]) isEqualTo "spawned";
+                private _wasSpawned = (RPG_savedSpawnSetStates getOrDefault [_stateKey, ""]) in ["spawned", "cleared"];
                 if (_triggerName isEqualTo "" || {_wasSpawned}) then {
                     [_questId, _spawnSetId] call RPG_fnc_spawnQuestSet;
                 };

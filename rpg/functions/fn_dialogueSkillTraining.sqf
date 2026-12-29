@@ -1,6 +1,6 @@
 // Server, scheduled: the standard "learn a skill" dialogue path. Use it as (or from)
 // a topic handler; registerSkillTeacher does this for you.
-// Lists only the next rank of each skill the player can currently learn, with its skill point and money price (RPG_skillCosts in config.sqf); entries
+// Lists only the next rank of each skill the player can currently learn, with its skill point and money price (RPG_skillCosts in rpg\config\teachers.sqf); entries
 // the player cannot afford are greyed out. Picking one trains it, closes the dialogue
 // and shows a "skill learned" notification.
 //   [_npc, _player, _skillIds] call RPG_fnc_dialogueSkillTraining

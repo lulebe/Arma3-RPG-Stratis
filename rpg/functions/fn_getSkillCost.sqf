@@ -1,5 +1,5 @@
 // Returns [skillPoints, money] for learning a skill rank, from RPG_skillCosts
-// (config.sqf) or RPG_skillCostDefault.
+// (rpg\config\teachers.sqf) or RPG_skillCostDefault.
 params [["_skillId", ""], ["_rank", 1]];
 
 private _override = RPG_skillCosts findIf {

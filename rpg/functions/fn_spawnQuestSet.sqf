@@ -1,5 +1,6 @@
 // Server: spawns one spawn set (Eden layer) of an active quest. The framework calls this for
-// start and trigger sets; quest code calls it for sets with "trigger": "manual".
+// start and trigger sets; quest code calls it for sets with "trigger": "manual". World layers
+// ("world": true) also spawn without an active quest, see RPG_fnc_updateWorldSets.
 //   [_questId, "reinforcements"] call RPG_fnc_spawnQuestSet
 // Does nothing when the set already exists. Returns [success, message].
 params [["_questId", ""], ["_spawnSetId", ""]];
@@ -8,9 +9,12 @@ if (!isServer) exitWith {
     [false, "Spawn sets can only run on the server."]
 };
 
-if ((RPG_questStates getOrDefault [_questId, "available"]) isNotEqualTo "active") exitWith {
-    diag_log format ["[RPG] Cannot spawn set '%1': quest '%2' is not active.", _spawnSetId, _questId];
-    [false, format ["Quest '%1' is not active.", _questId]]
+// In one go, so that a layer is never half there when its trigger and another script ask for it.
+if (canSuspend) exitWith {
+    private _arguments = _this;
+    private _result = [false, "The spawn set could not be created."];
+    isNil {_result = _arguments call RPG_fnc_spawnQuestSet};
+    _result
 };
 
 private _definitionIndex = RPG_questDefinitions findIf { (_x select 0) isEqualTo _questId };
@@ -26,22 +30,60 @@ if (_spawnSetIndex < 0) exitWith {
     [false, format ["Unknown spawn set '%1' in quest '%2'.", _spawnSetId, _questId]]
 };
 
+private _spawnSet = _spawnSets select _spawnSetIndex;
+private _isWorldSet = (_spawnSet param [3, []]) isNotEqualTo [];
+private _questStatus = RPG_questStates getOrDefault [_questId, "available"];
+if (_questStatus isNotEqualTo "active" && {!_isWorldSet || {_questStatus isEqualTo "completed"}}) exitWith {
+    diag_log format ["[RPG] Cannot spawn set '%1': quest '%2' is not active.", _spawnSetId, _questId];
+    [false, format ["Quest '%1' is not active.", _questId]]
+};
+
 private _stateKey = format ["%1:%2", _questId, _spawnSetId];
-if ((RPG_questSpawnSetStates getOrDefault [_stateKey, "available"]) isEqualTo "spawned") exitWith {
+private _setState = RPG_questSpawnSetStates getOrDefault [_stateKey, "available"];
+if (_setState isEqualTo "spawned" || {_stateKey in RPG_runtimeQuestAssets}) exitWith {
     [true, format ["Spawn set '%1' was already created.", _spawnSetId]]
 };
 
-private _spawnSet = _spawnSets select _spawnSetIndex;
 private _layerName = _spawnSet select 1;
 // Without spawnSets in the manifest the layer is -1: an empty whitelist spawns everything.
 private _layerWhitelist = if (_layerName isEqualType "") then {[_layerName]} else {[]};
-RPG_questSpawnSetStates set [_stateKey, "spawned"];
+private _isCleared = _setState isEqualTo "cleared";
+if (!_isCleared) then {RPG_questSpawnSetStates set [_stateKey, "spawned"]};
+
+// The export also stores each layer in a variable named "<scenario>_<layer>". That can be the name
+// of a trigger, so put the trigger back afterwards.
+private _triggerNames = (_spawnSets apply {_x select 2}) select {!(_x in ["", "manual"])};
+private _triggers = _triggerNames apply {missionNamespace getVariable [_x, objNull]};
 
 private _export = compile (preprocessFileLineNumbers (_definition select 7));
 private _exportResult = [_layerWhitelist, [], [0, 0, 0], 0, []] call _export;
 if (_exportResult isEqualType [] && {count _exportResult > 0}) then {
-    RPG_runtimeQuestAssets set [_stateKey, _exportResult select 0];
+    private _objects = (_exportResult select 0) select 0;
+    private _objectIds = (_exportResult param [1, []]) param [0, []];
+    RPG_runtimeQuestAssets set [_stateKey, (_exportResult select 0) + [_objectIds]];
+
+    // Leave out what the players already killed, destroyed or took on an earlier visit.
+    private _losses = RPG_worldSetLosses getOrDefault [_stateKey, []];
+    private _enemies = [];
+    {
+        if (!isNull _x) then {
+            private _isEnemy = _x isKindOf "CAManBase" && {((side group _x) getFriend independent) < 0.6};
+            if ((_objectIds param [_forEachIndex, -1]) in _losses || {_isCleared && _isEnemy}) then {
+                deleteVehicle _x;
+            } else {
+                if (_isEnemy) then {_enemies pushBack _x};
+                if (_isWorldSet) then {_x setVariable ["RPG_worldPosition", getPosWorld _x]};
+            };
+        };
+    } forEach _objects;
+    RPG_questSetEnemies set [_stateKey, _enemies];
 };
+{
+    if (_x isEqualType objNull && {!isNull _x}) then {
+        missionNamespace setVariable [_triggerNames select _forEachIndex, _x];
+    };
+} forEach _triggers;
+if (_questStatus isNotEqualTo "active") then {[_questId, true] call RPG_fnc_pauseQuestTriggers};
 
 diag_log format ["[RPG] Spawned set '%1' for quest '%2'.", _spawnSetId, _questId];
 [] call RPG_fnc_markCampaignDirty;

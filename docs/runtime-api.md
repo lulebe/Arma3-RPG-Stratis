@@ -20,6 +20,13 @@ field-pair arrays; runtime code should use `RPG_fnc_characterRecordGet`,
 `RPG_fnc_characterRecordSet`, and `RPG_fnc_characterRecordNew` rather than
 positional indexes.
 
+Server functions identify a player by this ID. Get it from the player's unit, for example in a
+dialogue or interaction handler; it returns `""` when the unit has no stable ID:
+
+```sqf
+private _characterId = [_player] call RPG_fnc_getCharacterId;
+```
+
 Level thresholds use
 `RPG_xpPerLevel` multiplied by the current level; each level gained awards one
 skill point. There is no maximum level.
@@ -42,17 +49,13 @@ skill point. There is no maximum level.
 ```
 
 XP and money amounts should be whole numbers. `RPG_fnc_addMoney` and
-`RPG_fnc_removeMoney` change a character's balance directly on the server.
-Server code calls `[characterId, amount]`; clients call
-`[amount] call RPG_fnc_addMoney` or `[amount] call RPG_fnc_removeMoney`.
-The server resolves the caller's character, applies the change, publishes the
-updated snapshot and queues persistence. Removals cannot reduce a balance
-below zero. Client-provided amounts are trusted in this co-op mission; quest
-rewards should still be granted by server-side quest logic. Transfers require both
+`RPG_fnc_removeMoney` change a character's balance, publish the updated snapshot
+and queue persistence. Call them on the server with `[characterId, amount]`. A
+removal larger than the balance is refused. Transfers require both
 characters to be online, within 5 metres, and have enough funds. Skill purchase
 uses the per-rank skill-point and money cost (`RPG_skillCosts` / `RPG_skillCostDefault`),
 and maximum rank in
-`rpg\config.sqf`. Teacher interactions resolve the character from the requesting
+`rpg\config\teachers.sqf`. Teacher interactions resolve the character from the requesting
 player's network owner rather than trusting a client-supplied character ID.
 
 The medical skill has three ranks at one skill point per rank. It controls the
@@ -82,7 +85,7 @@ bleedout timer continues while a teammate is holding the revive action.
   caps), increases the health recovered per regeneration tick by 5% of the base
   amount (`RPG_healthRegenIncreasePerStrengthRank`), and extends the downed time by
   `RPG_downedDurationIncreasePerStrengthRank` seconds. These values are tunable in
-  `rpg\config.sqf`.
+  `rpg\config\skillEffects.sqf`.
 - **Rifles, Machine Gunner, Marksman, Heavy Weapons, Demolitions:** gate
   standard rifles, machine guns, sniper rifles, launchers, and explosive
   equipment/throwables respectively. Pistols and submachine guns need no skill.
@@ -93,7 +96,7 @@ bleedout timer continues while a teammate is holding the revive action.
 
 Weapon classes are categorized from their `CfgWeapons` type and common class
 name prefixes (`srifle`, `lmg`, `mmg`, `mgun`). Add nonstandard or mod weapon
-classes to `RPG_weaponSkillOverrides` in `rpg\config.sqf`, for example:
+classes to `RPG_weaponSkillOverrides` in `rpg\config\skillEffects.sqf`, for example:
 
 ```sqf
 RPG_weaponSkillOverrides = createHashMapFromArray [
@@ -139,8 +142,8 @@ Pass an empty list to remove the topic:
 [_teacher, []] call RPG_fnc_registerSkillTeacher;
 ```
 
-Prices are set in `rpg\config.sqf`: `RPG_skillCostDefault = [skillPoints, money]`
-(default `[1, 100]`) applies to every skill rank, and `RPG_skillCosts` lists
+Prices are set in `rpg\config\teachers.sqf`: `RPG_skillCostDefault = [skillPoints, money]`
+(default `[1, 1000]`) applies to every skill rank, and `RPG_skillCosts` lists
 overrides as `[skillId, rank, skillPoints, money]`, e.g. `["driving", 2, 1, 250]`.
 Skill display names are in `RPG_skillNames`. Skill definitions are
 `[skillId, maxRank]`.
@@ -269,7 +272,7 @@ lifts within an hour, and of moody clouds: 60% and 70% at 8 AM, 10% and 50% at 4
 50% at midnight. Rain only comes with heavy clouds. Players cannot be hurt or move meanwhile.
 
 Sleeping is refused while any player is downed, in a conversation, or in a moving or flying
-vehicle. Tuning is in the `RPG_sleep*` values in `rpg\config.sqf`. Server handler:
+vehicle. Tuning is in the `RPG_sleep*` values in `rpg\config\homes.sqf`. Server handler:
 `RPG_fnc_sleepAtHome` (`[bed, player, optionRecord]`); client screen:
 `RPG_fnc_showSleepScreen` (`[timeText]`).
 
@@ -289,7 +292,7 @@ Each home with a vehicle terminal needs an Eden marker of type "Empty" named
 and face the marker's direction. Keep `RPG_homeVehicleClearRadius` (7 m) around it clear.
 
 The ammunition terminal offers `RPG_ammoStock` (grenades and explosives) plus all
-magazines that fit the equipped weapons. Prices per piece, from `rpg\config.sqf`:
+magazines that fit the equipped weapons. Prices per piece, from `rpg\config\homes.sqf`:
 
 - `RPG_ammoPrices` holds fixed prices by magazine class and wins over everything else.
 - Bullet magazines cost `rounds * hit * hit * RPG_ammoPriceBulletFactor`, in steps of 5.
@@ -321,7 +324,7 @@ because any vehicle within `RPG_vehicleSpawnRadius` (7 m) blocks a new one. See
 ## Interaction system
 
 Players interact with NPCs and objects through Arma hold actions attached to
-the target. Holding for `RPG_interactHoldSeconds` (0.25 s, set in `rpg\config.sqf`) executes the option.
+the target. Holding for `RPG_interactHoldSeconds` (0.25 s, set in `rpg\config\general.sqf`) executes the option.
 At most `RPG_interactDistance` (3 m) from an object, the action is visible and no custom hotkey binding
 is required. One option uses its label as the hold-action title; several options
 use "Interact" and open a local list menu.
@@ -339,6 +342,16 @@ they reach joining players and late-streamed objects automatically):
     [_object, "read"] call RPG_fnc_removeInteractionOption;
 }, [_questId]] call RPG_fnc_addInteractionOption;
 ```
+
+Two optional values after the arguments set the distance in metres and the hold time in seconds;
+0 keeps the default:
+
+```sqf
+[_note, "read", "Read note", _handler, [_questId], 2, 1.5] call RPG_fnc_addInteractionOption;
+```
+
+They apply to the whole object, so the option added last decides. The distance can only be
+shorter than `RPG_interactDistance`, because the server refuses anything farther away.
 
 Options are not saved; add them again from the quest's `init.sqf` at every
 mission start. The server revalidates the caller, distance, and that the option
@@ -365,7 +378,7 @@ The implemented families are:
 - **Scout location:** create a visible yellow sphere and a 12 m server trigger.
   Entering the trigger completes the quest for the whole campaign.
 
-Runtime quest tuning is in `rpg\config.sqf`:
+Runtime quest tuning is in `rpg\config\civilians.sqf`:
 
 - `RPG_civilianQuestChance`: chance that a standing civilian offers work.
 - `RPG_civilianQuestDonateAmount`: fixed donation request.
@@ -520,6 +533,13 @@ flag:
 `[_source, ["quest_a", "quest_b"], false] call RPG_fnc_registerQuestGiver`. It does not
 discover available quests or offer every quest to every source.
 
+An offer disappears by itself when the quest starts or is declined. To take it back earlier,
+remove its topic, whose ID is `quest:<questId>`. The quest stays `available`:
+
+```sqf
+[_source, "quest:rescue_contact"] call RPG_fnc_removeDialogueTopic;
+```
+
 The topic handler `RPG_fnc_dialogueQuestOffer [_source, _player, _questId, _allowDecline]` says the
 manifest `briefing`, asks accept/decline, starts the quest and closes the dialogue
 on success. The floating quest sphere is automatic: it appears whenever at least
@@ -528,7 +548,7 @@ is removed when no quest-specific dialogue remains registered. Quest
 Passing `_allowDecline` as `false` shows only the accept choice. A declined
 offer calls `RPG_fnc_cancelQuestOffer`, persists `"canceled"` for good, removes the
 offer topic, and closes the dialogue without failure UI. Because cancellation
-happens before `RPG_fnc_startQuest`, no Eden assets exist to clean.
+happens before `RPG_fnc_startQuest`, there is nothing to clean; world layers stay.
 
 ## Factions
 
@@ -560,7 +580,7 @@ provide money transfer, merchant, inventory, loadout, or dialogue workflows.
 
 ## Vanilla medical baseline
 
-The medical values in `rpg\config.sqf` are:
+The medical values in `rpg\config\medical.sqf` are:
 
 - Non-explosive/bullet damage multiplier: `0.08`, with each per-hitpoint
   increment capped at `0.08`.

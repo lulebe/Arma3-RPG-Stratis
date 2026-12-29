@@ -73,6 +73,7 @@ if (_initialSpawnFailed) exitWith {
     [false, format ["Quest '%1' could not start one of its initial spawn sets.", _name]]
 };
 
+[_id, false] call RPG_fnc_pauseQuestTriggers;
 private _bindResult = [_id] call RPG_fnc_bindQuestTriggers;
 if !(_bindResult select 0) exitWith {
     [_id] call RPG_fnc_cleanupQuest;
@@ -82,6 +83,14 @@ if !(_bindResult select 0) exitWith {
     [] call RPG_fnc_markCampaignDirty;
     [false, format ["Quest '%1' could not bind trigger '%2'.", _name, _bindResult select 1]]
 };
+
+// The quest may have started without its giver, so take the offer back everywhere.
+private _offerId = format ["quest:%1", _id];
+{
+    if (((_x getVariable ["RPG_dialogueTopics", []]) findIf {(_x select 0) isEqualTo _offerId}) >= 0) then {
+        [_x, _offerId] call RPG_fnc_removeDialogueTopic;
+    };
+} forEach (RPG_questDialogueSources select {!isNull _x});
 
 [_id] call RPG_fnc_runQuestSteps;
 [] call RPG_fnc_markCampaignDirty;

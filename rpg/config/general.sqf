@@ -1,0 +1,55 @@
+// General settings: interactions, dialogue, saving, levels, world layers and vehicle spawn points.
+// Loaded by rpg\config.sqf. Distances are in metres, times in seconds.
+
+// --- Interactions ---
+
+// How close a player must be to use an interaction or buy from a merchant.
+RPG_interactDistance = 3;
+// How long the interaction key is held, unless an option sets its own time.
+RPG_interactHoldSeconds = 0.25;
+// Colour [red, green, blue] of the floating sphere above things a player can interact with.
+RPG_interactionMarkerColor = [1, 0.8, 0.1];
+
+// --- Dialogue ---
+
+// Text of the standard option that ends a conversation.
+RPG_dialogueEndLabel = "Goodbye.";
+// Shortest time a spoken line stays on screen, unless the line sets its own duration.
+RPG_dialogueMinSeconds = 2;
+// Reading time per character. Lines longer than the minimum above stay for this long.
+RPG_dialogueSecondsPerCharacter = 0.06;
+
+// --- Saving ---
+
+// Version of the save format. A save with another version is not loaded, so raise this only when
+// the saved data itself changes.
+RPG_stateSchemaVersion = 8;
+// Wait between a change and the save, so that several quick changes are saved together.
+RPG_saveDebounceSeconds = 2;
+
+// --- Levels ---
+
+// XP needed for each level. Every level gives one skill point.
+RPG_xpPerLevel = 100;
+// How long the level-up notice stays on screen.
+RPG_levelUpNoticeSeconds = 4;
+
+// --- World layers of quests (server) ---
+
+// Spawn sets with "world": true exist without an active quest. Their Eden trigger alone decides
+// when they spawn.
+
+// Time between two checks of all world layers. The same loop turns on dynamic simulation.
+RPG_worldTickSeconds = 2;
+// A layer is removed when its trigger is inactive and every player is this far outside its area
+// and this far from any of its living enemies.
+RPG_worldDespawnMargin = 100;
+
+// --- Vehicle spawn points (server) ---
+
+// Time between two checks of all vehicle spawn points.
+RPG_vehicleSpawnTickSeconds = 60;
+// Any vehicle within this distance of a spawn point blocks it, and an empty vehicle farther away is removed.
+RPG_vehicleSpawnRadius = 7;
+// No vehicle is removed while a player is closer than this.
+RPG_vehicleKeepDistance = 100;

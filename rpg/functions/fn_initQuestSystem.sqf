@@ -4,6 +4,9 @@ RPG_questStates = createHashMap;
 RPG_questSpawnSetStates = createHashMap;
 RPG_savedSpawnSetStates = createHashMap;
 RPG_runtimeQuestAssets = createHashMap;
+RPG_questSetEnemies = createHashMap; // set key -> enemy units it spawned with
+RPG_worldSetLosses = createHashMap; // set key -> Eden IDs that do not come back
+RPG_worldTriggers = createHashMap; // set key -> trigger that decides when the world layer appears
 RPG_questStepThreads = createHashMap;
 RPG_questCheckpoints = createHashMap;
 RPG_questParticipants = createHashMap;
@@ -29,5 +32,11 @@ RPG_questStatesLoaded = true;
     waitUntil {time > 0};
     call RPG_fnc_resumeActiveQuests;
     call RPG_fnc_runQuestInitScripts;
+    enableDynamicSimulationSystem true;
+    while {true} do {
+        call RPG_fnc_updateWorldSets;
+        call RPG_fnc_updateDynamicSimulation;
+        sleep RPG_worldTickSeconds;
+    };
 };
 

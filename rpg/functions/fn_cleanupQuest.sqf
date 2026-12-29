@@ -1,15 +1,29 @@
-params [["_questId", ""]];
+// Server: deletes the spawned layers of a quest. World layers stay, because the place outlives the
+// quest; RPG_fnc_updateWorldSets removes them when no player is near. With a spawn set ID, only
+// that layer is deleted, also when it is a world layer.
+params [["_questId", ""], ["_spawnSetId", ""]];
 
 if (!isServer) exitWith {[false, "Quest assets can only be cleaned up by the server."]};
 if (_questId isEqualTo "") exitWith {[false, "A quest id is required."]};
 
 private _prefix = format ["%1:", _questId];
-private _assetKeys = (keys RPG_runtimeQuestAssets) select {
-    (_x find _prefix) isEqualTo 0
+private _definitionIndex = RPG_questDefinitions findIf {(_x select 0) isEqualTo _questId};
+private _keptKeys = [];
+if (_spawnSetId isEqualTo "" && {_definitionIndex >= 0}) then {
+    private _worldSets = ((RPG_questDefinitions select _definitionIndex) select 8) select {
+        (_x param [3, []]) isNotEqualTo []
+    };
+    _keptKeys = _worldSets apply {_prefix + (_x select 0)};
 };
+private _isIncluded = {
+    params ["_key"];
+    if (_spawnSetId isNotEqualTo "") exitWith {_key isEqualTo (_prefix + _spawnSetId)};
+    (_key find _prefix) isEqualTo 0 && {!(_key in _keptKeys)}
+};
+private _assetKeys = (keys RPG_runtimeQuestAssets) select {[_x] call _isIncluded};
 private _spawnStateKeys = [];
 {
-    if ((_x find _prefix) isEqualTo 0 && {!(_x in _spawnStateKeys)}) then {
+    if (([_x] call _isIncluded) && {!(_x in _spawnStateKeys)}) then {
         _spawnStateKeys pushBack _x;
     };
 } forEach ((keys RPG_questSpawnSetStates) + (keys RPG_savedSpawnSetStates));
@@ -55,6 +69,7 @@ private _spawnStateKeys = [];
     };
 
     RPG_runtimeQuestAssets deleteAt _stateKey;
+    RPG_questSetEnemies deleteAt _stateKey;
     RPG_questSpawnSetStates deleteAt _stateKey;
     RPG_savedSpawnSetStates deleteAt _stateKey;
 } forEach _assetKeys;
@@ -64,6 +79,8 @@ private _spawnStateKeys = [];
     RPG_savedSpawnSetStates deleteAt _x;
 } forEach _spawnStateKeys;
 
-diag_log format ["[RPG] Cleaned up assets for quest '%1'.", _questId];
+if (_keptKeys isNotEqualTo []) then {[_questId, true] call RPG_fnc_pauseQuestTriggers};
+
+diag_log format ["[RPG] Cleaned up assets for quest '%1' %2.", _questId, _spawnSetId];
 [] call RPG_fnc_markCampaignDirty;
 [true, _questId]

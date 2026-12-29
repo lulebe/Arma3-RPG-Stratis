@@ -40,6 +40,46 @@ function ConvertTo-SqfInteger {
     return [long]$number
 }
 
+# Returns an exported Eden trigger as SQF: [position, area, activation, condition, timeout].
+# It always repeats, because a world layer comes and goes.
+function Get-WorldTrigger {
+    param(
+        [string]$QuestScript,
+        [string]$TriggerName,
+        [string]$ManifestPath
+    )
+
+    $assignment = [regex]::Match($QuestScript, '(?m)^\s*' + [regex]::Escape($TriggerName) + '\s*=\s*_this\s*;')
+    $start = $QuestScript.LastIndexOf("createTrigger", $assignment.Index)
+    if ($start -ge 0) {
+        # The attributes stand before or after the variable name, up to the end of the block.
+        $end = [regex]::Match($QuestScript.Substring($start), '(?m)^\};').Index
+        $block = $QuestScript.Substring($start, [Math]::Max($end, $assignment.Index - $start))
+        $sqfString = '"(?:[^"]|"")*"'
+        $position = [regex]::Match($block, '^createTrigger\s*\[[^\[]*(\[[^\[\]]*\])', 'IgnoreCase')
+        $area = [regex]::Match($block, 'setTriggerArea\s*(\[[^\[\]]*\])', 'IgnoreCase')
+        if ($position.Success -and $area.Success) {
+            $activation = '["NONE", "PRESENT", true]'
+            $match = [regex]::Match($block, "setTriggerActivation\s*\[\s*($sqfString)\s*,\s*($sqfString)", 'IgnoreCase')
+            if ($match.Success) {
+                $activation = '[{0}, {1}, true]' -f $match.Groups[1].Value, $match.Groups[2].Value
+            }
+            $condition = '"this"'
+            $match = [regex]::Match($block, "setTriggerStatements\s*\[\s*($sqfString)", 'IgnoreCase')
+            if ($match.Success) {
+                $condition = $match.Groups[1].Value
+            }
+            $timeout = '[0, 0, 0, false]'
+            $match = [regex]::Match($block, 'setTriggerTimeout\s*(\[[^\[\]]*\])', 'IgnoreCase')
+            if ($match.Success) {
+                $timeout = $match.Groups[1].Value
+            }
+            return '[{0}, {1}, {2}, {3}, {4}]' -f $position.Groups[1].Value, $area.Groups[1].Value, $activation, $condition, $timeout
+        }
+    }
+    throw "$ManifestPath`: could not read the area of trigger '$TriggerName' from the Eden export."
+}
+
 $quests = @()
 if (Test-Path -LiteralPath $questSourceDirectory) {
     foreach ($directory in Get-ChildItem -LiteralPath $questSourceDirectory -Directory | Sort-Object Name) {
@@ -155,10 +195,26 @@ if (Test-Path -LiteralPath $questSourceDirectory) {
                     }
                 }
 
+                # A world layer spawns through its trigger without the quest, before that trigger
+                # exists, so the runtime gets a copy of it from the export.
+                $worldTrigger = "[]"
+                if ($spawnSetProperties -contains "world") {
+                    if ($spawnSet.world -isnot [bool]) {
+                        throw "$manifestPath`: 'spawnSets.world' must be a boolean."
+                    }
+                    if ($spawnSet.world) {
+                        if ($triggerName -in @("", "manual")) {
+                            throw "$manifestPath`: world layer '$layerName' needs a named trigger, which says when it appears."
+                        }
+                        $worldTrigger = Get-WorldTrigger $questScript $triggerName $manifestPath
+                    }
+                }
+
                 $spawnSets += [pscustomobject]@{
-                    Id      = $spawnSetId
-                    Layer   = $layerName
-                    Trigger = $triggerName
+                    Id           = $spawnSetId
+                    Layer        = $layerName
+                    Trigger      = $triggerName
+                    WorldTrigger = $worldTrigger
                 }
             }
 
@@ -176,9 +232,10 @@ if (Test-Path -LiteralPath $questSourceDirectory) {
         }
         else {
             $spawnSets += [pscustomobject]@{
-                Id      = "all"
-                Layer   = -1
-                Trigger = ""
+                Id           = "all"
+                Layer        = -1
+                Trigger      = ""
+                WorldTrigger = "[]"
             }
         }
 
@@ -215,6 +272,16 @@ if (Test-Path -LiteralPath $questSourceDirectory) {
             }
             $allowCancel = [bool]$manifest.allowCancel
         }
+        $completeOnClear = $false
+        if ($properties -contains "completeOnClear") {
+            if ($manifest.completeOnClear -isnot [bool]) {
+                throw "$manifestPath`: completeOnClear must be a boolean."
+            }
+            $completeOnClear = [bool]$manifest.completeOnClear
+            if ($completeOnClear -and @($spawnSets | Where-Object { $_.WorldTrigger -ne "[]" }).Count -eq 0) {
+                throw "$manifestPath`: completeOnClear needs at least one spawn set with 'world': true."
+            }
+        }
         $initScriptPath = Join-Path $directory.FullName "init.sqf"
         $initScriptToBuild = ""
         if (Test-Path -LiteralPath $initScriptPath -PathType Leaf) {
@@ -250,6 +317,7 @@ if (Test-Path -LiteralPath $questSourceDirectory) {
             MoneyReward    = $moneyReward
             Briefing       = $briefing
             AllowCancel    = $allowCancel
+            CompleteOnClear = $completeOnClear
             SpawnSets      = $spawnSets
             ScriptPath     = $scriptPath
             ResumeScriptPath = $resumeScriptToBuild
@@ -340,10 +408,11 @@ for ($index = 0; $index -lt $quests.Count; $index++) {
         if ($layerLiteral -is [string]) {
             $layerLiteral = ConvertTo-SqfString $layerLiteral
         }
-        '[{0}, {1}, {2}]' -f `
+        '[{0}, {1}, {2}, {3}]' -f `
             (ConvertTo-SqfString $_.Id), `
             $layerLiteral, `
-            (ConvertTo-SqfString $_.Trigger)
+            (ConvertTo-SqfString $_.Trigger), `
+            $_.WorldTrigger
     }) -join ", ")
     $resumePath = ""
     if ($quest.ResumeScriptPath -ne "") {
@@ -361,7 +430,11 @@ for ($index = 0; $index -lt $quests.Count; $index++) {
     if ($quest.AllowCancel) {
         $allowCancelLiteral = "true"
     }
-    $questLine = '    [{0}, {1}, [{2}], {3}, {4}, {5}, {6}, {7}, [{8}], {9}, {10}, {11}, {12}, {13}]' -f `
+    $completeOnClearLiteral = "false"
+    if ($quest.CompleteOnClear) {
+        $completeOnClearLiteral = "true"
+    }
+    $questLine = '    [{0}, {1}, [{2}], {3}, {4}, {5}, {6}, {7}, [{8}], {9}, {10}, {11}, {12}, {13}, {14}]' -f `
         (ConvertTo-SqfString $quest.Id), `
         (ConvertTo-SqfString $quest.Name), `
         $sqfRequirements, `
@@ -375,7 +448,8 @@ for ($index = 0; $index -lt $quests.Count; $index++) {
         (ConvertTo-SqfString $quest.Briefing), `
         (ConvertTo-SqfString $initPath), `
         $allowCancelLiteral, `
-        (ConvertTo-SqfString $stepsPath)
+        (ConvertTo-SqfString $stepsPath), `
+        $completeOnClearLiteral
 
     if ($index -lt $quests.Count - 1) {
         $questLine += ","

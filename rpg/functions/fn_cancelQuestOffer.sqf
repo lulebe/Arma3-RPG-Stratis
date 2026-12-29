@@ -1,6 +1,6 @@
 // Server: records a player cancelling an offered quest.
-// This is final campaign state, not a failure. It runs before quest start, so no Eden
-// assets were spawned and no cleanup is required.
+// This is final campaign state, not a failure. It runs before quest start, so there is
+// nothing to clean up; world layers stay in the world.
 //   [_questId, _player] call RPG_fnc_cancelQuestOffer
 params [["_questId", ""], ["_player", objNull]];
 

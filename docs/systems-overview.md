@@ -50,7 +50,8 @@ Quest state is campaign-global: `available`, `active`, `completed`, `failed`,
 or `canceled`. For authored quests the last three are final: they are saved and
 the quest can never be offered or started again. Declining an offer or canceling
 an active quest from the Campaign Hub both record `canceled`, without failure UI.
-A declined offer needs no cleanup because Eden assets spawn only after start.
+A declined offer needs no cleanup because Eden assets spawn only after start; the exception,
+world layers, stays in the world.
 Start requests check prerequisites, campaign progress and the current state. Completion applies the configured progress reward and
 awards configured XP and money to every online player with a stable character
 ID. This is fixed behavior and cannot be changed per quest.
@@ -70,6 +71,21 @@ The builder creates a registry from each quest manifest. Runtime spawn sets are
 executed on the server and tracked by quest and set ID. Failed and completed quests
 clean up their tracked objects, groups, triggers, logics, and markers. A failed
 quest also clears its checkpoint and cannot be restarted (reload a savegame).
+
+World layers (spawn sets with `"world": true`) exist without an active quest. One server loop
+(`RPG_fnc_updateWorldSets`, every `RPG_worldTickSeconds`) spawns them when a copy of their Eden
+trigger is active, removes them after everyone has left, and records in `RPG_questSpawnSetStates` when all enemies are dead
+(`"cleared"`, saved with the campaign). They use the same set keys as other layers, so a quest
+that starts later takes over what is already there. `completeOnClear` quests complete from this
+loop, also without having been accepted. Killed units and taken vehicles are remembered per layer
+in `RPG_worldSetLosses`, which is not part of the campaign save. See "World layers" in
+`quest-authoring.md`.
+
+The same loop turns on Arma's dynamic simulation for every AI group
+(`RPG_fnc_updateDynamicSimulation`), so groups far from all players are frozen. Aircraft, drones and
+`L_ambiDrive` traffic are left out: aircraft would stop in the air, and traffic spawns 500 m or more
+away and deletes cars that do not move. Agents (merchants, ambient civilians) have no group, so the
+engine cannot freeze them this way.
 
 Persistence is intentionally not a promise to restore every AI's exact
 behavior or every object's runtime state. On generic resume, the framework
@@ -111,11 +127,8 @@ In-game dialog layout and task deletion/reconstruction still need testing.
 Character records currently hold XP, level, skill points, money and skill ranks.
 Server-side primitives award XP/money, transfer money, and purchase a skill rank.
 `RPG_fnc_addMoney`
-and `RPG_fnc_removeMoney` use direct server-resolved signed amounts on clients;
-the server resolves the caller's character, applies the change, broadcasts the
-updated state, and queues persistence. Client-provided amounts are trusted in
-this co-op mission, so quest rewards should still be granted by server-side
-quest logic.
+and `RPG_fnc_removeMoney` are called on the server with a character ID; they apply
+the change, broadcast the updated state, and queue persistence.
 
 The skill page displays skill ranks but does not spend skill points. Configured
 teacher NPCs offer a "learn a skill" dialogue topic listing only the next learnable
@@ -174,7 +187,7 @@ before the Strength-scaled timer expires, the player dies.
 
 Health regenerates after 10 seconds without taking damage: 5% damage
 reduction every 5 seconds, increased by 5% of that amount per Strength rank. These values are configurable in
-`rpg\config.sqf`. This is a first implementation;
+`rpg\config\medical.sqf` and `rpg\config\skillEffects.sqf` (Strength). This is a first implementation;
 especially verify `HandleDamage` behavior, locality, item consumption,
 unconscious-state replication, respawn, and bleedout on hosted
 servers. Endurance and Strength tuning and vehicle/weapon skill gates are
@@ -189,7 +202,7 @@ display name. Vehicle categories register a "Buy vehicles" dialogue topic;
 gear categories register "Buy gear".
 
 The purchase catalog is a curated set of civilian, INDEPENDENT, military and
-weapon classes from `rpg\config.sqf`. The compact merchant dialog shows category
+weapon classes from `rpg\config\merchants.sqf`. The compact merchant dialog shows category
 filters, item names, prices and config pictures. It is sorted by category and
 price. Purchasing an item spends the initiating character's credits and adds
 one campaign-wide unlock ID. The unlock is shared by all players and persisted
@@ -303,8 +316,8 @@ See `runtime-api.md`.
 ### Ambient civilians and interaction markers
 
 The server keeps a small population of ambient civilians around players
-(`RPG_fnc_initCivilians`, started from `initServer.sqf`; settings live in the
-"Ambient civilians" block of `rpg\config.sqf`).
+(`RPG_fnc_initCivilians`, started from `initServer.sqf`; settings live in
+`rpg\config\civilians.sqf`).
 
 - Distances are measured from a point ahead of a moving player
   (`RPG_civilianLookAheadSeconds`, `RPG_fnc_getCivilianCenters`), so a town fills

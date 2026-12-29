@@ -74,7 +74,8 @@ RPG_civilianQuestSerial = 0;
 
 RPG_questCheckpoints = createHashMapFromArray (_snapshot select 3);
 RPG_savedSpawnSetStates = createHashMapFromArray (_snapshot select 4);
-RPG_questSpawnSetStates = createHashMap;
+// Nothing is spawned yet, but world layers that were cleared stay cleared.
+RPG_questSpawnSetStates = createHashMapFromArray ((_snapshot select 4) select {(_x select 1) isEqualTo "cleared"});
 RPG_characterStates = [_snapshot select 5] call RPG_fnc_characterRecordsFromPairs;
 RPG_taskRecords = createHashMapFromArray (_snapshot select 6);
 RPG_journalEntries = createHashMapFromArray (_snapshot select 7);

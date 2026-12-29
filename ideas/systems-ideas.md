@@ -9,85 +9,39 @@ The systems are grouped by the work needed now, then the work needed later.
 They should be added incrementally; no system should require an
 external service or any mod beyond the required CBA_A3 and Enhanced Movement.
 
-## 1. Vehicle unlocks and ownership
+Parts that are built are left out here and described in `docs\systems-overview.md`.
 
-### Recommended model
+## 1. Vehicle unlocks
 
-Use **catalog unlocks**, not permanent ownership of every purchased vehicle.
-The player unlocks a vehicle class for its side/campaign. The unlocked class can
-be requested from a garage tied to an owned house or a dedicated garage location.
+Vehicle unlocks are built, see "Merchants and equipment unlocks" and "Homes" in
+`docs\systems-overview.md`. They could be extended with:
 
-Recommended server state:
+- One free civilian vehicle at the start.
+- Separate land, sea and aircraft unlocks.
+- Skill or faction requirements for vehicles at the home terminal.
 
-```sqf
-RPG_vehicleUnlocks = createHashMap; // characterId -> [className,...]
-RPG_vehicleInstances = createHashMap; // garageVehicleId -> [className, position, direction, fuel, damage]
-RPG_ownedGarageLocations = createHashMap; // houseId or garageId -> ownerCharacterIds
-```
+## 2. Homes
 
-Two vehicle levels make sense:
+Buyable homes are built: registered in Eden, bought once for the whole campaign, with map
+markers, fast travel, vehicle, gear and ammunition terminals, and beds. See "Homes" in
+`docs\systems-overview.md`.
 
-1. **Owned unlock:** the player can buy that vehicle class.
-2. **Deployed instance:** the player spawns or retrieves one actual vehicle.
+### Additional property state
 
-### Implementable garage rules
-
-- Garages offer only vehicles the character has unlocked.
-- Up to a small number of vehicles are deployed at once.
-- The garage refuses deployment while a spawn position is occupied.
-- A requested vehicle is deducted or consumed according to configured rules.
-- Despawn/return updates an instance record through a vehicle ID, not object ID.
-- Destroyed instances use a repair timer or require a garage fee.
-- Persistence stores class, garage, position/direction, fuel and damage.
-- No live vehicle object is assumed to exist after a mission reload.
-
-### Initial access design
-
-- Start with one free civilian vehicle.
-- Split land, sea and aircraft unlocks.
-- Existing driving/piloting and seat-rank skills gate use separately from ownership.
-- Garages can add skill requirements, faction requirements or nearby building
-  requirements.
-
-### Why this is preferable to an unique-instance-only system
-
-Unique ownership is more believable for a campaign vehicle, but it creates
-expensive edge cases: JIP ownership, destroyed vehicles, abandoned vehicles,
-occupied vehicles, vehicle keys and every save. Catalog unlock plus limited
-instances gives useful progression with a much smaller and more predictable
-implementation.
-
-## 2. House ownership
-
-### Use a registry of purchasable buildings
-
-Do not rely on random terrain building objects as ownership keys. Define
-stationary bases in `init.sqf`, Eden or a config registry:
+Persist property state server-side:
 
 ```sqf
-// [houseId, objectOrMapMarkerName, purchasePrice]
-["stratis_house_01", "rpg_house_stratis_01", 2500]
-```
-
-Persist the owner and property state server-side:
-
-```sqf
-RPG_ownedHouses = createHashMap; // houseId -> [ownerCharacterIds, spawnPoints, baseFeatures]
 RPG_houseSupplies = createHashMap; // houseId -> [moneyCrate, medkits, ammo, inventory]
 RPG_houseUnlocks = createHashMap; // houseId -> featureId
 ```
 
 ### Implementable house features
 
-- Player can buy/lock/unlock a single house.
-- Shared ownership for co-op party members.
 - Persistent storage box with server-authoritative inventory.
-- Respawn/return point for the owning characters.
-- Fast-travel from house to another owned or allied house.
-- Garage spawn pad for unlocked vehicles.
-- Skill practice or sleeping/rest regeneration.
+- Respawn/return point.
+- Fast-travel to an allied house.
+- Skill practice or rest regeneration.
 - Supply restock and mission preparation screen.
-- Marker, key and access display in the Campaign Hub.
 
 ### Persistence rules
 
@@ -95,66 +49,34 @@ RPG_houseUnlocks = createHashMap; // houseId -> featureId
 - Rebind a marker and base objects to the Eden object or scripted helper position.
 - Do not persist every door, AI and temporary prop created during a play session.
 - Require a nearby interaction option at the house/door.
-- Remove or lock property features when the owner disconnects or leaves the faction.
-
-### Good first property scope
-
-Start with 3-5 fixed houses:
-
-- Small, inexpensive home.
-- Medium house with storage.
-- Large house with garage and respawn.
-
-This avoids scanning every building on the map, while still proving property
-ownership and base systems.
 
 ## 3. Civilian goodwill
 
-### Separate local and global goodwill
+Campaign-wide goodwill is built: errands raise it, killing civilians lowers it, and it changes
+the prices of civilian merchants. See "Civilian goodwill" in `docs\systems-overview.md`.
 
-For a small mission, maintain two values:
+### Settlement goodwill
 
-- **Civilian goodwill:** one campaign-wide value.
-- **Settlement goodwill:** a location/town/house-set value for later expansion.
+A location/town/house-set value for later expansion, next to the campaign-wide one.
 
 Recommended campaign record:
 
 ```sqf
-RPG_civilianGoodwill = 0; // -100..100
 RPG_settlementGoodwill = createHashMap; // settlementId -> -100..100
-RPG_goodwillTransactions = createHashMap; // transactionId -> [amount, reason]
 ```
 
 ### Implementable effects
 
-- Merchant and teacher prices scale by goodwill tiers.
+- Teacher prices scale by goodwill tiers.
 - Better goodwill unlocks rare civilian quests or cheaper homes.
 - Poor goodwill makes a civilian refuse assistance or add a surcharge.
-- Killing or damaging civilians applies a deduction through a server-side
-  `Killed` handler.
-- Completing a civilian quest adds goodwill with a deduped transaction ID.
-- A player cannot gain unlimited goodwill by repeating one task; use cooldowns.
-
-### Civilian kill penalties
-
-- Record the killer only from server-authoritative `Killed` events.
-- Friendly-fire or accidental vehicle hits should use a penalty tier.
-- Separate a short penalty from a major/long cooldown.
-- Inform the player without a large failure screen.
+- Damaging civilians, not only killing them, applies a deduction.
 - Do not penalize civilians killed as scripted enemies or in generated quests
   unless quest code marks them as protected.
 
-### Price formula
+### Price modifiers
 
-A simple implementation:
-
-```sqf
-private _multiplier = 1 - ((RPG_civilianGoodwill clamp [-100, 100]) / 400);
-private _price = round (_basePrice * _multiplier);
-```
-
-This gives +/-25% around neutral goodwill. Add town or teacher-specific
-modifiers only after settlement goodwill exists.
+Add town or teacher-specific modifiers only after settlement goodwill exists.
 
 ## 4. Faction alliances
 
@@ -204,31 +126,21 @@ two independent alliance scores.
 
 ## 5. Merchants and player economy
 
-The codebase already has a money system.
-Merchants can reuse this with:
+Merchants are built: dialogue topics open a purchase window with categories, per-player
+unlocks and goodwill prices. See "Merchants and equipment unlocks" in
+`docs\systems-overview.md`. They could be extended with:
 
-- Fixed merchant inventory.
-- Category-specific stock.
-- Refill timers.
-- Faction and civilian-goodwill price modifiers.
-- A buy/sell transaction UI.
+- Faction price modifiers.
 - Character and campaign scope for the same or separate characters.
-
-A merchant should be a dialogue topic or interaction handler, not a separate
-scroll-menu action.
 
 ## 6. Loadouts and equipment unlocks
 
-Implement a server-owned equipment catalog in the same style as vehicle unlocks:
+The gear catalog and the weapon skill gates are built, see "Merchants and equipment unlocks" and
+"Character progression and money" in `docs\systems-overview.md`. Still possible:
 
-- Weapon unlock skill gates.
-- Attachment unlocks.
 - Civilian or faction armor.
 - Presets.
-- Stored player loadouts.
 - A locker in an owned house.
-
-The existing skill system already provides the cheapest unlock primitive.
 
 ## 7. Inventory and supplies
 
@@ -239,7 +151,7 @@ Implement only a campaign inventory at first:
 - Crafting components.
 - Ammo/repair supplies.
 - Character and house storage.
-- Stack sizes and transaction IDs.
+- Stack sizes.
 
 Quest items should initially be stable string IDs with no scene objects.
 World pickup objects can carry those IDs through interaction args.
@@ -253,7 +165,6 @@ Crafting is implementable as one server transaction:
 - Required skill rank.
 - Required tool or workbench.
 - Output item/vehicle-repair token.
-- Deduped transaction ID.
 
 The first recipe set can be:
 
@@ -270,7 +181,6 @@ Extend house ownership with:
 - Ammo/medical/repair crates.
 - Base alarm status.
 - Rest/respawn point.
-- Garage.
 - A small home quest log.
 - Periodic resupply based on server time.
 - A "home is attacked" event only after patrol and threat systems exist.
@@ -328,23 +238,19 @@ Extend faction reputation beyond quest completion:
 - Donate supplies.
 - Kill protected targets.
 
-Every reputation change should use a deduped transaction ID. This prevents JIP
-and reward replay from applying it twice.
-
 ## 14. Map knowledge and fast travel
 
 The player can discover:
 
 - Houses.
-- Garages.
 - Merchants.
 - Teachers.
 - Faction bases.
 - Civilian settlements.
 - Safe roads.
 
-Fast travel can be limited to owned houses and allied bases. The map must block
-travel during combat, dialogue or a vehicle state.
+Fast travel to owned homes is built and refused while in a vehicle. It could be extended to allied
+bases and blocked during combat.
 
 ## 15. Player-driven faction war state
 
@@ -384,17 +290,17 @@ Repeatable jobs can use the same random civilian quest framework:
 - Recover missing tools.
 - Escort a shopkeeper.
 
-Use a job cooldown and a settlement-goodwill gate.
+Use a settlement-goodwill gate.
 
 ## 18. Skill-based world options
 
-Reuse skill ranks to unlock system actions:
+Skill ranks already gate vehicle seats, weapons, drones and vehicle repair. Reuse them to unlock
+more system actions:
 
-- Driving rank 2 unlocks vehicle gunner tasks.
 - Strength rank 2 opens a blocked warehouse.
 - Medical rank 2 improves field actions.
 - Piloting rank 3 enables advanced aircraft.
-- Repair rank 3 (currently vehicle repair trait) unlocks garage repairs.
+- Driving or piloting rank 3 (currently vehicle repair trait) unlocks repairs at homes.
 
 The skill system should grant **actions**, not only numerical modifiers.
 
@@ -422,22 +328,17 @@ The existing single server loops are a good pattern.
 
 ## Suggested implementation order
 
-### Phase 1: basic economy and ownership
+### Phase 1: basic economy
 
-1. Civilian goodwill and settlement goodwill.
-2. Merchant price modifiers.
-3. Vehicle catalog/unlock map.
-4. One garage and three vehicle classes.
-5. One or two fixed purchasable houses.
+1. Settlement goodwill.
 
 ### Phase 2: bases and faction effects
 
 1. House storage.
 2. House respawn.
-3. Garage tied to a house.
-4. Faction reputation thresholds.
-5. Independent/BLUFOR/OPFOR alliance mission chain.
-6. Faction merchant and vehicle access.
+3. Faction reputation thresholds.
+4. Independent/BLUFOR/OPFOR alliance mission chain.
+5. Faction merchant and vehicle access.
 
 ### Phase 3: expanded RPG loop
 
@@ -452,7 +353,7 @@ The existing single server loops are a good pattern.
 
 1. Taxes and maintenance.
 2. Bounty board.
-3. Map knowledge/fast travel.
+3. Map knowledge and fast travel to allied bases.
 4. World event schedule.
 5. House/settlement attacks.
 6. Territory patrol pressure.
@@ -469,7 +370,6 @@ Every new campaign system should define:
 - Reload behavior for objects.
 - Cleanup policy.
 - Active limit.
-- Deduplication key for rewards and purchases.
 
 This will keep each system separate and avoid direct state mutation on clients.
 

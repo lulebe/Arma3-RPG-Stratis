@@ -76,6 +76,12 @@ if (_exportResult isEqualType [] && {count _exportResult > 0}) then {
             };
         };
     } forEach _objects;
+    // A scripted group's formation faces north until told otherwise, and the AI turns to it.
+    {
+        if (!isNull _x && {_x isKindOf "CAManBase"} && {leader _x isEqualTo _x}) then {
+            group _x setFormDir (getDir _x);
+        };
+    } forEach _objects;
     RPG_questSetEnemies set [_stateKey, _enemies];
 };
 {

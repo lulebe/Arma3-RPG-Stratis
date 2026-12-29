@@ -7,6 +7,7 @@ L_ambiDrive_maxDistanceToPlayers    = 1500;		// Maximum distance to players, bot
 /* Speed limits */
 L_ambiDrive_speedLimitCity = 30;				// Speed limit (in km/h) within cities
 L_ambiDrive_speedLimit 	   = 70;				// Speed limit (in km/h) outside of cities
+L_ambiDrive_cityLookAheadSeconds = 6;			// Cars slow down this many seconds before they reach a city
 
 
 L_ambiDrive_increaseWithElevation 	= true;		// Increase the spawn and delete range if players are elevated (so they can look "into" the city)
@@ -17,7 +18,7 @@ L_ambiDrive_maxElevationDifference   = 2000;	// At which height the maximum mult
 /* Enabled from the start? True = Yes, False = No */
 L_ambiDrive_enabled = true;
 
-/* RPG stuck/exit cleanup */
+/* RPG cleanup of stuck, abandoned and destroyed cars */
 L_ambiDrive_stuckCheckSeconds = 20;
 L_ambiDrive_stuckDistance = 2;
 L_ambiDrive_exitCleanupSeconds = 60;

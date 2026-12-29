@@ -76,7 +76,8 @@ See [Mods](../README.md#mods) for links.
 2. Put the entry-area trigger in a bootstrap layer. Its variable name must be
    unique and follow `RPG_quest_<questId>_<suffix>`.
 3. Put trigger-bound NPCs, groups, and props in separate layers. Keep each AI
-   group and its waypoints together in its spawn layer.
+   group and its waypoints together in its spawn layer. A spawned group faces the way its
+   leader faces in Eden.
 4. Put assets needed before entering the main area (for example, a pickup
    vehicle) in their own layer. Give that layer an empty `trigger` for immediate
    creation, or a separate quest-prefixed trigger if it should be deferred.
@@ -150,6 +151,7 @@ activation, condition and timeout from Eden all count, with or without an active
 copies them from the export, so the trigger can stay in the bootstrap layer, which still spawns
 only with the quest. The copy is always repeatable and does not run the trigger's "On Activation"
 code. A condition must also work before the quest has started, so use no variables of the quest.
+The Eden trigger itself never spawns a world layer; only the copy does.
 
 - **Spawns** when the trigger activates. Nothing else brings it into the world.
 - **Is removed** when the trigger is no longer active and every player is more than
@@ -205,6 +207,34 @@ this setVariable ["RPG_noDynamicSimulation", true];
 
 For ground vehicles with a crew, also tick Dynamic Simulation on the vehicle in Eden. The engine
 does not accept it for a vehicle that already has a crew.
+
+## Hunting enemies
+
+Arma's own AI fires from where it stands: by default a group stays in formation around its leader, and
+a leader without waypoints does not move. The mission changes this for every AI group of a side
+hostile to a player, wherever the group comes from. No setting in Eden is needed.
+
+- **Start:** a soldier of the group sees a player within 100 m, or a player hits, kills or narrowly
+  misses one of them from up to 250 m away. Hearing shots is not enough, and groups do not alert each
+  other, so a fight does not pull in the next outpost.
+- **Hunt:** soldiers who see a player run forward in short stretches and shoot in between, up to 10 m
+  from the player. The others search around the last place they know of.
+- **End:** they give up after 60 seconds without seeing a player or being shot at, or at once when the
+  player is downed, dead or in the air and they see nobody else. Players more than 250 m from the place
+  where the hunt started do not count. The group then goes back there, or to its waypoints.
+
+The numbers are in `rpg\config\enemies.sqf`.
+
+**Groups that must stay in place**, such as a guard at a gate, need an exception. Put this in the init
+field of the group or one of its units:
+
+```sqf
+this setVariable ["RPG_noHunt", true];
+```
+
+It counts for the whole group, so give a guard their own group if the others should hunt. Crews and
+gunners always stay in their seats, soldiers with the AI feature `PATH` or `MOVE` turned off do not move, and
+groups set to `CARELESS` or to never fire do not hunt.
 
 ## Quest dialogue
 
@@ -311,7 +341,7 @@ and are written to the RPT log. `allowCancel` only controls the Hub button, not 
 ## Tasks
 
 Tasks appear in the normal Arma logbook and as a marker on the map for all players, including
-those who join later or respawn. They are saved, and players get the usual notifications.
+those who join later or respawn. They are saved, and players get a notice when a task is new, changes or ends.
 A quest can have any number of tasks. Use **one task per step**:
 
 ```sqf
@@ -347,8 +377,9 @@ Move the marker of a task when the step stays the same but the place changes:
 
 Task states and the quest status are separate: finishing the last task does not complete the
 quest, so call `RPG_fnc_setQuestStatus` too. When the quest ends, tasks that are still open
-become `succeeded`, `failed` or `canceled` to match. They stay in the logbook until the next
-mission start.
+become `succeeded`, `failed` or `canceled` to match. About 10 seconds after a quest is
+completed, all its tasks are removed from the logbook. Tasks of a failed or canceled quest stay
+until the next mission start.
 
 `addQuestTask` ignores tasks that already exist, so an unfinished step can safely run again after a
 restart. Call `updateQuestTask` only from code that runs once, such as dialogue, or it moves the
@@ -393,6 +424,23 @@ beginning, so keep steps short, and give each one a task. Store anything else a 
 remember with `RPG_fnc_setQuestCheckpoint` and read it from
 `RPG_questCheckpoints getOrDefault [_questId, ["", []]]`.
 
+## Campaign NPCs
+
+The NPCs of `agents.sqf` exist before any quest code runs: `init.sqf`, `steps.sqf`, `resume.sqf`, the init
+fields in quest layers and world layers, on a new campaign and on a restored one. Use them directly by their
+Eden variable name, without waiting:
+
+```sqf
+private _victor = RPG_lu_npc_victor;
+```
+
+- If an NPC could not be created, or `agents.sqf` takes longer than 30 seconds, the mission starts anyway. The
+  RPT log then names the missing NPC and its variable is `objNull`, so a quest that needs it cannot continue.
+- These variables exist only on the server, where all quest files run. Code that you send to players with
+  `remoteExec` must get the NPC as an argument.
+- This does not cover NPCs in quest layers. They exist once their layer has spawned, see
+  [Spawning layers](#spawning-layers).
+
 ## Runtime API
 
 For player interaction, put a quest-giver
@@ -419,6 +467,9 @@ if (isServer) then {
   ["lurpg_quest_stratis_kh1", "active"] call RPG_fnc_setQuestStatus;
 };
 ```
+
+If the trigger fires while the mission is still starting, the quest starts as soon as the campaign NPCs
+exist and saved quests are restored.
 
 Completion and failure are also server-side operations.
 

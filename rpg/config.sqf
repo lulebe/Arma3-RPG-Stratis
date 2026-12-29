@@ -5,6 +5,8 @@
 #include "config\general.sqf"
 // Damage, downed time, revive, healing.
 #include "config\medical.sqf"
+// When enemies hunt a player, how far they follow and when they give up.
+#include "config\enemies.sqf"
 // What a skill rank does: fatigue, Strength bonuses, weapon and drone rules.
 #include "config\skillEffects.sqf"
 // Which skills exist, their names and training prices.

@@ -13,7 +13,7 @@
     {
       "id": "main",
       "layer": "main",
-      "trigger": "lurpg_quest_stratis_introfuneral_main",
+      "trigger": "RPG_quest_lurpg_quest_stratis_introfuneral_main",
       "world": true
     }
   ]

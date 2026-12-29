@@ -1,11 +1,12 @@
-// Server: spawns an unlocked vehicle on the Eden marker "<homeId>_vehiclespawn".
+// Server: spawns a vehicle the player has unlocked on the Eden marker "<homeId>_vehiclespawn".
 params [["_terminal", objNull], ["_className", ""], ["_player", objNull]];
 
 if (!isServer || {isNull _terminal} || {isNull _player}) exitWith {};
 private _homeId = _terminal getVariable ["RPG_homeTerminalId", ""];
 if !(RPG_ownedHomes getOrDefault [_homeId, false]) exitWith {};
-if !(RPG_merchantUnlocks getOrDefault [_className, false]) exitWith {
-    ["This vehicle is not unlocked."] remoteExecCall ["RPG_fnc_homeTerminalResult", _player];
+private _characterId = [_player] call RPG_fnc_getCharacterId;
+if !(_className in (RPG_merchantUnlocks getOrDefault [_characterId, []])) exitWith {
+    ["You have not unlocked this vehicle."] remoteExecCall ["RPG_fnc_homeTerminalResult", _player];
 };
 
 private _marker = format ["%1_vehiclespawn", _homeId];

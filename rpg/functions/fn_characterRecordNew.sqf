@@ -4,5 +4,6 @@ createHashMapFromArray [
     ["level", 1],
     ["skillPoints", 0],
     ["money", 0],
-    ["skills", []]
+    ["skills", []],
+    ["gear", []]
 ]

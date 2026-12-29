@@ -1,0 +1,26 @@
+{
+  "id": "lurpg_quest_stratis_outpostnorth",
+  "name": "Northern outpost",
+  "briefing": "Clear the enemy outpost north of the village.",
+  "requires": [
+    "lurpg_quest_stratis_firstmission"
+  ],
+  "minProgress": 0,
+  "progressReward": 1,
+  "xpReward": 400,
+  "moneyReward": 750,
+  "allowCancel": false,
+  "spawnSets": [
+    {
+      "id": "bootstrap",
+      "layer": "bootstrap",
+      "trigger": ""
+    },
+    {
+      "id": "main",
+      "layer": "main",
+      "trigger": "RPG_quest_lurpg_quest_stratis_outpostnorth_main",
+      "world": true
+    }
+  ]
+}

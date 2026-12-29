@@ -22,6 +22,7 @@ private _listeners = allPlayers select {(_x distance _speaker) <= _distance};
 if (_listeners isNotEqualTo []) then {
     ["ambient", [_speaker, [_speaker] call RPG_fnc_getDialogueName, _text, _sound, _distance]]
         remoteExecCall ["RPG_fnc_dialogueClientEvent", _listeners];
+    [_speaker, _duration] remoteExecCall ["RPG_fnc_animateTalking", 0];
 };
 
 if (canSuspend) then {

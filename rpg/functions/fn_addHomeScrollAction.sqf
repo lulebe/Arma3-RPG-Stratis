@@ -15,19 +15,10 @@ if (_actionId >= 0 && {(_logic getVariable ["RPG_homeActionUnit", objNull]) isEq
 private _position = getPosATL _logic;
 
 private _actionId = player addAction [
-    format ["<t color='#5FB2FF'>Buy %1 / ¤%2</t>", _name, _price],
+    format ["<t color='#73B8EB'><img image='rpg\ui\images\home_ca.paa'/> Buy %1: %2 CR</t>", _name, _price],
     {
         params ["", "", "", "_args"];
-        _args params ["_homeId", "_name", "_price"];
-        private _confirmed = [
-            format ["Buy %1 for ¤%2?", _name, _price],
-            "Purchase Home",
-            "BUY",
-            "CANCEL"
-        ] call BIS_fnc_guiMessage;
-        if (_confirmed) then {
-            [_homeId, player] remoteExecCall ["RPG_fnc_requestHomePurchase", 2];
-        };
+        _args call RPG_fnc_openHomePurchase;
     },
     [_homeId, _name, _price],
     1.5,

@@ -25,6 +25,7 @@ if (!isNull _player) then {
     _player setVariable ["RPG_dialogueSession", nil];
 };
 if (!isNull _npc) then {
+    [_npc, 0] remoteExecCall ["RPG_fnc_animateTalking", 0];
     [_npc, false] call RPG_fnc_protectDialogueUnit;
     _npc setVariable ["RPG_dialogueSession", nil];
 };

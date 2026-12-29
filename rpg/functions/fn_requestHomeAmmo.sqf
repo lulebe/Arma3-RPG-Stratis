@@ -17,6 +17,6 @@ if (([_character, "money", 0] call RPG_fnc_characterRecordGet) < _price) exitWit
 
 [_characterId, -_price] call RPG_fnc_adjustMoney;
 [
-    format ["Bought %1 for ¤%2.", getText (_config >> "displayName"), _price],
+    format ["Bought %1 for %2 CR.", getText (_config >> "displayName"), _price],
     _magazine
 ] remoteExecCall ["RPG_fnc_homeTerminalResult", _player];

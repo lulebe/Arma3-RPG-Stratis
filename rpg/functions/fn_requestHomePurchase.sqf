@@ -4,11 +4,6 @@ params [["_homeId", ""], ["_player", objNull]];
 if (!isServer || {_homeId isEqualTo ""}) exitWith {[false, "A home ID is required."]};
 if (isNull _player) exitWith {[false, "A player is required."]};
 
-private _logic = RPG_homeLogicObjects getOrDefault [_homeId, objNull];
-if (isNull _logic || {_player distance _logic > RPG_homePurchaseRadius}) exitWith {
-    [false, "You are too far from the home."] remoteExecCall ["RPG_fnc_homePurchaseResult", _player];
-};
-
 private _record = RPG_homes getOrDefault [_homeId, []];
 if (_record isEqualTo []) exitWith {
     [false, "Unknown home."] remoteExecCall ["RPG_fnc_homePurchaseResult", _player];
@@ -32,6 +27,7 @@ if (_balance < _price) exitWith {
 [_characterId, -_price] call RPG_fnc_adjustMoney;
 RPG_ownedHomes set [_homeId, true];
 
+private _logic = RPG_homeLogicObjects getOrDefault [_homeId, objNull];
 if (!isNull _logic) then {
     [_logic] remoteExecCall ["RPG_fnc_removeHomeScrollAction", 0, true];
     private _sphere = _logic getVariable ["RPG_homeSphere", objNull];

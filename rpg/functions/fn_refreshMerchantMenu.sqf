@@ -9,9 +9,6 @@ private _merchant = uiNamespace getVariable ["RPG_merchantMenuMerchant", objNull
 private _categoryList = _display displayCtrl 9482;
 private _categoryId = _categoryList lbData (lbCurSel _categoryList);
 
-private _itemList = _display displayCtrl 9483;
-lbClear _itemList;
-
 private _rows = [];
 {
     private _categoryDefinition = _x;
@@ -36,34 +33,11 @@ private _rows = [];
                     private _picture = getText (_config >> "picture");
                     if (_picture isEqualTo "") then {_picture = "\A3\ui_f\data\gui\cfg\iconitems\item_ca.paa"};
                     private _effectivePrice = [_merchant, _price] call RPG_fnc_getMerchantPrice;
-                    private _familyKey = "";
-                    private _familyParts = _className splitString "_";
-                    if (_familyParts isNotEqualTo []) then {
-                        private _familyIndex = 0;
-                        private _familyPrefix = _familyParts select 0;
-                        if (_familyPrefix in ["SMG", "LMG", "MMG"]) then {
-                            _familyIndex = 0;
-                        } else {
-                            if (_familyPrefix in ["arifle", "srifle", "hgun", "launch", "U", "V", "H", "B"]) then {
-                            _familyIndex = 1;
-                            };
-                        };
-                        if (_familyIndex < count _familyParts) then {
-                            _familyKey = _familyParts select _familyIndex;
-                        };
-                    };
-                    _familyKey = _familyKey select [0, count _familyKey];
-                    private _letters = "";
-                    {
-                        if ((_x >= 65 && {_x <= 90}) || {_x >= 97 && {_x <= 122}}) then {
-                            _letters = _letters + (toString [_x]);
-                        };
-                    } forEach (toArray _familyKey);
-                    if (_letters isEqualTo "") then {_letters = _familyKey};
-                    _categoryRows pushBack [_letters, _effectivePrice, _name, _className, _picture];
+                    _categoryRows pushBack [_effectivePrice, _name, _className, _picture];
                 };
             };
         } forEach RPG_merchantCatalog;
+        // Cheapest first; items with the same price are ordered by name.
         _categoryRows sort true;
         _rows append _categoryRows;
     };
@@ -72,22 +46,20 @@ private _rows = [];
 private _unlocked = missionNamespace getVariable ["RPG_clientMerchantUnlocks", createHashMap];
 private _character = missionNamespace getVariable ["RPG_clientCharacterState", [] call RPG_fnc_characterRecordNew];
 private _balance = [_character, "money", 0] call RPG_fnc_characterRecordGet;
-(_display displayCtrl 9488) ctrlSetText format ["CREDITS  ¤%1", _balance];
+(_display displayCtrl 9488) ctrlSetText format ["%1 CR", _balance toFixed 0];
 
-{
-    _x params ["", "_price", "_name", "_className", "_picture"];
-    private _status = if (_unlocked getOrDefault [_className, false]) then {
-        "UNLOCKED"
-    } else {
-        format ["¤%1", _price]
+_rows = _rows apply {
+    _x params ["_price", "_name", "_className", "_picture"];
+    private _isUnlocked = _unlocked getOrDefault [_className, false];
+    private _color = switch (true) do {
+        case _isUnlocked: {[0.52, 0.84, 0.5, 1]};
+        case (_price > _balance): {[0.92, 0.42, 0.34, 1]};
+        default {[0.98, 0.78, 0.38, 1]};
     };
-    private _row = _itemList lbAdd format ["%1  /  %2", _name, _status];
-    _itemList lbSetData [_row, _className];
-    _itemList lbSetPicture [_row, _picture];
-} forEach _rows;
-
-if (_rows isEqualTo []) then {
-    _itemList lbAdd "No items available";
+    private _status = if (_isUnlocked) then {"UNLOCKED"} else {format ["%1 CR", _price toFixed 0]};
+    [_name, _className, _picture, [1, 1, 1, 1], _status, _color]
 };
-if (lbSize _itemList > 0) then {_itemList lbSetCurSel 0};
+[
+    _display displayCtrl 9483, _rows, "No items available", uiNamespace getVariable ["RPG_merchantMenuItem", ""]
+] call RPG_fnc_fillShopList;
 [] call RPG_fnc_selectMerchantItem;

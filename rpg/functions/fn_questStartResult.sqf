@@ -13,7 +13,9 @@ if (_result select 0) then {
     } else {
         (RPG_questDefinitions select _definitionIndex) select 1
     };
-    systemChat format ["Operation accepted: %1.", _questName];
+    ["OPERATION ACCEPTED", _questName, "rpg\ui\images\page_quests_ca.paa"] call RPG_fnc_showNotice;
 } else {
-    systemChat format ["Could not start operation: %1", _result select 1];
+    [
+        "OPERATION NOT STARTED", _result select 1, "rpg\ui\images\state_failed_ca.paa", [0.92, 0.42, 0.34, 1]
+    ] call RPG_fnc_showNotice;
 };

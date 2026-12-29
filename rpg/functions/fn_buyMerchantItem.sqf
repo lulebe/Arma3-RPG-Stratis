@@ -1,4 +1,4 @@
-// Client: requests a campaign-unlock purchase from the merchant.
+// Client: asks the server to buy the selected item for this player.
 if (!hasInterface) exitWith {};
 
 private _merchant = uiNamespace getVariable ["RPG_merchantMenuMerchant", objNull];

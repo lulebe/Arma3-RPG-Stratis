@@ -7,20 +7,20 @@ assets. It should use the shared quest lifecycle, persistence and reward
 functions, while remaining completely separate from manually authored quest
 content.
 
+Four families are built and left out below: donating money, delivering a message, returning a
+dropped bag and scouting a location. See "Runtime civilian quests" in `docs\runtime-api.md`.
+
 ## User-provided ideas
 
-1. **Donate money**
+1. **Varied reasons for donations**
+   - The donation quest has one general text today.
    - Variants: sick child, broken car, medical fees, lost income, rent, funeral,
      supplies for a neighbour, or repairs.
-   - The civilian asks for a fixed amount.
-   - On success, deduct money once and award reputation or a small reward.
-   - Repeatable immediately; each accepted instance is independent.
 
-2. **Delivery or pickup**
+2. **Parcel delivery**
    - Pick a nearby house, vehicle, document, parcel or cache location.
    - A marker identifies the interaction sphere.
    - Delivery quests complete immediately at the target.
-   - Pickup quests require returning the item to the quest giver.
    - Use a simple inventory flag or quest checkpoint rather than creating a
      real inventory item where the choice is unnecessary.
 
@@ -43,11 +43,6 @@ content.
    - Supply types: medicine, tools, drinking water, food or spare parts.
    - The marker is placed at a building position, not in open terrain.
 
-6. **Deliver a message**
-   - Visit a specific civilian or selected house.
-   - The task is complete after a short line of dialogue.
-   - This is cheap and works well as a short chain before a larger manual quest.
-
 7. **Escort a civilian to safety**
    - Walk or drive to a nearby safe location.
    - Failure if the civilian is killed or left behind for too long.
@@ -59,23 +54,13 @@ content.
    - Searching can reveal a hint or a civilian clue.
    - One world object is enough; fake markers should not spam the map.
 
-9. **Reconfirm a location**
-   - The player visits a landmark or disturbed place and confirms it.
-   - A future implementation can require line of sight or the phone/camera UI.
+9. **Confirm a location by sight**
+   - An extension of the scouting quest, which only needs the player to get there.
+   - It can require line of sight.
 
 10. **Check on an elderly or sick neighbour**
    - Visit a house and choose whether to get medicine, call for help or donate.
    - This can become a very short branching dialogue.
-
-11. **Recover a dropped bag**
-   - The civilian marks a last-known place.
-   - Searching nearby reveals a bag or document.
-   - Return it to complete the quest.
-
-15. **Buy an item from a shop**
-   - The civilian asks for a purchasable item.
-   - The player buys it from a merchant and returns it.
-   - This is attractive once the merchant system exists, but weak until then.
 
 ## Social and investigative missions
 
@@ -96,10 +81,6 @@ content.
    - A location is marked after a vehicle, animal or civilian disturbance.
    - Search a small radius and interact with the parcel.
 
-25. **Scout a landmark**
-   - Reach a high or important location and confirm the area is safe.
-   - The reward can include map knowledge or a journal entry.
-
 28. **Protect a civilian while they retrieve something**
    - A short stationary phase is more controlled than a long escort.
    - Spawn no more than a small handful of enemies in a nearby, bounded area.
@@ -110,12 +91,10 @@ content.
 
 ## Reward shapes
 
-Not every generated quest needs cash. Useful reward combinations:
+Not every generated quest needs cash. XP, money, civilian goodwill and a journal entry are built.
+Other useful rewards:
 
-- Small money reward.
-- Faction reputation.
-- Journal or local map knowledge.
-- Reduced price from a future merchant.
+- Local map knowledge.
 - A consumable, tool or house key.
 - XP tied to skill use, such as driving or endurance.
 - No reward except reputation and the chance of a later quest.
@@ -140,36 +119,23 @@ Good generated quests should meet most of these rules:
 
 ### Easy and high value
 
-- Donate money
-- Delivery/pickup
-- Deliver a message
+- Varied reasons for donations
+- Parcel delivery
 - Find a lost relative or friend
-- Return a dropped bag
 - Ask neighbours for information
 - Check on a neighbour
-- Scout a landmark
 
 ### Medium
 
 - Drive the quest giver
 - Escort a civilian
-- Identify a thief
 - Resolve a dispute
 - Search for a missing package
-- Return a borrowed vehicle
-- Recover a first aid kit or radio
 - Warn a remote house
 
 ### Later, after supporting systems exist
 
-- Buy an item from a shop
-- Move a stalled vehicle
-- Vehicle towing
-- Merchant discounts
-- Persistent goodwill
 - Faction-specific quest variants
-- Photo/camera mechanics
-- Hazard removal
 - Player-owned inventory items
 
 ## Open questions
@@ -177,8 +143,6 @@ Good generated quests should meet most of these rules:
 - Should random quest completion affect campaign-wide reputation or only the
   local town/faction?
 - Should the quest giver travel with or remain at the player's vehicle?
-- Should denied/canceled generated offers persist as `"canceled"` or allow the
-  civilian to offer again immediately?
 - How far from the current town should nearby destinations be allowed?
 - What is the target size for a quest: 5-10 minutes, 15-20 minutes or mixed?
 - Should dangerous quests be visually distinguished at dialogue/marker stage?

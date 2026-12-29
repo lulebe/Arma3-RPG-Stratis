@@ -29,7 +29,8 @@ code do.
 
 These go in the NPC's init field. NPCs exported as agents belong in `agents.sqf`, see
 [NPCs as agents](runtime-api.md#npcs-as-agents). One NPC can have several of these lines. For quest
-givers, see [Offering and starting](#offering-and-starting).
+givers, see [Offering and starting](#offering-and-starting). Each player buys unlocks and learns
+skills only for themselves.
 
 | Purpose | Snippet | Details |
 | --- | --- | --- |
@@ -37,14 +38,15 @@ givers, see [Offering and starting](#offering-and-starting).
 | Merchant with prices that follow civilian reputation (`false` for fixed prices) | `[this, ["gear_utility"], "Utility Shop", true] call RPG_fnc_registerMerchant;` | [Merchants](runtime-api.md#merchant-npcs-and-equipment-unlocks) |
 | Skill teacher | `[this, ["driving", "medical"]] call RPG_fnc_registerSkillTeacher;` | [Skill teachers](runtime-api.md#skill-teacher-npcs) |
 | Name shown in dialogue | `this setVariable ["RPG_dialogueName", "Carlo", true];` | [NPCs as agents](runtime-api.md#npcs-as-agents) |
+| NPC in a fixed pose who must not turn to the player in dialogue | `this setVariable ["RPG_noDialogueTurn", true, true];` | [Dialogue](runtime-api.md#dialogue-system) |
 
 **Merchant categories**
 
 - Vehicles: `vehicle_civilian`, `vehicle_light`, `vehicle_support`, `vehicle_armor`, `vehicle_air`
 - Weapons: `gear_handgun`, `gear_smg`, `gear_rifle`, `gear_marksman`, `gear_sniper`,
   `gear_machinegun`, `gear_launcherdumb`, `gear_launcherlock`
-- Equipment: `gear_optics`, `gear_uniform`, `gear_vest`, `gear_headgear`, `gear_backpack`,
-  `gear_utility`
+- Equipment: `gear_attachments`, `gear_optics`, `gear_uniform`, `gear_vest`, `gear_headgear`,
+  `gear_backpack`, `gear_utility`
 
 **Skill IDs** ([effects](runtime-api.md#skill-effects)): `driving`, `piloting`, `drones`, `stamina`,
 `strength`, `medical`, `rifles`, `machineGuns`, `sniperRifles`, `launchers`, `explosives`
@@ -74,6 +76,7 @@ All parts of a home share its ID, here `home_a`.
 | --- | --- | --- | --- |
 | Area without civilian or traffic spawns | `civ_block_1`, `civ_block_2`, ... | Name of a rectangle or ellipse marker | [Ambient civilians](systems-overview.md#ambient-civilians-and-interaction-markers) |
 | Keep an AI group active far from players, also in quests | `this setVariable ["RPG_noDynamicSimulation", true];` | Init field of the group or one of its units | [Dynamic simulation](quest-authoring.md#dynamic-simulation) |
+| Keep an enemy group at its post instead of hunting players, also in quests | `this setVariable ["RPG_noHunt", true];` | Init field of the group or one of its units | [Hunting enemies](quest-authoring.md#hunting-enemies) |
 
 ## Ambient dialogue
 
@@ -99,7 +102,7 @@ from their `quest.json`.
 | Get a player's character ID for the lines below | `private _id = [_player] call RPG_fnc_getCharacterId;` | [Character records](runtime-api.md#stable-character-records) |
 | Give money | `[_id, 250] call RPG_fnc_addMoney;` | [Economy](runtime-api.md#progression-and-economy) |
 | Take money; does nothing if the player has too little | `[_id, 75] call RPG_fnc_removeMoney;` | [Economy](runtime-api.md#progression-and-economy) |
-| Move money between two players within 5 m | `[_fromId, _toId, 50] call RPG_fnc_transferMoney;` | [Economy](runtime-api.md#progression-and-economy) |
+| Move money between two online players | `[_fromId, _toId, 50] call RPG_fnc_transferMoney;` | [Economy](runtime-api.md#progression-and-economy) |
 | Give XP | `[_id, 100] call RPG_fnc_awardExperience;` | [Economy](runtime-api.md#progression-and-economy) |
 | Teach the next skill rank at its normal price | `[_id, "medical"] call RPG_fnc_purchaseSkill;` | [Economy](runtime-api.md#progression-and-economy) |
 | Set a reputation to a value from -100 to 100 (does not add) | `["civilians", 25] call RPG_fnc_setFactionReputation;` | [Factions](runtime-api.md#factions) |
@@ -115,8 +118,10 @@ setting explains it.
 | Goods and prices | `RPG_merchantCatalog`, `RPG_merchantCategoryDefinitions`, `RPG_civilianMerchantDiscountMax` | [`merchants.sqf`](../rpg/config/merchants.sqf) | [Merchants](runtime-api.md#merchant-npcs-and-equipment-unlocks) |
 | Skill prices | `RPG_skillCostDefault`, `RPG_skillCosts` | [`teachers.sqf`](../rpg/config/teachers.sqf) | [Skill teachers](runtime-api.md#skill-teacher-npcs) |
 | Skill needed for a mod weapon or small drone | `RPG_weaponSkillOverrides`, `RPG_smallDroneClasses` | [`skillEffects.sqf`](../rpg/config/skillEffects.sqf) | [Skill effects](runtime-api.md#skill-effects) |
+| Time a notice stays on screen | `RPG_noticeSeconds` | [`general.sqf`](../rpg/config/general.sqf) | [Notices](runtime-api.md#windows-status-bar-and-notices) |
 | Levels | `RPG_xpPerLevel` | [`general.sqf`](../rpg/config/general.sqf) | [Character records](runtime-api.md#stable-character-records) |
 | Damage, downed time, revive, healing | `RPG_*Damage*`, `RPG_downed*`, `RPG_revive*`, `RPG_healthRegen*` | [`medical.sqf`](../rpg/config/medical.sqf) | [Medical](runtime-api.md#vanilla-medical-baseline) |
+| When enemies hunt players, how far and how long | `RPG_hunt*` | [`enemies.sqf`](../rpg/config/enemies.sqf) | [Hunting enemies](quest-authoring.md#hunting-enemies) |
 | Ammo terminal | `RPG_ammoStock`, `RPG_ammoPrice*` | [`homes.sqf`](../rpg/config/homes.sqf) | [Homes](runtime-api.md#homes) |
 | Beds | `RPG_sleep*` | [`homes.sqf`](../rpg/config/homes.sqf) | [Beds](runtime-api.md#beds) |
 | Weather | `RPG_weather*` | [`weather.sqf`](../rpg/config/weather.sqf) | [Weather](systems-overview.md#weather) |
@@ -126,13 +131,14 @@ setting explains it.
 | Distance at which world layers disappear | `RPG_worldDespawnMargin` | [`general.sqf`](../rpg/config/general.sqf) | [World layers](quest-authoring.md#world-layers) |
 | Interaction distance and hold time | `RPG_interactDistance`, `RPG_interactHoldSeconds` | [`general.sqf`](../rpg/config/general.sqf) | [Interactions](runtime-api.md#interaction-system) |
 | Dialogue speed and "Goodbye" text | `RPG_dialogue*` | [`general.sqf`](../rpg/config/general.sqf) | [Dialogue system](runtime-api.md#dialogue-system) |
+| Animations and gestures while talking and the time between them | `RPG_talk*` | [`general.sqf`](../rpg/config/general.sqf) | [Dialogue system](runtime-api.md#dialogue-system) |
 | Ambient dialogue distance and pauses | `RPG_ambientDialogue*` | [`general.sqf`](../rpg/config/general.sqf) | [Ambient dialogue](runtime-api.md#ambient-dialogue) |
 | Road traffic | `L_ambiDrive_*` | [`L_ambiDrive\config.sqf`](../L_ambiDrive/config.sqf) | [Traffic](systems-overview.md#ambient-traffic-l_ambidrive) |
 
 # 2. Quests
 
-The [money, XP and reputation](#money-xp-and-reputation) functions and `RPG_noDynamicSimulation`
-([World and AI](#world-and-ai)) work in quests too.
+The [money, XP and reputation](#money-xp-and-reputation) functions, `RPG_noDynamicSimulation`
+and `RPG_noHunt` ([World and AI](#world-and-ai)) work in quests too.
 
 ## Quest files
 

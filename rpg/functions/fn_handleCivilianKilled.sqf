@@ -3,12 +3,20 @@ params [["_killed", objNull], ["_killer", objNull], ["_instigator", objNull]];
 
 if (!isServer || {isNull _killed}) exitWith {};
 
-private _isCivilian = 
+// Arma reports every dead unit as civilian, so ask its group. Agents have no group, so their side
+// comes from the class config (3 = civilian).
+private _isCivilian =
     (_killed isKindOf "CAManBase") &&
     {
         (_killed getVariable ["RPG_ambientCivilian", false]) ||
         {_killed getVariable ["RPG_civilianPersistent", false]} ||
-        {side _killed isEqualTo civilian}
+        {
+            if (isNull group _killed) then {
+                getNumber (configOf _killed >> "side") == 3
+            } else {
+                side group _killed isEqualTo civilian
+            }
+        }
     };
 if (!_isCivilian) exitWith {};
 

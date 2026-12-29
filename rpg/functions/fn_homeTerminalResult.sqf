@@ -8,7 +8,9 @@ if (_magazine isNotEqualTo "") then {
 private _display = findDisplay 9500;
 if (isNull _display || _close) exitWith {
     if (!isNull _display) then {closeDialog 0};
-    systemChat _message;
+    ["HOME", _message, "rpg\ui\images\home_ca.paa", [0.45, 0.72, 0.92, 1]] call RPG_fnc_showNotice;
 };
-(_display displayCtrl 9510) ctrlSetText _message;
+private _line = text _message;
+_line setAttributes ["color", "#FAC761"];
+(_display displayCtrl 9500) ctrlSetStructuredText composeText [_line];
 [] call RPG_fnc_refreshHomeTerminal;

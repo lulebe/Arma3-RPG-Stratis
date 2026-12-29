@@ -3,6 +3,10 @@ params [["_questId", ""], ["_starter", objNull]];
 if (!isServer) exitWith {
     [false, "Quest starts must be requested on the server."]
 };
+// Set by RPG_fnc_initQuestSystem once all NPCs exist and the running quests are restored.
+if (isNil "RPG_questsReady") exitWith {
+    [false, "The mission is still starting. Try again in a moment."]
+};
 
 private _definitionIndex = RPG_questDefinitions findIf { (_x select 0) isEqualTo _questId };
 if (_definitionIndex < 0) exitWith {

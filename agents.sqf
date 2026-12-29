@@ -194,7 +194,7 @@ isNil
 	if !(isnull _agent3) then 
 	{
 		this = _agent3;
-		[this, ["gear_optics", "gear_utility"], "Utility Shop"] call RPG_fnc_registerMerchant;;
+		[this, ["gear_attachments", "gear_optics", "gear_utility"], "Utility Shop"] call RPG_fnc_registerMerchant;;
 	};
 };
 
@@ -411,7 +411,7 @@ if (_layerRoot) then
 	_this setVariable ['M9SD_3DEN_replaceWithAgent', true];;
 	[_this, false] remoteExec ['allowSprint', _this];
 	if (!is3DEN && !isMultiplayer) then {_this setVariable ['ENH_SPR_Tickets', 0]};
-	_this setname "Victor";;
+	_this setname "Carlo";;
 	_this setface "WhiteHead_19";;
 	_this setspeaker "Male02POL";;
 	_this setpitch 1.02;;

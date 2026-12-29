@@ -1,10 +1,11 @@
 // Freezes and protects a player or quest source during a dialogue, or restores it.
 // Works for NPC units, vehicles and other objects. Dispatches to the unit locality.
-params [["_unit", objNull], ["_on", true]];
+//   _partner : optional, the player an NPC turns to.
+params [["_unit", objNull], ["_on", true], ["_partner", objNull]];
 
 if (isNull _unit) exitWith {};
 if (!local _unit) exitWith {
-    [_unit, _on] remoteExecCall ["RPG_fnc_protectDialogueUnit", _unit];
+    [_unit, _on, _partner] remoteExecCall ["RPG_fnc_protectDialogueUnit", _unit];
 };
 if (!isServer && {remoteExecutedOwner isNotEqualTo 2}) exitWith {};
 
@@ -43,6 +44,11 @@ if (_on) then {
             _unit moveTo (getPosATL _unit);
             if (!isNull group _unit) then {
                 doStop _unit;
+            };
+            if (!isNull _partner) then {
+                // It may still be waiting to turn the NPC back after an earlier conversation.
+                terminate (_unit getVariable ["RPG_dialogueFaceThread", scriptNull]);
+                _unit setVariable ["RPG_dialogueFaceThread", [_unit, _partner] spawn RPG_fnc_faceDialoguePlayer];
             };
         };
     } else {

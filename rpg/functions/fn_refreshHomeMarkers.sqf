@@ -16,7 +16,7 @@ private _ids = if (_homeId isEqualTo "") then {keys RPG_homes} else {[_homeId]};
             private _position = _record select 2;
             createMarker [_mapMarkerName, _position];
             _mapMarkerName setMarkerShape "ICON";
-            _mapMarkerName setMarkerType "loc_Box";
+            _mapMarkerName setMarkerType "loc_Tourism";
             _mapMarkerName setMarkerSize [1.2, 1.2];
             _mapMarkerName setMarkerText _name;
             _mapMarkerName setMarkerAlpha 1;

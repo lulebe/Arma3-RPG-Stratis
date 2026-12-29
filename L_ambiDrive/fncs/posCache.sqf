@@ -1,7 +1,7 @@
 /*
 *	Author: LAxemann
 *
-*	Desc: Caches last 3 spawned positions
+*	Desc: Caches the last 8 spawned positions
 *
 *	Params:
 *	0 - Position
@@ -12,7 +12,7 @@
 
 params ["_pos"];
 
-if ((count L_ambiDrive_posCache) > 7) then {
+L_ambiDrive_posCache pushBack _pos;
+if ((count L_ambiDrive_posCache) > 8) then {
 	L_ambiDrive_posCache deleteAt 0;
-	L_ambiDrive_posCache pushBack _pos;
 };

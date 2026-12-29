@@ -1,233 +1,166 @@
-params [["_category", ""], ["_event", []], ["_detailId", -1]];
+// Client: shows the details of the row selected in a list of the Campaign Hub.
+//   _category : "quest", "task", "skill", "faction", "journal" or "recipient".
+//   _event    : [list control, row], as onLBSelChanged gives it. A row without a record clears the details.
+params [["_category", ""], ["_event", []]];
 
 if (!hasInterface || {count _event < 2}) exitWith {};
 private _display = uiNamespace getVariable ["RPG_display", displayNull];
 if (isNull _display) exitWith {};
 
 _event params ["_list", "_index"];
-private _details = _display displayCtrl _detailId;
-private _setTextBlock = {
-    params ["_control", "_paragraphs"];
+private _key = if (_index < 0) then {""} else {_list lbData _index};
+
+private _setLines = {
+    params ["_idc", "_lines"];
     private _parts = [];
     {
-        if (_forEachIndex > 0) then {
-            _parts pushBack lineBreak;
-        };
-        _parts pushBack (text _x);
-    } forEach _paragraphs;
-    _control ctrlSetStructuredText (composeText _parts);
+        if (_forEachIndex > 0) then {_parts pushBack lineBreak};
+        _parts pushBack (if (_x isEqualType "") then {text _x} else {_x});
+    } forEach _lines;
+    (_display displayCtrl _idc) ctrlSetStructuredText (if (_parts isEqualTo []) then {text ""} else {composeText _parts});
 };
-private _clearQuestDetails = {
-    params ["_title"];
-    _details ctrlSetText _title;
-    (_display displayCtrl 8553) ctrlSetText "MISSION BRIEF";
-    (_display displayCtrl 8595) ctrlSetBackgroundColor [0.12, 0.16, 0.15, 1];
-    (_display displayCtrl 8596) ctrlSetText "";
-    (_display displayCtrl 8600) ctrlSetStructuredText (text "");
-    (_display displayCtrl 8601) ctrlSetStructuredText (text "");
-    (_display displayCtrl 8602) ctrlShow false;
+private _makeHeading = {
+    params ["_text", ["_size", "1.3"], ["_color", [0.98, 0.96, 0.83, 1]]];
+    private _heading = text _text;
+    _heading setAttributes [
+        "font", "RobotoCondensedBold", "size", _size, "color", _color call BIS_fnc_colorRGBAtoHTML
+    ];
+    _heading
 };
-
-if (_index < 0) exitWith {
-    switch (_category) do {
-        case "skill": {
-            _details ctrlSetText "PICK A SKILL";
-            (_display displayCtrl 8597) ctrlSetText "";
-            (_display displayCtrl 8598) progressSetPosition 0;
-            [(_display displayCtrl 8599), ["Choose a skill to see what it does."]] call _setTextBlock;
-        };
-        case "quest": {
-            ["SELECT AN OPERATION"] call _clearQuestDetails;
-        };
-        case "task": {
-            private _questList = _display displayCtrl 8554;
-            private _questIndex = lbCurSel _questList;
-            if (_questIndex >= 0) then {
-                ["quest", [_questList, _questIndex], 8555] call RPG_fnc_selectRpgRecord;
-            };
-        };
-        case "faction": {
-            _details ctrlSetStructuredText (composeText [text "Select a faction to review its standing."]);
-        };
-        case "journal": {
-            _details ctrlSetStructuredText (composeText [text "Select an entry to review its details."]);
-        };
-        default {
-            _details ctrlSetText "Select an entry to review its details.";
-        };
-    };
-};
-
-private _key = _list lbData _index;
-if (_key isEqualTo "") exitWith {
-    switch (_category) do {
-        case "skill": {
-            _details ctrlSetText "NO SKILLS AVAILABLE";
-            (_display displayCtrl 8597) ctrlSetText "";
-            (_display displayCtrl 8598) progressSetPosition 0;
-            [(_display displayCtrl 8599), ["No training records are available."]] call _setTextBlock;
-        };
-        case "quest": {
-            ["NO OPERATION SELECTED"] call _clearQuestDetails;
-        };
-        case "task": {
-            private _questList = _display displayCtrl 8554;
-            private _questIndex = lbCurSel _questList;
-            if (_questIndex >= 0) then {
-                ["quest", [_questList, _questIndex], 8555] call RPG_fnc_selectRpgRecord;
-            };
-        };
-        case "faction": {
-            _details ctrlSetStructuredText (composeText [text "No faction contacts are available."]);
-        };
-        case "journal": {
-            _details ctrlSetStructuredText (composeText [text "No records are available in this section."]);
-        };
-        default {
-            _details ctrlSetStructuredText (composeText [text "No records are available in this section."]);
-        };
-    };
+private _setIcon = {
+    params ["_idc", "_icon", "_color"];
+    private _control = _display displayCtrl _idc;
+    _control ctrlSetText _icon;
+    _control ctrlSetTextColor _color;
 };
 
 switch (_category) do {
     case "quest": {
-        (_display displayCtrl 8553) ctrlSetText "MISSION BRIEF";
+        private _cancelButton = _display displayCtrl 8624;
+        _cancelButton ctrlShow false;
+        // An empty list keeps the ID, so that a quest is still selected after the next update.
+        if (_key isEqualTo "") exitWith {
+            (_display displayCtrl 8605) ctrlShow false;
+            [8606, [["No operation selected"] call _makeHeading]] call _setLines;
+            [8621, []] call _setLines;
+            [8622, ["Talk to people around Stratis to find work."]] call _setLines;
+        };
+        RPG_selectedQuestId = _key;
         private _state = RPG_clientQuestStates getOrDefault [_key, "unknown"];
+        ([_state] call RPG_fnc_getQuestStateStyle) params ["_icon", "_color"];
+        (_display displayCtrl 8605) ctrlShow true;
+        [8605, _icon, _color] call _setIcon;
+        private _status = [toUpper _state, "1", _color] call _makeHeading;
+
         private _definitionIndex = RPG_questDefinitions findIf {(_x select 0) isEqualTo _key};
-        missionNamespace setVariable ["RPG_selectedQuestId", _key];
-        private _statusColor = switch (_state) do {
-            case "active": {[0.3, 0.43, 0.23, 1]};
-            case "completed": {[0.17, 0.4, 0.27, 1]};
-            case "failed": {[0.48, 0.21, 0.18, 1]};
-            case "canceled": {[0.22, 0.36, 0.4, 1]};
-            default {[0.22, 0.36, 0.4, 1]};
+        if (_definitionIndex < 0) exitWith {
+            [8606, [[_key] call _makeHeading, _status]] call _setLines;
+            [8621, []] call _setLines;
+            [8622, ["Quest package data is missing from this build. Rebuild the campaign after installing this quest."]] call _setLines;
         };
-        (_display displayCtrl 8595) ctrlSetBackgroundColor _statusColor;
-        (_display displayCtrl 8596) ctrlSetText (toUpper _state);
-
-        if (_definitionIndex < 0) then {
-            _details ctrlSetText _key;
-            [(_display displayCtrl 8600), ["Quest package data is missing from this build."]] call _setTextBlock;
-            [(_display displayCtrl 8601), ["Rebuild the campaign after installing this quest."]] call _setTextBlock;
-        } else {
-            private _definition = RPG_questDefinitions select _definitionIndex;
-            _details ctrlSetText (_definition select 1);
-            private _allowCancel = _definition param [12, false];
-            private _cancelButton = _display displayCtrl 8602;
-            _cancelButton ctrlShow (_allowCancel && {_state isEqualTo "active"});
-            [
-                _display displayCtrl 8600,
-                [
-                    format ["REQUIRES CAMPAIGN PROGRESS: %1", _definition select 3],
-                    format ["REWARDS: +%1 PROGRESS  /  %2 XP  /  %3 CR", _definition select 4, _definition select 5, _definition select 6]
-                ]
-            ] call _setTextBlock;
-
-            private _briefing = _definition param [10, ""];
-            if (_briefing isEqualTo "") then {
-                _briefing = "No story briefing yet. The quest author can add one in quest.json.";
-            };
-            [(_display displayCtrl 8601), [_briefing]] call _setTextBlock;
+        private _definition = RPG_questDefinitions select _definitionIndex;
+        [8606, [[_definition select 1] call _makeHeading, _status]] call _setLines;
+        private _metadata = [
+            format ["Rewards: %1 XP, %2 CR, +%3 campaign progress", _definition select 5, _definition select 6, _definition select 4]
+        ];
+        if ((_definition select 3) > 0) then {
+            _metadata pushBack format ["Needs campaign progress %1", _definition select 3];
         };
+        [8621, _metadata] call _setLines;
+        private _briefing = _definition param [10, ""];
+        if (_briefing isEqualTo "") then {
+            _briefing = "No story briefing yet. The quest author can add one in quest.json.";
+        };
+        [8622, [_briefing]] call _setLines;
+        _cancelButton ctrlShow ((_definition param [12, false]) && {_state isEqualTo "active"});
     };
     case "task": {
-        (_display displayCtrl 8553) ctrlSetText "OBJECTIVE DETAILS";
         private _record = RPG_clientTaskRecords getOrDefault [_key, []];
-        if (_record isEqualTo []) then {
-            _details ctrlSetText "OBJECTIVE UNAVAILABLE";
-            (_display displayCtrl 8595) ctrlSetBackgroundColor [0.12, 0.16, 0.15, 1];
-            (_display displayCtrl 8596) ctrlSetText "";
-            [(_display displayCtrl 8600), ["This objective is no longer active."]] call _setTextBlock;
-            (_display displayCtrl 8601) ctrlSetStructuredText (text "");
-        } else {
-            _details ctrlSetText (_record select 0);
-            (_display displayCtrl 8595) ctrlSetBackgroundColor [0.2, 0.35, 0.42, 1];
-            (_display displayCtrl 8596) ctrlSetText "OBJECTIVE";
-            [(_display displayCtrl 8600), [format ["STATUS: %1", toUpper (_record select 2)]]] call _setTextBlock;
-            [(_display displayCtrl 8601), [_record select 1]] call _setTextBlock;
-        };
+        if (_record isEqualTo []) exitWith {};
+        _record params ["_title", "_description", "_state"];
+        ([_state] call RPG_fnc_getQuestStateStyle) params ["_icon", "_color"];
+        // The button would cancel the quest selected before, which is no longer the one shown.
+        (_display displayCtrl 8624) ctrlShow false;
+        (_display displayCtrl 8605) ctrlShow true;
+        [8605, _icon, _color] call _setIcon;
+        [8606, [
+            [_title] call _makeHeading,
+            [format ["OBJECTIVE: %1", toUpper _state], "1", _color] call _makeHeading
+        ]] call _setLines;
+        [8621, []] call _setLines;
+        [8622, [_description]] call _setLines;
     };
     case "skill": {
         private _definitionIndex = RPG_skillDefinitions findIf {(_x select 0) isEqualTo _key};
-        if (_definitionIndex < 0) then {
-            _details ctrlSetText "UNKNOWN SKILL";
-            (_display displayCtrl 8597) ctrlSetText "";
-            (_display displayCtrl 8598) progressSetPosition 0;
-            [(_display displayCtrl 8599), ["No training definition is available."]] call _setTextBlock;
-        } else {
-            private _definition = RPG_skillDefinitions select _definitionIndex;
-            private _characterState = missionNamespace getVariable ["RPG_clientCharacterState", [] call RPG_fnc_characterRecordNew];
-            private _skillRanks = [_characterState, "skills", []] call RPG_fnc_characterRecordGet;
-            private _rankIndex = _skillRanks findIf {(_x select 0) isEqualTo _key};
-            private _rank = if (_rankIndex < 0) then {0} else {(_skillRanks select _rankIndex) select 1};
-            private _skillName = RPG_skillNames getOrDefault [_key, _key];
-            private _effect = switch (_key) do {
-                case "medical": {"Shortens revive time for you and your teammates."};
-                case "driving": {"Rank 1: drive land vehicles. Rank 2: gunner seats. Rank 3: vehicle repairs."};
-                case "piloting": {"Rank 1: pilot aircraft. Rank 2: aircraft gunner seats. Rank 3: vehicle repairs."};
-                case "drones": {"Rank 1: small backpack drones. Rank 2: ground drones. Rank 3: large aerial drones."};
-                case "stamina": {"Each rank reduces fatigue gained while exerting yourself by 10%."};
-                case "strength": {"Each rank reduces damage taken by 5%, speeds up health recovery by 5% and gives you more time while downed."};
-                case "rifles": {"Allows equipping and using standard rifles. Submachine guns need no training."};
-                case "machineGuns": {"Allows equipping and using machine guns, including static ones."};
-                case "sniperRifles": {"Allows equipping and using sniper rifles."};
-                case "launchers": {"Allows equipping and using launchers, mortars and static missile launchers."};
-                case "explosives": {"Allows placing explosives, throwing grenades and firing underbarrel grenade launchers."};
-                default {"No gameplay effect has been assigned yet."};
-            };
-            _details ctrlSetText (toUpper _skillName);
-            private _nextCost = [_key, _rank + 1] call RPG_fnc_getSkillCost;
-            private _rankText = if (_rank >= (_definition select 1)) then {
-                "MASTERED  /  RANK %1"
-            } else {
-                "RANK %1 / %2     NEXT: %3 SP, %4 MONEY"
-            };
-            (_display displayCtrl 8597) ctrlSetText format [
-                _rankText,
-                _rank,
-                _definition select 1,
-                _nextCost select 0,
-                _nextCost select 1
-            ];
-            (_display displayCtrl 8598) progressSetPosition (_rank / (_definition select 1));
-            private _paragraphs = [_effect];
-            if (_rank < (_definition select 1)) then {
-                _paragraphs pushBack format [
-                    "NEXT RANK COSTS %1 SKILL POINT(S) AND %2 MONEY. TRAIN WITH A TEACHER.",
-                    _nextCost select 0, _nextCost select 1
-                ];
-            } else {
-                _paragraphs pushBack "This skill is fully trained.";
-            };
-            [(_display displayCtrl 8599), _paragraphs] call _setTextBlock;
+        if (_definitionIndex < 0) exitWith {
+            (_display displayCtrl 8637) ctrlSetText "PICK A SKILL";
+            (_display displayCtrl 8638) ctrlSetText "";
+            {[_x, []] call _setLines} forEach [8651, 8652];
         };
+        private _maxRank = (RPG_skillDefinitions select _definitionIndex) select 1;
+        private _rank = [_key] call RPG_fnc_getSkillRank;
+        private _isTrained = _rank > 0;
+        private _icon = RPG_skillIcons getOrDefault [_key, "rpg\ui\images\skill_other_ca.paa"];
+        [8636, _icon, [[0.42, 0.48, 0.44, 1], [0.95, 0.68, 0.27, 1]] select _isTrained] call _setIcon;
+        (_display displayCtrl 8635) ctrlSetText _icon;
+        (_display displayCtrl 8637) ctrlSetText (toUpper (RPG_skillNames getOrDefault [_key, _key]));
+        (_display displayCtrl 8638) ctrlSetText format ["RANK %1 OF %2", _rank, _maxRank];
+        (_display displayCtrl 8651) ctrlSetStructuredText ([_rank, _maxRank] call RPG_fnc_getSkillPips);
+
+        private _effect = switch (_key) do {
+            case "medical": {"Shortens revive time for you and your teammates."};
+            case "driving": {"Rank 1: drive land vehicles. Rank 2: gunner seats. Rank 3: vehicle repairs."};
+            case "piloting": {"Rank 1: pilot aircraft. Rank 2: aircraft gunner seats. Rank 3: vehicle repairs."};
+            case "drones": {"Rank 1: small backpack drones. Rank 2: ground drones. Rank 3: large aerial drones."};
+            case "stamina": {"Each rank reduces fatigue gained while exerting yourself by 10%."};
+            case "strength": {"Each rank reduces damage taken by 5%, speeds up health recovery by 5% and gives you more time while downed."};
+            case "rifles": {"Allows equipping and using standard rifles. Submachine guns need no training."};
+            case "machineGuns": {"Allows equipping and using machine guns, including static ones."};
+            case "sniperRifles": {"Allows equipping and using sniper rifles."};
+            case "launchers": {"Allows equipping and using launchers, mortars and static missile launchers."};
+            case "explosives": {"Allows placing explosives, throwing grenades and firing underbarrel grenade launchers."};
+            default {"No gameplay effect has been assigned yet."};
+        };
+        private _lines = [_effect, ""];
+        if (_rank < _maxRank) then {
+            ([_key, _rank + 1] call RPG_fnc_getSkillCost) params ["_pointCost", "_moneyCost"];
+            _lines append [
+                ["NEXT RANK", "1", [0.78, 0.86, 0.64, 1]] call _makeHeading,
+                format ["%1 skill point%2 and %3 CR, from a teacher", _pointCost, ["s", ""] select (_pointCost isEqualTo 1), _moneyCost]
+            ];
+        } else {
+            _lines pushBack (["FULLY TRAINED", "1", [0.95, 0.68, 0.27, 1]] call _makeHeading);
+        };
+        [8652, _lines] call _setLines;
     };
     case "faction": {
-        private _reputation = RPG_clientFactionReputation getOrDefault [_key, 0];
-        private _standing = switch (true) do {
-            case (_reputation >= 60): {"ALLIED"};
-            case (_reputation >= 20): {"FRIENDLY"};
-            case (_reputation <= -60): {"HOSTILE"};
-            case (_reputation <= -20): {"UNFRIENDLY"};
-            default {"NEUTRAL"};
+        private _hasFaction = _key isNotEqualTo "";
+        {(_display displayCtrl _x) ctrlShow _hasFaction} forEach [8666, 8668, 8669, 8670, 8671, 8672, 8673, 8674];
+        if (!_hasFaction) exitWith {
+            (_display displayCtrl 8667) ctrlSetText "NO FACTIONS YET";
+            [8681, ["A faction appears here once your actions change what it thinks of you."]] call _setLines;
         };
-        [
-            _details,
+        private _reputation = RPG_clientFactionReputation getOrDefault [_key, 0];
+        ([_reputation] call RPG_fnc_getFactionStanding) params ["_standing", "_color"];
+        (_display displayCtrl 8666) ctrlSetTextColor _color;
+        (_display displayCtrl 8667) ctrlSetText (toUpper _key);
+        (_display displayCtrl 8668) ctrlSetText format ["%1  (%2)", toUpper _standing, _reputation];
+        (_display displayCtrl 8668) ctrlSetTextColor _color;
+        (_display displayCtrl 8670) progressSetPosition (((_reputation + 100) / 200) max 0 min 1);
+        [8681, [
+            "Everyone in the campaign shares this reputation.",
             [
-                toUpper _key,
-                format ["REPUTATION: %1", _reputation],
-                format ["STANDING: %1", _standing],
-                "Relations are shared across the campaign.",
-                "Gameplay effects are not yet connected."
-            ]
-        ] call _setTextBlock;
+                "It has no effect yet.",
+                "The better it is, the less civilian merchants charge."
+            ] select (_key isEqualTo "civilians")
+        ]] call _setLines;
     };
     case "journal": {
-        private _entry = RPG_clientJournalEntries getOrDefault [_key, []];
-        if (_entry isEqualTo []) then {
-            [_details, ["This journal entry is no longer available."]] call _setTextBlock;
-        } else {
-            [_details, [_entry select 0, _entry select 1]] call _setTextBlock;
-        };
+        private _entry = RPG_clientJournalEntries getOrDefault [_key, ["No entry selected", ""]];
+        [8697, [[_entry select 0] call _makeHeading]] call _setLines;
+        [8711, [_entry select 1]] call _setLines;
+    };
+    case "recipient": {
+        (_display displayCtrl 8730) ctrlSetText (if (_key isEqualTo "") then {"Pick a player"} else {_list lbText _index});
     };
 };

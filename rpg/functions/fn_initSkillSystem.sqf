@@ -57,7 +57,12 @@ if !(_unit getVariable ["RPG_skillFiredHandlerAdded", false]) then {
             if (!isNull _projectile) then {
                 deleteVehicle _projectile;
             };
-            systemChat format ["Requires %1 training to use that weapon.", _requiredSkill];
+            [
+                "TRAINING NEEDED",
+                format ["That weapon requires %1 training.", RPG_skillNames getOrDefault [_requiredSkill, _requiredSkill]],
+                "rpg\ui\images\lock_ca.paa",
+                [0.92, 0.42, 0.34, 1]
+            ] call RPG_fnc_showNotice;
             [_unit] call RPG_fnc_enforceWeaponAccess;
         };
     }];

@@ -23,25 +23,44 @@ private _config = switch (_kind) do {
     default {configFile >> "CfgWeapons" >> _className};
 };
 private _name = if (isClass _config) then {getText (_config >> "displayName")} else {_className};
-private _picture = if (isClass _config) then {getText (_config >> "picture")} else {""};
-(_display displayCtrl 9489) ctrlSetText _name;
+// Vehicles have a large preview picture, other things only the one from the inventory.
+private _picture = getText (_config >> "editorPreview");
+if (_picture isEqualTo "" || {_kind isNotEqualTo "vehicle"} || {_categoryId isEqualTo "gear_backpack"}) then {
+    _picture = getText (_config >> "picture");
+};
 (_display displayCtrl 9484) ctrlSetText _picture;
+private _nameText = text _name;
+_nameText setAttributes ["font", "RobotoCondensedBold", "color", "#FAF5D4"];
+(_display displayCtrl 9489) ctrlSetStructuredText composeText [_nameText];
 
 private _merchant = uiNamespace getVariable ["RPG_merchantMenuMerchant", objNull];
 private _effectivePrice = [_merchant, _price] call RPG_fnc_getMerchantPrice;
-
 private _unlocked = (missionNamespace getVariable ["RPG_clientMerchantUnlocks", createHashMap]) getOrDefault [_className, false];
-if (_unlocked) then {
-    (_display displayCtrl 9485) ctrlSetStructuredText (text "CAMPAIGN UNLOCKED");
-} else {
-    (_display displayCtrl 9485) ctrlSetStructuredText (composeText [
-        text "PRICE", lineBreak,
-        text format ["¤%1", _effectivePrice]
-    ]);
-};
-
 private _character = missionNamespace getVariable ["RPG_clientCharacterState", [] call RPG_fnc_characterRecordNew];
 private _balance = [_character, "money", 0] call RPG_fnc_characterRecordGet;
-private _buyButton = _display displayCtrl 9486;
-_buyButton ctrlEnable (!_unlocked && {_balance >= _effectivePrice});
+private _canPay = _balance >= _effectivePrice;
+
+private _priceText = text (if (_unlocked) then {"UNLOCKED"} else {format ["%1 CR", _effectivePrice toFixed 0]});
+_priceText setAttributes [
+    "font", "RobotoCondensedBold", "size", "1.4",
+    "color", if (_unlocked) then {"#85D680"} else {["#EB6B57", "#FAC761"] select _canPay}
+];
+private _lines = [_priceText, lineBreak];
+if (!_unlocked && !_canPay) then {
+    _lines append [text format ["You need %1 CR more.", (_effectivePrice - _balance) toFixed 0], lineBreak];
+};
+if (_kind isEqualTo "weapon" && {_categoryId isNotEqualTo "gear_attachments"}) then {
+    private _skill = [_className] call RPG_fnc_getWeaponSkill;
+    if (_skill isNotEqualTo "" && {([_skill] call RPG_fnc_getSkillRank) < 1}) then {
+        _lines append [text format ["Needs %1 training.", RPG_skillNames getOrDefault [_skill, _skill]], lineBreak];
+    };
+};
+_lines pushBack text "Once unlocked, it is free at the terminals of your homes.";
+(_display displayCtrl 9485) ctrlSetStructuredText composeText _lines;
+(_display displayCtrl 9486) ctrlEnable (!_unlocked && _canPay);
+
+// The result of a purchase stays until another item is selected.
+if ((uiNamespace getVariable ["RPG_merchantMenuItem", ""]) isNotEqualTo _className) then {
+    (_display displayCtrl 9480) ctrlSetStructuredText text "";
+};
 uiNamespace setVariable ["RPG_merchantMenuItem", _className];

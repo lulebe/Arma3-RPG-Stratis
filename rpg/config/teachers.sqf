@@ -30,6 +30,21 @@ RPG_skillNames = createHashMapFromArray [
     ["launchers", "Heavy Weapons"],
     ["explosives", "Demolitions"]
 ];
+// Pictures of the skills in the Campaign Hub. A skill that is not listed gets a star.
+// Records: [skillId, picture file].
+RPG_skillIcons = createHashMapFromArray [
+    ["driving", "rpg\ui\images\skill_driving_ca.paa"],
+    ["piloting", "rpg\ui\images\skill_piloting_ca.paa"],
+    ["drones", "rpg\ui\images\skill_drones_ca.paa"],
+    ["stamina", "rpg\ui\images\skill_stamina_ca.paa"],
+    ["strength", "rpg\ui\images\skill_strength_ca.paa"],
+    ["medical", "rpg\ui\images\skill_medical_ca.paa"],
+    ["rifles", "rpg\ui\images\skill_rifles_ca.paa"],
+    ["machineGuns", "rpg\ui\images\skill_machineGuns_ca.paa"],
+    ["sniperRifles", "rpg\ui\images\skill_sniperRifles_ca.paa"],
+    ["launchers", "rpg\ui\images\skill_launchers_ca.paa"],
+    ["explosives", "rpg\ui\images\skill_explosives_ca.paa"]
+];
 
 // Price of every skill rank that is not listed in RPG_skillCosts: [skillPoints, money].
 RPG_skillCostDefault = [1, 1000];

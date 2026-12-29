@@ -20,14 +20,14 @@ class EditorData
 	};
 	class LayerIndexProvider
 	{
-		nextID=1;
+		nextID=7;
 	};
 	class Camera
 	{
-		pos[]={1935.5265,95.311996,5739.0713};
-		dir[]={0.91160846,-0.35760349,-0.20278981};
-		up[]={0.34907877,0.9338755,-0.077653527};
-		aside[]={-0.21714887,-1.0797521e-07,-0.9761523};
+		pos[]={1921.8954,64.747437,2635.3459};
+		dir[]={0.53376281,-0.46119788,0.70879745};
+		up[]={0.27743834,0.88729733,0.36841756};
+		aside[]={0.79882753,1.4901161e-08,-0.60156029};
 	};
 };
 binarizationWanted=0;
@@ -926,12 +926,11 @@ class Mission
 		class Item28
 		{
 			dataType="Marker";
-			position[]={2005.621,6.961,2757.0149};
+			position[]={1990.5264,2.9506593,2741.8442};
 			name="home_b_vehiclespawn";
 			type="Empty";
 			angle=217.20496;
 			id=78;
-			atlOffset=-0.00038576126;
 			class CustomAttributes
 			{
 				class Attribute0
@@ -3696,7 +3695,7 @@ class Mission
 					type="";
 					a=150;
 					b=250;
-					angle=214.93915;
+					angle=214.93904;
 					id=227;
 					class CustomAttributes
 					{
@@ -3753,7 +3752,7 @@ class Mission
 					type="";
 					a=100;
 					b=150;
-					angle=261.18466;
+					angle=261.18463;
 					id=229;
 					class CustomAttributes
 					{
@@ -3924,7 +3923,7 @@ class Mission
 					type="";
 					a=80;
 					b=120;
-					angle=103.83501;
+					angle=103.835;
 					id=235;
 					class CustomAttributes
 					{
@@ -4011,7 +4010,7 @@ class Mission
 					type="";
 					a=500;
 					b=800;
-					angle=193.16599;
+					angle=193.16597;
 					id=238;
 					class CustomAttributes
 					{

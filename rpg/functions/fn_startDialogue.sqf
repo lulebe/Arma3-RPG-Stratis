@@ -25,7 +25,7 @@ private _session = createHashMapFromArray [
 ];
 _npc setVariable ["RPG_dialogueSession", _session];
 _player setVariable ["RPG_dialogueSession", _session];
-[_npc, true] call RPG_fnc_protectDialogueUnit;
+[_npc, true, _player] call RPG_fnc_protectDialogueUnit;
 [_player, true] call RPG_fnc_protectDialogueUnit;
 if (!isNull group _npc) then {
     _npc doWatch _player;
@@ -43,6 +43,11 @@ private _thread = [_npc, _player, _session] spawn {
         if (_available isEqualTo []) exitWith {
             [_npc, "I have nothing to say to you right now."] call RPG_fnc_dialogueSay;
         };
+
+        // Shop and training topics come last, just before "Goodbye".
+        private _lastTopicIds = ["merchant:vehicles", "merchant:gear", "train"];
+        _available = (_available select {!((_x select 0) in _lastTopicIds)}) +
+            (_available select {(_x select 0) in _lastTopicIds});
 
         private _options = _available apply {[_x select 0, _x select 1]};
         _options pushBack ([] call RPG_fnc_dialogueEndOption);

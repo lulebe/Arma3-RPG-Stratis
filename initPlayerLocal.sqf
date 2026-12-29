@@ -11,6 +11,8 @@ RPG_clientHomes = createHashMap;
 RPG_clientOwnedHomes = createHashMap;
 RPG_clientMerchantUnlocks = createHashMap;
 RPG_clientCharacterState = [] call RPG_fnc_characterRecordNew;
+RPG_playerGear = []; // last recorded gear of this player, as getUnitLoadout returns it
+RPG_gearUnit = objNull; // the body whose gear is recorded
 call compile preprocessFileLineNumbers "rpg\config.sqf";
 call compile preprocessFileLineNumbers "rpg\generated\questRegistry.sqf";
 
@@ -30,6 +32,7 @@ addMissionEventHandler ["Loaded", {
     call RPG_fnc_initInteractionHoldActions;
     [player] call RPG_fnc_initMedicalUnit;
     [player] call RPG_fnc_initSkillSystem;
+    [] spawn RPG_fnc_initPlayerGear;
     call RPG_fnc_initHud;
     call RPG_fnc_initHomeClient;
     if (RPG_clientStateReceived) then {

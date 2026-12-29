@@ -10,7 +10,7 @@ RPG_homeSphereColor = [0.2, 0.55, 1, 1];
 RPG_homeOwnedSphereColor = [0.28, 0.77, 0.27, 1];
 // How close a player must be to see the name and price label.
 RPG_homeDrawDistance = 100;
-// How close a player must be to buy a home.
+// How close a player must be to get the action that opens the purchase window. Height is ignored.
 RPG_homePurchaseRadius = 12;
 // How close to an owned home on the map the mouse must be to select it, in screen units (not metres).
 RPG_homeMarkerHitRadius = 0.06;
@@ -46,21 +46,21 @@ RPG_sleepFogLiftSeconds = 3000;
 // --- Ammunition terminal ---
 
 // Goods that are always offered. Magazines for the equipped weapons are added automatically.
-// Records: [categoryId, label, magazine classes].
+// Records: [categoryId, label, magazine classes, icon].
 RPG_ammoStock = [
     ["grenades", "Grenades and Smoke", [
         "HandGrenade", "MiniGrenade",
         "SmokeShell", "SmokeShellRed", "SmokeShellGreen", "SmokeShellYellow",
         "SmokeShellPurple", "SmokeShellBlue", "SmokeShellOrange",
         "Chemlight_green", "Chemlight_red", "Chemlight_yellow", "Chemlight_blue"
-    ]],
+    ], "rpg\ui\images\item_grenade_ca.paa"],
     ["explosives", "Explosives and Mines", [
         "DemoCharge_Remote_Mag", "SatchelCharge_Remote_Mag",
         "IEDUrbanSmall_Remote_Mag", "IEDLandSmall_Remote_Mag",
         "IEDUrbanBig_Remote_Mag", "IEDLandBig_Remote_Mag",
         "ClaymoreDirectionalMine_Remote_Mag", "APERSMine_Range_Mag", "APERSBoundingMine_Range_Mag",
         "APERSTripMine_Wire_Mag", "SLAMDirectionalMine_Wire_Mag", "ATMine_Range_Mag"
-    ]]
+    ], "rpg\ui\images\skill_explosives_ca.paa"]
 ];
 // Fixed prices per piece. These win over the three calculated prices below.
 // Records: [magazine class, price].

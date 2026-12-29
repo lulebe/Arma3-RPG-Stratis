@@ -1,4 +1,4 @@
-// Server: validates and completes a campaign equipment unlock purchase.
+// Server: validates and completes a purchase. The item is unlocked only for the player who bought it.
 params [["_merchant", objNull], ["_itemId", ""]];
 
 if (!isServer || {isNull _merchant} || {_itemId isEqualTo ""}) exitWith {
@@ -31,13 +31,13 @@ _record params ["_className", "_categoryId", "_price", "_kind"];
 if (!(_categoryId in _categories)) exitWith {
     [false, "This merchant does not sell that item."] remoteExecCall ["RPG_fnc_merchantPurchaseResult", _player];
 };
-if (RPG_merchantUnlocks getOrDefault [_itemId, false]) exitWith {
-    [false, "This item is already unlocked."] remoteExecCall ["RPG_fnc_merchantPurchaseResult", _player];
-};
-
 private _characterId = [_player] call RPG_fnc_getCharacterId;
 if (_characterId isEqualTo "") exitWith {
     [false, "Your character is not initialized."] remoteExecCall ["RPG_fnc_merchantPurchaseResult", _player];
+};
+private _unlocks = RPG_merchantUnlocks getOrDefault [_characterId, []];
+if (_itemId in _unlocks) exitWith {
+    [false, "You have already unlocked this item."] remoteExecCall ["RPG_fnc_merchantPurchaseResult", _player];
 };
 private _character = RPG_characterStates getOrDefault [_characterId, [] call RPG_fnc_characterRecordNew];
 private _balance = [_character, "money", 0] call RPG_fnc_characterRecordGet;
@@ -47,8 +47,9 @@ if (_balance < _effectivePrice) exitWith {
 };
 
 [_characterId, -_effectivePrice] call RPG_fnc_adjustMoney;
-RPG_merchantUnlocks set [_itemId, true];
-[] call RPG_fnc_markCampaignDirty;
+_unlocks pushBack _itemId;
+RPG_merchantUnlocks set [_characterId, _unlocks];
+[_characterId] call RPG_fnc_markCampaignDirty;
 
 private _name = _itemId;
 private _config = switch (_kind) do {

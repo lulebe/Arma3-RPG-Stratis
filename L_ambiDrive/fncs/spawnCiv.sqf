@@ -16,11 +16,11 @@
 params ["_spawnPos"];
 
 private _type 	= selectRandom L_ambiDrive_civClasses;
-private _grp 	= createGroup civilian;
+private _grp 	= createGroup [civilian, true];
 private _civ 	= _grp createUnit [_type, _spawnPos,[],0,""];
 
 _civ allowDamage false;
-_civ setBehaviour "safe";					
+_civ setBehaviour "safe";	// Stored in the group, so the driver must stay in this one
 _civ setSkill 0;	// Set skill to 0, saves performance :)
 _civ disableAI "RADIOPROTOCOL";
 _civ disableAI "COVER";
@@ -40,8 +40,6 @@ _civ addEventHandler ["GetOutMan", {
 		if (!isNull _vehicle) then {deleteVehicle _vehicle};
 	};
 }];
-[_civ] joinSilent grpNull;
-deleteGroup _grp;
 L_ambiDrive_civs pushBack _civ;
 
 

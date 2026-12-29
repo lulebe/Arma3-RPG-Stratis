@@ -4,7 +4,7 @@ params [["_className", ""]];
 
 private _catalogIndex = RPG_merchantCatalog findIf {(_x select 0) isEqualTo _className};
 if (_catalogIndex < 0 || {!(RPG_clientMerchantUnlocks getOrDefault [_className, false])}) exitWith {
-    "This item is not unlocked."
+    "You have not unlocked this item."
 };
 (RPG_merchantCatalog select _catalogIndex) params ["", "_categoryId", "", "_kind"];
 
@@ -43,6 +43,46 @@ if (_categoryId in ["gear_uniform", "gear_vest", "gear_backpack"]) exitWith {
         _message
     } else {
         _message + " Items that did not fit are on the ground."
+    }
+};
+
+// Attachments go on the weapon in the player's hands. An attachment they replace is kept,
+// unless the player has unlocked it and can take it again for free.
+if (_categoryId isEqualTo "gear_attachments") exitWith {
+    private _weapon = currentWeapon player;
+    private _weaponSlot = [primaryWeapon player, secondaryWeapon player, handgunWeapon player] find _weapon;
+    if (_weapon isEqualTo "" || {_weaponSlot < 0}) exitWith {"Take a weapon in your hands first."};
+    if !(toLower _className in ((compatibleItems _weapon) apply {toLower _x})) exitWith {
+        "This does not fit the weapon in your hands."
+    };
+
+    // ItemInfo types in the order of weaponAccessories: muzzle, side rail, optic, bipod.
+    private _index = [101, 301, 201, 302] find getNumber (_config >> "ItemInfo" >> "type");
+    private _old = (player weaponAccessories _weapon) select _index;
+    switch (_weaponSlot) do {
+        case 0: {
+            if (_old isNotEqualTo "") then {player removePrimaryWeaponItem _old};
+            player addPrimaryWeaponItem _className;
+        };
+        case 1: {
+            if (_old isNotEqualTo "") then {player removeSecondaryWeaponItem _old};
+            player addSecondaryWeaponItem _className;
+        };
+        case 2: {
+            if (_old isNotEqualTo "") then {player removeHandgunItem _old};
+            player addHandgunItem _className;
+        };
+    };
+
+    _message = format ["Attached %1.", getText (_config >> "displayName")];
+    if (_old isEqualTo "" || {(keys RPG_clientMerchantUnlocks) findIf {toLower _x isEqualTo toLower _old} >= 0}) exitWith {
+        _message
+    };
+    private _oldName = getText (configFile >> "CfgWeapons" >> _old >> "displayName");
+    if ([[[_old, 1]]] call RPG_fnc_stowInventory) then {
+        format ["%1 %2 is in your inventory.", _message, _oldName]
+    } else {
+        format ["%1 %2 is on the ground.", _message, _oldName]
     }
 };
 

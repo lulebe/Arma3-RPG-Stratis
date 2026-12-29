@@ -19,7 +19,7 @@ RPG_homes = createHashMap;
 RPG_ownedHomes = createHashMap;
 RPG_homeLogicObjects = createHashMap;
 RPG_homeTerminals = [];
-RPG_merchantUnlocks = createHashMap;
+RPG_merchantUnlocks = createHashMap; // character ID -> classes that player has unlocked
 RPG_questDialogueSources = [];
 RPG_civilianQuestSerial = 0;
 
@@ -28,14 +28,19 @@ RPG_campaignSaveQueued = false;
 call RPG_fnc_loadCampaignState;
 RPG_questStatesLoaded = true;
 
+// All quest code starts from this thread, so the order here is what quests rely on: first the NPCs of
+// agents.sqf, then restored quests, then init.sqf files, new quests and world layers.
 [] spawn {
+    call RPG_fnc_createNpcs;
     waitUntil {time > 0};
     call RPG_fnc_resumeActiveQuests;
+    RPG_questsReady = true; // RPG_fnc_startQuest refuses until now
     call RPG_fnc_runQuestInitScripts;
     enableDynamicSimulationSystem true;
     while {true} do {
         call RPG_fnc_updateWorldSets;
         call RPG_fnc_updateDynamicSimulation;
+        call RPG_fnc_updateHunting;
         sleep RPG_worldTickSeconds;
     };
 };

@@ -26,11 +26,11 @@ private _entries = [];
         ([_skillId, _rank + 1] call RPG_fnc_getSkillCost) params ["_pointCost", "_moneyCost"];
         private _reasons = [];
         if (_points < _pointCost) then {_reasons pushBack "Not enough skill points."};
-        if (_money < _moneyCost) then {_reasons pushBack "Not enough money."};
+        if (_money < _moneyCost) then {_reasons pushBack "Not enough credits."};
         _entries pushBack [
             _skillId,
             format [
-                "%1, rank %2   -   %3 skill point(s), %4 money",
+                "%1, rank %2:  %3 skill point(s), %4 CR",
                 RPG_skillNames getOrDefault [_skillId, _skillId], _rank + 1, _pointCost, _moneyCost
             ],
             _reasons isEqualTo [],
@@ -47,7 +47,7 @@ _entries pushBack ["__back", "Back"];
 _entries pushBack ([] call RPG_fnc_dialogueEndOption);
 private _picked = [
     _player, _entries,
-    format ["Which skill do you want to learn?   (Skill points: %1,  Money: %2)", _points, _money]
+    format ["Which skill do you want to learn?   (You have %1 skill points and %2 CR)", _points, _money]
 ] call RPG_fnc_dialogueAsk;
 if (_picked in ["", "__back"]) exitWith {};
 

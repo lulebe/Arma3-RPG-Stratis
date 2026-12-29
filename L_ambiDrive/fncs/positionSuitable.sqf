@@ -31,6 +31,12 @@ if (_suitable) then {
 };
 
 
+// Check if another vehicle or a wreck is in the way
+if (_suitable) then {
+	_suitable = (nearestObjects [_searchPos, ["LandVehicle", "Air"], 15]) isEqualTo [];
+};
+
+
 // Check if position is too close to players
 if (_suitable) then {
 	{	

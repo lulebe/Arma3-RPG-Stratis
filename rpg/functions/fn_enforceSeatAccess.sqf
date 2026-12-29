@@ -57,4 +57,4 @@ moveOut _unit;
 if (_switchedSeat) then {
     _unit moveInCargo _vehicle;
 };
-systemChat _message;
+["TRAINING NEEDED", _message, "rpg\ui\images\lock_ca.paa", [0.92, 0.42, 0.34, 1]] call RPG_fnc_showNotice;

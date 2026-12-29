@@ -14,4 +14,9 @@ if (_drone isKindOf "Air") then {
 if ((["drones"] call RPG_fnc_getSkillRank) >= _requiredRank) exitWith {};
 
 _unit connectTerminalToUAV objNull;
-systemChat format ["That drone requires %1 rank %2.", RPG_skillNames get "drones", _requiredRank];
+[
+    "TRAINING NEEDED",
+    format ["That drone requires %1 rank %2.", RPG_skillNames get "drones", _requiredRank],
+    "rpg\ui\images\lock_ca.paa",
+    [0.92, 0.42, 0.34, 1]
+] call RPG_fnc_showNotice;

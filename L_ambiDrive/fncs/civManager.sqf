@@ -52,7 +52,7 @@ if ((time - _lastCheck) >= 5) then {
 };
 
 
-if (!_removed && {alive _civ || alive _car}) then {
+if (!_removed) then {
 	if (alive _car) then {
 		private _checkAt = _civ getVariable ["L_ambiDrive_lastProgressCheckAt", time];
 		if ((time - _checkAt) >= L_ambiDrive_stuckCheckSeconds) then {
@@ -71,7 +71,8 @@ if (!_removed && {alive _civ || alive _car}) then {
 		};
 	};
 
-	if (!_removed && {!alive _civ || {vehicle _civ isNotEqualTo _car}}) then {
+	// Driver dead or gone, or car destroyed. A driver can survive inside the wreck.
+	if (!_removed && {!alive _car || {!alive _civ} || {vehicle _civ isNotEqualTo _car}}) then {
 		private _cleanupAt = _civ getVariable ["L_ambiDrive_exitCleanupAt", 0];
 		if (_cleanupAt isEqualTo 0) then {
 			_cleanupAt = time + L_ambiDrive_exitCleanupSeconds;
@@ -97,7 +98,7 @@ if (!_removed && {alive _civ || alive _car}) then {
 		if ((_status == 0) || ((_civ distance _goalPos) < 150)) then {
 			private _searchPos = [getPosATL _civ, 700 + (random 500)] call L_ambiDrive_fnc_getRandomPos;
 			private _road = [_searchPos] call L_ambiDrive_fnc_findRoad;
-			if !(isNull _road) then {
+			if (!isNull _road && {(L_ambiDrive_blackList findIf {_road inArea _x}) < 0}) then {
 				_goalPos = getPosATL _road;
 				_civ doMove _goalPos;
 				_status = 1;
@@ -114,7 +115,9 @@ if (!_removed && {alive _civ || alive _car}) then {
 	if (alive _civ && {alive _car}) then {
 		/* Speed limit in cities */
 		private _speedLimit = L_ambiDrive_speedLimit;
-		if (((getPos _car) getEnvSoundController "houses") >= 0.7) then {
+		// This only runs every few seconds, so also look at where the car will be soon
+		private _aheadPos = _car getPos [((speed _car) max 0) / 3.6 * L_ambiDrive_cityLookAheadSeconds, getDir _car];
+		if (([getPos _car, _aheadPos] findIf {(_x getEnvSoundController "houses") >= 0.7}) >= 0) then {
 			_speedLimit = L_ambiDrive_speedLimitCity;
 		};
 		_car limitSpeed _speedLimit;

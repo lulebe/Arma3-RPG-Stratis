@@ -69,6 +69,8 @@ RPG_civilianQuestChance = 0.2;
 RPG_civilianQuestTypes = ["donate", "message", "bag", "scout"];
 // Money the player gives away in a "donate" job.
 RPG_civilianQuestDonateAmount = 50;
+// How long the recipient of a "message" job walks away before they are removed.
+RPG_civilianLeaveSeconds = 20;
 // Reward of each kind of job for every player. Records: [kind, [XP, money]].
 RPG_civilianQuestRewards = createHashMapFromArray [
     ["donate", [20, 0]],
@@ -76,3 +78,31 @@ RPG_civilianQuestRewards = createHashMapFromArray [
     ["bag", [30, 75]],
     ["scout", [30, 60]]
 ];
+
+// --- Voice lines ---
+
+// What civilians say during jobs. Records: [id, [text, seconds]].
+// The voice file is audio\civilian\<id>.ogg and is skipped while it does not exist.
+// Lines in RPG_civilianUnvoicedLines below are text only and never play a file.
+// Seconds -1 derives the time from the text length; set the file's length if the next line comes too early.
+// %1 is RPG_civilianQuestDonateAmount (record offer_donate again if you change it).
+RPG_civilianVoiceLines = createHashMapFromArray [
+    ["offer_donate", ["A neighbour is in trouble and could use %1 credits.", -1]],
+    ["offer_message", ["Please take a short message to someone near the marked area.", -1]],
+    ["offer_bag", ["I dropped a bag near one of the houses. Find it and bring it back.", -1]],
+    ["offer_scout", ["Could you check a nearby location and tell me if it looks safe?", -1]],
+    ["decline", ["Then ask me again whenever you have time.", -1]],
+    ["busy", ["I have nothing else for you right now.", -1]],
+    ["status_message", ["The person you need to find is near the marked location.", -1]],
+    ["status_bag_search", ["Look near the nearby houses and return the bag.", -1]],
+    ["status_bag_return", ["Please bring the bag back to me.", -1]],
+    ["status_scout", ["Check the marked location and confirm whether it is safe.", -1]],
+    ["message_delivered", ["I got your message. I'll pass it along at once.", -1]],
+    ["bag_done", ["That is the bag. Thank you for finding it.", -1]],
+    ["scout_done", ["So you've checked it. Good to know.", -1]],
+    ["cancel", ["The errand is canceled.", -1]],
+    ["fail_money", ["You do not have enough credits to help.", -1]],
+    ["fail_location", ["No suitable nearby location could be found.", -1]],
+    ["fail_person", ["No suitable local civilian could be found.", -1]]
+];
+RPG_civilianUnvoicedLines = ["decline", "busy", "cancel", "fail_money", "fail_location", "fail_person"];

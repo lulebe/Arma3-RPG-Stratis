@@ -29,11 +29,10 @@ if ((time > L_ambiDrive_nextSpawn) && {L_ambiDrive_enabled}) then {
 			_searchPos = getPosATL _road;
 			if ([_searchPos,_spawnDist] call L_ambiDrive_fnc_positionSuitable) then {
 				private _spawnDir = [_road] call L_ambiDrive_fnc_getRoadDir;
+				private _car = [_searchPos, _spawnDir] call L_ambiDrive_fnc_spawnCar;
 				private _civ = [_searchPos] call L_ambiDrive_fnc_spawnCiv;
-				private _car = [_searchPos] call L_ambiDrive_fnc_spawnCar;
 				[_searchPos] call L_ambiDrive_fnc_posCache;
 				
-				_car setDir _spawnDir;
 				_civ moveinDriver _car;
 
 				_civ limitSpeed 60;

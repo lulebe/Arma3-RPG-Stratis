@@ -1,7 +1,8 @@
 params [["_unit", objNull], ["_didJIP", false]];
 
 if (!isServer || {isNull _unit}) exitWith {};
-waitUntil {!isNil "RPG_questStates"};
+// Not before the save is loaded, or the player would get an empty character.
+waitUntil {!isNil "RPG_questStatesLoaded"};
 
 private _characterId = [_unit] call RPG_fnc_getCharacterId;
 if (_characterId isEqualTo "") then {

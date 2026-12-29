@@ -1,5 +1,6 @@
 // Server: receives the answer a player clicked in the dialogue window.
 // "__resync" asks for the window to be rebuilt after it was closed unexpectedly.
+// "__skip:<line number>" is the window's Skip button (see RPG_fnc_dialogueSay).
 params [["_optionId", ""], ["_localCaller", objNull]];
 
 if (!isServer) exitWith {};
@@ -27,6 +28,10 @@ if (_optionId isEqualTo "__resync") exitWith {
     if (_options isNotEqualTo []) then {
         ["choices", [_player, _session getOrDefault ["prompt", ""], _options]] remoteExecCall ["RPG_fnc_dialogueClientEvent", _player];
     };
+};
+
+if ((_optionId find "__skip:") isEqualTo 0) exitWith {
+    _session set ["skip", parseNumber (_optionId select [7])];
 };
 
 private _option = (_session get "options") findIf {(_x select 0) isEqualTo _optionId && {_x select 2}};

@@ -16,6 +16,8 @@ if (_characterId isNotEqualTo "") then {
     ["RPG_skillRepairTraitApplied", -1]
 ];
 _newUnit setVariable ["RPG_isDowned", false, true];
+// Before the medical setup, which adds a First Aid Kit if there is none.
+[_newUnit] call RPG_fnc_restorePlayerGear;
 [] call RPG_fnc_addPlayerMenuAction;
 [_newUnit] call RPG_fnc_initMedicalUnit;
 [_newUnit] call RPG_fnc_initSkillSystem;

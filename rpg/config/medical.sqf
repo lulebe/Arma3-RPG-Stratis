@@ -5,13 +5,13 @@
 // --- Damage ---
 
 // Share of the normal damage that bullets and other non-explosive hits do.
-RPG_nonExplosiveDamageMultiplier = 0.08;
+RPG_nonExplosiveDamageMultiplier = 0.11;
 // Most damage a single non-explosive hit can add.
-RPG_nonExplosiveDamageIncrementCap = 0.08;
+RPG_nonExplosiveDamageIncrementCap = 0.35;
 // Share of the normal damage that explosions do.
-RPG_explosiveDamageMultiplier = 0.05;
+RPG_explosiveDamageMultiplier = 0.25;
 // Most damage a single explosive hit can add.
-RPG_explosiveDamageIncrementCap = 0.1;
+RPG_explosiveDamageIncrementCap = 0.6;
 
 // --- Downed and revive ---
 

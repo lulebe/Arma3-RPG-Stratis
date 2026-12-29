@@ -1,6 +1,7 @@
 params [["_snapshot", []]];
 
-if (remoteExecutedOwner > 0 && {remoteExecutedOwner isNotEqualTo 2}) exitWith {};
+// A host gets its snapshot by a direct call, which can run inside another player's request.
+if (!isServer && {remoteExecutedOwner > 0} && {remoteExecutedOwner isNotEqualTo 2}) exitWith {};
 // Not initialized yet: initPlayerLocal.sqf requests a snapshot when it is.
 if (isNil "RPG_questDefinitions") exitWith {};
 if !(_snapshot isEqualType [] && {count _snapshot isEqualTo 14}) exitWith {
@@ -30,7 +31,6 @@ if (!isServer) then {
 RPG_clientJournalEntries = createHashMapFromArray (_snapshot select 5);
 RPG_clientFactionReputation = createHashMapFromArray (_snapshot select 6);
 RPG_clientQuestSpawnSetStates = createHashMapFromArray (_snapshot select 9);
-RPG_clientMerchantUnlocks = createHashMapFromArray (_snapshot select 11);
 RPG_clientHomes = createHashMapFromArray (_snapshot select 12);
 RPG_clientOwnedHomes = createHashMapFromArray (_snapshot select 13);
 missionNamespace setVariable ["RPG_homeClientRecords", RPG_clientHomes];
@@ -41,6 +41,7 @@ private _characterId = _snapshot select 7;
 if (_characterId isNotEqualTo "") then {
     RPG_clientCharacterId = _characterId;
     RPG_clientCharacterState = [_snapshot select 8] call RPG_fnc_characterRecordFromArray;
+    RPG_clientMerchantUnlocks = createHashMapFromArray ((_snapshot select 11) apply {[_x, true]});
     [player] call RPG_fnc_refreshReviveHoldActions;
 };
 

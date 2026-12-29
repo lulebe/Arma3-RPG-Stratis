@@ -51,9 +51,10 @@ host/server profile, not a shared database. Skills gate vehicle seats and weapon
 and affect fatigue, downed time and revive time. Civilian reputation changes
 civilian merchant prices; other faction effects are not implemented.
 
-Merchants sell campaign-wide unlocks and homes can be bought. Home terminals equip
-unlocked gear, sell ammunition and spawn unlocked vehicles. Home beds skip time for all players. Saved loadouts, vehicle ownership, and complete persistent-world entity
-behavior remain unimplemented. A vanilla-only damage,
+Merchants sell unlocks to each player separately, and homes can be bought for everyone. Home terminals equip
+unlocked gear, sell ammunition and spawn unlocked vehicles. Home beds skip time for all players. Each
+player's gear is saved with the campaign and kept after a respawn. Complete persistent-world entity
+behavior remains unimplemented. A vanilla-only damage,
 downed/revive (including a First Aid Kit self-revive when no teammate is nearby),
 and slow-regeneration baseline is present.
 The mission targets single player and player-hosted co-op with up to 4 players. It
@@ -73,5 +74,5 @@ design decisions, and the remaining work.
 - **L_ambiDrive** by [LAxemann](https://github.com/LAxemann/L_ambiDrive)
   provides the ambient civilian road traffic. It lives in the `L_ambiDrive`
   folder, is started from `initServer.sqf`, and is configured in
-  `L_ambiDrive\config.sqf`. All credit for that script goes to its author; see
+  `L_ambiDrive\config.sqf`. Its code is modified in this mission. All credit for that script goes to its author; see
   the repository and `L_ambiDrive\readMe.txt` for its license and terms.

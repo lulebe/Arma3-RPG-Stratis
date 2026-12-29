@@ -5,5 +5,6 @@ params [["_record", createHashMapFromArray []]];
     ["level", [_record, "level", 1] call RPG_fnc_characterRecordGet],
     ["skillPoints", [_record, "skillPoints", 0] call RPG_fnc_characterRecordGet],
     ["money", [_record, "money", 0] call RPG_fnc_characterRecordGet],
-    ["skills", [_record, "skills", []] call RPG_fnc_characterRecordGet]
+    ["skills", [_record, "skills", []] call RPG_fnc_characterRecordGet],
+    ["gear", [_record, "gear", []] call RPG_fnc_characterRecordGet]
 ]

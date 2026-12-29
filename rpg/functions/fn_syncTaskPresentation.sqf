@@ -10,9 +10,10 @@ if (isNil "RPG_clientTaskObjects") then {
 // Tasks that exist when the player joins or loads are not news.
 if !(missionNamespace getVariable ["RPG_clientStateReceived", false]) then {_silent = true};
 private _notify = {
-    params ["_class", "_title"];
+    params ["_soundClass", "_heading", "_state", "_title"];
     if (!_silent) then {
-        [_class, ["", _title]] call BIS_fnc_showNotification;
+        ([_state] call RPG_fnc_getQuestStateStyle) params ["_icon", "_color"];
+        [_heading, _title, _icon, _color, _soundClass] call RPG_fnc_showNotice;
     };
 };
 private _hasChanged = false;
@@ -55,13 +56,15 @@ private _openTasks = [];
         };
         if (_state isNotEqualTo _shownState) then {
             switch (_state) do {
-                case "assigned": {["TaskAssigned", _title] call _notify};
-                case "succeeded": {["TaskSucceeded", _title] call _notify};
-                case "failed": {["TaskFailed", _title] call _notify};
-                case "canceled": {["TaskCanceled", _title] call _notify};
+                case "assigned": {["TaskAssigned", "NEW OBJECTIVE", _state, _title] call _notify};
+                case "succeeded": {["TaskSucceeded", "OBJECTIVE DONE", _state, _title] call _notify};
+                case "failed": {["TaskFailed", "OBJECTIVE FAILED", _state, _title] call _notify};
+                case "canceled": {["TaskCanceled", "OBJECTIVE CANCELED", _state, _title] call _notify};
             };
         } else {
-            if (_state isEqualTo "assigned") then {["TaskUpdated", _title] call _notify};
+            if (_state isEqualTo "assigned") then {
+                ["TaskUpdated", "OBJECTIVE UPDATED", _state, _title] call _notify;
+            };
         };
         RPG_clientTaskObjects set [_taskId, [_task, _record]];
         if (_state isEqualTo "assigned") then {_openTasks = [_task] + _openTasks};

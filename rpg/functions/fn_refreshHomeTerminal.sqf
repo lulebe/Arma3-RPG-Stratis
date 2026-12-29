@@ -22,19 +22,18 @@ private _items = [];
 uiNamespace setVariable ["RPG_homeTerminalItems", _items];
 
 private _money = [RPG_clientCharacterState, "money", 0] call RPG_fnc_characterRecordGet;
-(_display displayCtrl 9508) ctrlSetText format ["CREDITS  ¤%1", _money];
+(_display displayCtrl 9508) ctrlSetText format ["%1 CR", _money toFixed 0];
 
-private _itemList = _display displayCtrl 9503;
-lbClear _itemList;
-{
-    _x params ["", "_name", "_picture", "_status"];
-    private _row = _itemList lbAdd (if (_status isEqualTo "") then {_name} else {format ["%1  /  %2", _name, _status]});
-    _itemList lbSetPicture [_row, _picture];
-} forEach _items;
-
-if (_items isEqualTo []) exitWith {
-    _itemList lbAdd "Nothing unlocked yet. Buy unlocks from merchants.";
-    [] call RPG_fnc_selectHomeTerminalItem;
+private _rows = _items apply {
+    _x params ["_className", "_name", "_picture", "_status", "", "_enabled"];
+    private _color = switch (true) do {
+        case (_status in ["EQUIPPED", "ATTACHED"]): {[0.52, 0.84, 0.5, 1]};
+        case _enabled: {[0.98, 0.78, 0.38, 1]};
+        default {[0.92, 0.42, 0.34, 1]};
+    };
+    [_name, _className, _picture, [1, 1, 1, 1], _status, _color]
 };
-_itemList lbSetCurSel ((_items findIf {(_x select 0) isEqualTo _selected}) max 0);
+[
+    _display displayCtrl 9503, _rows, "Nothing unlocked yet", _selected
+] call RPG_fnc_fillShopList;
 [] call RPG_fnc_selectHomeTerminalItem;

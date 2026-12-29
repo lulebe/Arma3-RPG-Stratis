@@ -9,7 +9,9 @@ private _spawnSets = (RPG_questDefinitions select _definitionIndex) select 8;
 private _triggerNames = [];
 {
     private _triggerName = _x select 2;
-    if (!(_triggerName in ["", "manual"]) && {!(_triggerName in _triggerNames)}) then {
+    // World layers spawn only through the copy in fn_updateWorldSets: the Eden trigger can fire at
+    // mission start with nobody inside.
+    if (!(_triggerName in ["", "manual"]) && {(_x param [3, []]) isEqualTo []} && {!(_triggerName in _triggerNames)}) then {
         _triggerNames pushBack _triggerName;
     };
 } forEach _spawnSets;

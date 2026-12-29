@@ -3,7 +3,8 @@
 The functions below are server-side primitives unless stated otherwise. Quest
 code should call them on the server; do not let clients write the backing
 hashmaps directly. Skill training is requested from configured teacher NPCs and
-validated on the server. Money-transfer UI is not implemented.
+validated on the server. Players send each other money on the Money page of the
+[Campaign Hub](#campaign-hub).
 
 ## Stable character records
 
@@ -14,8 +15,10 @@ The current playable Stratis operator uses `stratis_operator_1`; assign a
 different stable ID to every additional playable slot.
 
 Character records are named hashmaps in server/client runtime state. The named
-fields are `xp`, `level`, `skillPoints`, `money`, and `skills`
-(`[[skillId, rank], ...]`). Persistence converts these records to named
+fields are `xp`, `level`, `skillPoints`, `money`, `skills`
+(`[[skillId, rank], ...]`) and `gear` (what `getUnitLoadout` returns, `[]` until it is first recorded).
+The game overwrites `gear` with what the player carries, so to change it, change the inventory of the
+player's unit. Persistence converts these records to named
 field-pair arrays; runtime code should use `RPG_fnc_characterRecordGet`,
 `RPG_fnc_characterRecordSet`, and `RPG_fnc_characterRecordNew` rather than
 positional indexes.
@@ -51,9 +54,15 @@ skill point. There is no maximum level.
 XP and money amounts should be whole numbers. `RPG_fnc_addMoney` and
 `RPG_fnc_removeMoney` change a character's balance, publish the updated snapshot
 and queue persistence. Call them on the server with `[characterId, amount]`. A
-removal larger than the balance is refused. Transfers require both
-characters to be online, within 5 metres, and have enough funds. Skill purchase
-uses the per-rank skill-point and money cost (`RPG_skillCosts` / `RPG_skillCostDefault`),
+removal larger than the balance is refused.
+
+`RPG_fnc_transferMoney` returns `[success, message]`. Both characters must be online, at any
+distance; the amount must be a whole number of at least 1 and the sender must have enough money.
+It trusts the given sender, so it is not remote-callable. The Hub uses
+`RPG_fnc_requestMoneyTransfer` with `[recipientId, amount]` instead: the server takes the sender
+from the requesting machine, then tells both players.
+
+Skill purchase uses the per-rank skill-point and money cost (`RPG_skillCosts` / `RPG_skillCostDefault`),
 and maximum rank in
 `rpg\config\teachers.sqf`. Teacher interactions resolve the character from the requesting
 player's network owner rather than trusting a client-supplied character ID.
@@ -107,7 +116,8 @@ RPG_weaponSkillOverrides = createHashMapFromArray [
 ### NPCs as agents
 
 `agents.sqf` in the mission folder creates merchants, teachers and other NPCs as agents.
-`initServer.sqf` runs it on the server at every mission start, in its own thread.
+`RPG_fnc_createNpcs` runs it on the server at every mission start, before any quest code, so quests can
+use these NPCs at once (see [Campaign NPCs](quest-authoring.md#campaign-npcs)).
 
 1. Place the characters in a separate Stratis scenario. A character that is also placed
    in this mission would appear twice, once as a normal unit.
@@ -120,7 +130,7 @@ The export runs the init field calls after it has created all agents. It uses on
 commands, so players do not need the Eden Agency mod. Its `remoteExec` calls only target
 commands, and `CfgRemoteExec` restricts only functions.
 
-`setName` does not work on units in multiplayer. When `initServer.sqf` loads the file, it
+`setName` does not work on units in multiplayer. When `RPG_fnc_createNpcs` loads the file, it
 therefore also stores each exported name in `RPG_dialogueName`, which dialogue shows to
 every player. A `RPG_dialogueName` set in the init field wins over the exported name.
 
@@ -175,23 +185,25 @@ which stock topics are registered. An offered vehicle category adds a
 "Buy vehicles" topic; offered gear categories add "Buy gear". Passing an empty
 category array removes both topics.
 
-Catalog categories live in `RPG_merchantCategoryDefinitions`. Catalog records live
+Catalog categories and their icons live in `RPG_merchantCategoryDefinitions`. Catalog records live
 in `RPG_merchantCatalog` as `[className, categoryId, price, configKind]`.
 Names and pictures are resolved from `CfgVehicles`, `CfgWeapons`, or
 `CfgGlasses`. Unknown or unavailable classes are ignored in the menu.
 
-Unlock state is campaign-wide: purchasing an item adds its class name to
-`RPG_merchantUnlocks`, shared by every player. The purchase RPC rechecks merchant
-distance, offered category, existing unlock status and the player's character
+Every player has their own unlocks: purchasing an item adds its class name to the
+buyer's list in `RPG_merchantUnlocks` (`characterId -> [className, ...]`). A client receives
+only its own list, as the hashmap `RPG_clientMerchantUnlocks`. The purchase RPC rechecks merchant
+distance, offered category, the player's unlocks and the player's character
 balance on the server. Purchasing subtracts credits and publishes/persists the
-new unlock and balance. The compact purchase dialog sorts categories in catalog
-order, then groups similar weapon families together and sorts the variants in
-that family by price. Category filters remain available in "ALL OFFERED" or
+new unlock and balance. The merchant window sorts categories in catalog
+order and the items in each category by price, cheapest first. Items with the same
+price are sorted by name. Category filters remain available in "ALL OFFERED" or
 one category at a time.
 
 Civilian merchants apply civilian faction reputation to base catalog prices:
-`basePrice * (1 - (civilianReputation / 100 * 0.25))`. Reputation is clamped
-to `-100..100`, so civilian prices range from 25% below to 25% above base.
+`basePrice * (1 - (civilianReputation / 100 * 0.25))`, rounded to whole credits. Reputation
+is clamped to `-100..100`, so civilian prices range from 25% below to 25% above base. The 0.25
+is `RPG_civilianMerchantDiscountMax` in `rpg\config\merchants.sqf`.
 
 Available vehicle category families:
 
@@ -211,6 +223,7 @@ Available gear category families:
 - `gear_machinegun`
 - `gear_launcherdumb`
 - `gear_launcherlock`
+- `gear_attachments`: scopes, suppressors, lights, lasers and bipods
 - `gear_optics`
 - `gear_uniform`
 - `gear_vest`
@@ -280,10 +293,13 @@ An object with several interaction options can set the public variable
 `RPG_interactionTitle` to replace the default "Interact" title, as beds do.
 
 Purchasable homes show a `Sign_Sphere200cm_F` blue sphere and 3D name/price label. The
-scroll-wheel action opens a confirmation dialog before buying the shared home.
-Purchased homes show a map
-marker and become selectable for fast travel by clicking near the owned marker
-while the map is open. Fast travel is refused while the player is in any vehicle.
+scroll-wheel action, available within `RPG_homePurchaseRadius` (12 m, height ignored), opens a window
+with the price before buying the shared home. The server does not check the distance again. The buyer pays, and all players can use the home.
+Purchased homes get a green sphere and a map marker. Clicking near that marker on the open map
+fast travels there at once and for free. Fast travel is refused while the player is downed or in
+any vehicle.
+The purchase window shows the picture `rpg\ui\images\homes\<homeId>_co.paa` (1024x512, shown at
+8:3). A home without that file gets the default picture `home_art_co.paa`.
 Owned terminals expose a hold action that opens the terminal
 dialog.
 
@@ -362,6 +378,11 @@ Quest and dialogue code must not create or remove markers directly.
 
 ## Runtime civilian quests
 
+Spoken lines are in `RPG_civilianVoiceLines` (`rpg\config\civilians.sqf`) and are said with
+`RPG_fnc_civilianSay [_civilian, _lineId]`. The voice file is `audio\civilian\<lineId>.ogg`; it is
+played straight from the mission folder (no build) and skipped while missing. Lines listed in
+`RPG_civilianUnvoicedLines` are text only.
+
 Standing ambient civilians with `RPG_civilianOffersQuest` expose an
 "Ask for work" topic. `RPG_fnc_registerCivilianQuestGiver` attaches the topic;
 `RPG_fnc_offerCivilianQuest` chooses one local family and creates a normal
@@ -370,18 +391,40 @@ runtime quest definition, state, task and reward.
 The implemented families are:
 
 - **Donate:** deduct `RPG_civilianQuestDonateAmount` from the accepting
-  character and complete the quest if the balance is sufficient.
-- **Deliver message:** create one nearby standing target civilian. Delivering
-  the message through its dialogue topic completes the quest.
-- **Return dropped bag:** create one nearby suitcase interaction and add a
-  "Return the dropped bag" topic to the giver after it is picked up.
-- **Scout location:** create a visible yellow sphere and a 12 m server trigger.
-  Entering the trigger completes the quest for the whole campaign.
+  character and complete the quest at once if the balance is sufficient. Otherwise
+  nothing is taken and the quest is called off.
+- **Deliver message:** create one standing target civilian within about 250 m, who cannot be
+  hurt. Delivering the message through its dialogue topic completes the quest. The target then
+  walks off in a random direction and is removed after `RPG_civilianLeaveSeconds`.
+- **Return dropped bag:** create one suitcase interaction within about 180 m and add a
+  "Return the dropped bag" topic to the giver after it is picked up. Returning it
+  completes the quest.
+- **Scout location:** create a visible yellow sphere and a 12 m server trigger within about
+  200 m. The first player to enter completes the quest for the whole campaign, without going back
+  to the giver.
+
+| Family | `RPG_civilianQuestTypes` | XP | Money |
+| --- | --- | --- | --- |
+| Donate | `donate` | 20 | 0, and the accepting player pays 50 |
+| Deliver message | `message` | 20 | 50 |
+| Return dropped bag | `bag` | 30 | 75 |
+| Scout location | `scout` | 30 | 60 |
+
+Every online player with a character ID gets the XP and money. Completion also raises civilian
+goodwill and adds a journal entry.
+
+Targets are near a building, at least 35 m from the giver and outside `civ_block` markers. If no
+place is found, the giver says so and the quest does not start. A player who answers "Not now" can
+ask again at any time. Each giver has one active quest at a time, but several givers can each have
+one. If the giver dies, the quest fails without a reward.
 
 Runtime quest tuning is in `rpg\config\civilians.sqf`:
 
 - `RPG_civilianQuestChance`: chance that a standing civilian offers work.
+- `RPG_civilianQuestTypes`: families to pick from; remove one to stop offering it.
 - `RPG_civilianQuestDonateAmount`: fixed donation request.
+- `RPG_civilianLeaveSeconds`: how long the recipient of a message walks away before they are
+  removed; the default is `20`.
 - `RPG_civilianQuestReputation`: civilian faction goodwill granted on completion.
 - `RPG_civilianQuestRewards`: `[xp, money]` rewards keyed by family.
 - `RPG_civilianReputationPenalty`: civilian faction reputation lost when a player
@@ -400,7 +443,8 @@ completed quest IDs needed as prerequisites remain in campaign completion data.
 Conversations are built from **topics**. An NPC with at least one topic gets a
 "Interact" interaction; interacting always opens a menu of the object's currently
 available topics (plus "Goodbye"), so several quests, a skill teacher and an
-explicit quest offer can share one NPC. Picking a topic runs its handler, a scheduled
+explicit quest offer can share one NPC. Topics appear in the order they were added, except that
+merchant and skill teacher topics always come last, just before "Goodbye". Picking a topic runs its handler, a scheduled
 server script that drives the conversation line by line. When the handler
 returns, the player is back at the topic menu.
 
@@ -473,6 +517,8 @@ starts a quest through accept/decline.
   server code, even unscheduled, e.g. from an interaction handler or trigger) it
   is a plain subtitle with no window, no lock: the "not yet, finish the task
   first" case. The speaker can also be a player.
+  In a conversation, the player can skip a line with the window's Skip button, which stops its
+  voice and lets the script continue at once.
 - **`RPG_fnc_dialogueAsk [_player, _options, _prompt]`**: shows answer options to the
   player in the conversation and waits. `_options` is
   `[[id, label, enabled, tooltip], ...]` (`enabled` and `tooltip` optional;
@@ -493,11 +539,26 @@ subtitles above the HUD and hears the voice lines. Only one conversation per
 NPC and per player at a time ("They are busy talking right now").
 
 Protection: while a conversation runs, the player and the NPC are invincible
-and captive (AI ignores them) and the NPC cannot move and faces the player;
+and captive (AI ignores them) and the NPC cannot move;
 the previous damage/captive state is restored on every way out (end, Esc,
 goodbye). The player is also held in place (position and velocity locked while
 on foot), so the conversation cannot be walked away from. The only watchdog ends
 a conversation if the NPC is deleted/dies or the player disconnects/dies.
+
+Facing: the NPC turns smoothly to the player (`RPG_fnc_faceDialoguePlayer`) and turns back to
+the old direction when that player is more than `RPG_dialogueTurnBackDistance` (5 m) away, so a
+merchant still faces the player in the shop window. An NPC who walks on keeps the new direction.
+NPCs in a vehicle, attached to something or in an animation with "sit" in its name are not turned.
+For any other fixed pose that must not turn, put this in the init field:
+`this setVariable ["RPG_noDialogueTurn", true, true];`
+
+Talking: while an NPC says a line, their lips move and they gesture (`RPG_fnc_animateTalking`). Unarmed
+NPCs who stand still play talking animations (`RPG_talkAnimations`) and stay in place until the line is
+over. Those who are armed, kneel or walk nod or point (`RPG_talkGestures`). This is automatic for
+`dialogueSay`, `ambientSay`, ambient dialogue and speeches, lasts as long as the line and needs no lip files.
+Anyone sitting, in a vehicle or in a special
+animation moves only their lips. NPCs with "Enable Simulation" off in Eden cannot be animated; to let
+one gesture, turn it on and disable their AI instead.
 
 Ending: there is no force-cancel key (Esc is ignored). Add
 `[] call RPG_fnc_dialogueEndOption` (label `RPG_dialogueEndLabel`, default
@@ -596,7 +657,7 @@ was. To play it only once in the campaign, tie it to a task in `steps.sqf`, see
 learn-a-skill path (what `registerSkillTeacher` uses). It lists only the next
 rank of each skill the player can learn now, with skill-point
 and money prices; entries the player cannot afford are greyed with a tooltip.
-Choosing one trains it, closes the dialogue and shows a "Skill learned" notification.
+Choosing one trains it, closes the dialogue and shows a "Skill learned" notice.
 Call it from your own topic handler to build a custom teacher.
 
 ### Quest offers
@@ -634,9 +695,11 @@ happens before `RPG_fnc_startQuest`, there is nothing to clean; world layers sta
 ["stratis_resistance", 25] call RPG_fnc_setFactionReputation;
 ```
 
-Reputation is campaign-wide and clamped to `-100..100`. This currently records
-and synchronizes a value; the `"civilians"` value changes civilian merchant prices.
-It does not yet alter hostility, patrols, or dialogue.
+Reputation is campaign-wide and clamped to `-100..100`. The function sets the value; it does not
+add to it. This currently records and synchronizes a value; the `"civilians"` value changes
+civilian merchant prices. Civilian quests and civilian kills change that value by themselves, see
+[Civilian goodwill](systems-overview.md#civilian-goodwill).
+Reputation does not yet alter hostility, patrols, or dialogue.
 
 ## Quest, task, and journal functions
 
@@ -652,18 +715,40 @@ can open it with:
 [] call RPG_fnc_openRpgMenu;
 ```
 
-The hub displays synchronized quest/task, character, faction, and journal data,
-including skill ranks, but no longer spends skill points. It does not yet
-provide money transfer, merchant, inventory, loadout, or dialogue workflows.
+The Overview page sums up everything: level, XP, credits, skill points, campaign progress, all
+skills with their ranks, quests, objectives, homes, journal and faction standings. A click on a row
+opens the page with the details. The other pages show quests and tasks, the character, factions and
+the journal. The hub displays skill ranks but does not spend skill points. Its Money page
+lists the other online players and sends the entered amount to the selected one. The recipient
+sees a "Money received" notice. Players without a stable character ID are not listed.
+Merchants, dialogue and home terminals have their own windows.
+
+### Windows, status bar and notices
+
+All windows share one look. `rpg\ui\base.hpp` has the measures, panels, texts, lists and buttons for a new
+window. The hub is in `hub.hpp`, the merchant menu and home terminals in `shop.hpp`, and the conversation,
+interaction menu, home purchase and sleep screen in `windows.hpp`. The status bar with notices and
+subtitles is in `hud.hpp`. The pictures are in `rpg\ui\images`. Arma shows `.paa` pictures
+with sides that are powers of two (64, 128, 256, ...). Icons are white and get their colour from the
+script. A new skill needs an entry in `RPG_skillIcons` (`teachers.sqf`) to show its own picture; without
+one it shows a star. The overview has room for 12 skills, the Character page lists all of them.
+
+`RPG_fnc_showNotice` shows a notice above the status bar, only on the client where it runs. The sound is
+optional, a class of Arma's `CfgNotifications`:
+
+```sqf
+["BRIDGE CLOSED", "Take the coast road.", "rpg\ui\images\lock_ca.paa", [0.92, 0.42, 0.34, 1], "Default"]
+    remoteExecCall ["RPG_fnc_showNotice", _player];
+```
 
 ## Vanilla medical baseline
 
 The medical values in `rpg\config\medical.sqf` are:
 
-- Non-explosive/bullet damage multiplier: `0.08`, with each per-hitpoint
-  increment capped at `0.08`.
-- Explosive damage multiplier: `0.05`, with each explosive hitpoint-damage
-  increment capped at `0.1`.
+- Non-explosive/bullet damage multiplier: `0.11`, with each per-hitpoint
+  increment capped at `0.35`.
+- Explosive damage multiplier: `0.25`, with each explosive hitpoint-damage
+  increment capped at `0.6`.
 - Downed threshold: `0.9`; the damage increment that would cross the threshold
   is rejected, and further damage is ignored while downed.
 - Downed duration: `RPG_downedDurationSeconds`, plus
@@ -676,11 +761,16 @@ The medical values in `rpg\config\medical.sqf` are:
 
 The handler classifies projectiles through `CfgAmmo`'s `explosive`,
 `indirectHit`, and `indirectHitRange` values. Unrecognized or non-explosive
-projectiles use the non-explosive multiplier. When a hit would cross the downed
-threshold, or Arma itself would count it as lethal (raw damage of 1 or more), it
-is blocked before the engine applies it and the player is downed instead. No body
-part can be damaged past the downed threshold either. Damage therefore never
-kills a player outright, whatever the source; only the bleedout timer does.
+projectiles use the non-explosive multiplier. When a hit would take the overall,
+head or body damage past the downed threshold, it is blocked before the engine
+applies it and the player is downed instead. Arms and legs collect damage but
+never down the player. No body part can be damaged past the downed threshold.
+
+Falls, crashes and explosions inside a vehicle also down the player at once when
+Arma itself counts them as lethal (unscaled damage of 1 or more). Bullets, and
+explosions on foot, do not: their unscaled damage can be above 1 for a single hit,
+so only the scaled damage counts. Damage therefore never kills a player outright,
+whatever the source; only the bleedout timer does.
 
 A player downed inside a vehicle is moved out once the vehicle is destroyed, or
 is on the ground and nearly stopped, so that teammates can reach them.

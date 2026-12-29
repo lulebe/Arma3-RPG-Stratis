@@ -1,0 +1,11 @@
+{
+  "id": "lurpg_quest_stratis_joinresistance",
+  "name": "Join the Resistance",
+  "briefing": "Talk to Victor about the massacre.",
+  "requires": ["lurpg_quest_stratis_introfuneral"],
+  "minProgress": 0,
+  "progressReward": 1,
+  "xpReward": 500,
+  "moneyReward": 500,
+  "allowCancel": false
+}

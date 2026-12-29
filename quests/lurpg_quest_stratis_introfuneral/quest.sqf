@@ -283,6 +283,8 @@ if (_layer16) then {
 	_objectIDs pushback 15;
 	_this setPosWorld [1970.27,2825.81,24.8538];
 	_this setVectorDirAndUp [[-0.821338,-0.570441,0],[0,0,1]];
+	RPG_quest_lurpg_quest_stratis_introfuneral_pastor = _this;
+	_this setVehicleVarName "RPG_quest_lurpg_quest_stratis_introfuneral_pastor";
 	[_this, 0] remoteExec ['setFeatureType', 0, _this];
 	_this allowdamage false;;
 	_this enablestamina false;;
@@ -327,9 +329,9 @@ if (_layer20) then {
 	_triggers pushback _this;
 	_triggerIDs pushback 19;
 	_item19 setPosATL [1968.29,2824.28,0];
-	_this setTriggerArea [30,30,0,false,-1];
+	_this setTriggerArea [80,50,-27.5001,false,-1];
 	_this setTriggerActivation ["ANYPLAYER","PRESENT",false];
-	lurpg_quest_stratis_introfuneral_main = _this;
+	RPG_quest_lurpg_quest_stratis_introfuneral_main = _this;
 };
 
 
@@ -432,7 +434,7 @@ if (_layer16) then {missionNamespace setVariable ["RPG_quest_lurpg_quest_stratis
 isNil {
 	if !(isnull _item15) then {
 		this = _item15;
-		[this, [["Funeral speech ...", ["lurpg_quest_stratis_introfuneral", "funeralspeech.ogg"] call RPG_fnc_questAudio, 90]], 60, 25] call RPG_fnc_registerAmbientSpeech;;
+		[this, [["Funeral speech...", ["lurpg_quest_stratis_introfuneral", "funeralspeech.ogg"] call RPG_fnc_questAudio, 90]], 60, 25] call RPG_fnc_registerAmbientSpeech;;
 	};
 };
 

@@ -1,6 +1,7 @@
-// Server, internal: called when a quest ends. Open tasks take the given state and stay in the
-// logbook until the next mission start; the task of a runtime civilian quest is deleted.
-// The caller publishes the change.
+// Server, internal: called when a quest ends. Open tasks take the given state; the task of a
+// runtime civilian quest is deleted. The caller publishes the change.
+// Tasks of a completed quest leave the logbook about 10 seconds later; those of a failed or
+// canceled quest stay until the next mission start.
 params [["_questId", ""], ["_state", "canceled"]];
 
 if (!isServer) exitWith {};
@@ -16,3 +17,15 @@ private _prefix = format ["task:%1:", _questId];
         RPG_taskRecords set [_x, _record];
     };
 } forEach (keys RPG_taskRecords);
+
+if (_state isEqualTo "succeeded") then {
+    // Long enough for the players to see the "task succeeded" notification.
+    [_prefix] spawn {
+        params ["_prefix"];
+        sleep 10;
+        {
+            RPG_taskRecords deleteAt _x;
+        } forEach ((keys RPG_taskRecords) select {(_x find _prefix) isEqualTo 0});
+        [] call RPG_fnc_markCampaignDirty;
+    };
+};

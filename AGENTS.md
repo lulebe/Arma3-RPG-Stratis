@@ -50,18 +50,19 @@ folders in and rebuild to assemble their own campaign.
 build.ps1 / build.cmd        The compiler. Validates quests, copies them, generates the registry.
 description.ext              CfgFunctions (every runtime function), CfgRemoteExec allowlist, UI classes.
 initServer.sqf               Server start: loads config + registry, inits quest system, civilians, L_ambiDrive.
-agents.sqf                   Paste target for the Eden Agency export: merchants, teachers and other NPCs as agents. Run by initServer.sqf.
+agents.sqf                   Paste target for the Eden Agency export: merchants, teachers and other NPCs as agents. Run by RPG_fnc_createNpcs.
 initPlayerLocal.sqf          Client start: client state vars, asks the server for character data, HUD, medical/skill init.
 initPlayerServer.sqf         Unused: the engine skips it for joining players while CfgRemoteExec is a whitelist.
-onPlayerRespawn.sqf          Multiplayer respawn: re-adds actions and restarts unit loops on the new body.
+onPlayerRespawn.sqf          Multiplayer respawn: restores the gear, re-adds actions and restarts unit loops on the new body.
 mission.sqm                  Eden mission; one playable slot with RPG_characterId = stratis_operator_1.
 rpg\config.sqf               Loads the settings files below with #include. Holds no settings itself.
-rpg\config\*.sqf             All tuning constants: general, medical, skillEffects, teachers (RPG_skillDefinitions, prices), civilians, homes, weather, merchants.
+rpg\config\*.sqf             All tuning constants: general, medical, enemies, skillEffects, teachers (RPG_skillDefinitions, prices), civilians, homes, weather, merchants.
 rpg\functions\fn_*.sqf       Runtime functions, called as RPG_fnc_<name>.
+rpg\ui\                      All windows, included by description.ext: shared look (base.hpp), Campaign Hub (hub.hpp), merchant and home terminals (shop.hpp), smaller windows (windows.hpp), status bar, notices and subtitles (hud.hpp), pictures (images\*.paa).
 rpg\generated\               BUILD OUTPUT (questRegistry.sqf and copied quests). Never edit.
 quests\<id>\                 Authored quests: quest.json, quest.sqf, optional init.sqf, steps.sqf, resume.sqf, audio\ (voice files).
 quest-template\              Starting files for a new quest.
-L_ambiDrive\                 Third-party ambient road traffic by LAxemann (github.com/LAxemann/L_ambiDrive); config in L_ambiDrive\config.sqf. Do not modify beyond config.
+L_ambiDrive\                 Third-party ambient road traffic by LAxemann (github.com/LAxemann/L_ambiDrive); config in L_ambiDrive\config.sqf. Its code is changed here, see docs\systems-overview.md; do not replace it with a fresh copy.
 docs\                        systems-overview.md, runtime-api.md, quest-authoring.md.
 ```
 
@@ -124,6 +125,11 @@ and final quest dialogue use `RPG_fnc_addQuestDialogueTopic`; quest code adds an
 removes that topic, and the automatic quest sphere follows topic registration.
 Rewards always go to all online players with a character ID (no reward policy).
 
+**Start order.** One thread in `RPG_fnc_initQuestSystem` starts all quest code: `RPG_fnc_createNpcs` runs
+`agents.sqf` and waits for it, then saved active quests are restored, then `RPG_questsReady` is set, then
+`init.sqf` files and world layers run. Quests rely on this order and must not wait for campaign NPCs. Before
+`RPG_questsReady`, `startQuest` refuses and `setQuestStatus` delays a start.
+
 **init.sqf (optional, per quest).** Runs on the server at every mission start,
 after saved active quests are restored, in its own scheduled thread with
 `params ["_questId"]`. It attaches quest-offer topics to NPCs, creates a trigger, or waits on other
@@ -134,12 +140,14 @@ quests. It must be idempotent (check `RPG_questStates`).
 finished tasks). `RPG_fnc_stopQuestSteps` terminates it when the quest ends.
 
 **Persistence and sync.** The server owns campaign state (quest states,
-checkpoints, tasks, journal, faction reputation, character records, transaction
-IDs), saves it debounced via `RPG_fnc_markCampaignDirty`,
+checkpoints, tasks, journal, faction reputation, character records),
+saves it debounced via `RPG_fnc_markCampaignDirty`,
 and pushes snapshots to clients (also for JIP). Characters are keyed by a
 stable `RPG_characterId` object variable. Character records are named hashmaps
-(`xp`, `level`, `skillPoints`, `money`, `skills`). Use the character-record
+(`xp`, `level`, `skillPoints`, `money`, `skills`, `gear`). Use the character-record
 get/set/new helpers; do not add positional `select`/`set` access for fields.
+`RPG_fnc_initPlayerGear` runs on each client: it puts on the saved `gear` and then records changes every
+`RPG_gearCheckSeconds`. It records only `RPG_gearUnit`, so the default gear of a new body is never saved.
 Arma savegames restore variables and scripts; `RPG_fnc_onSavegameLoaded` writes the loaded state to the
 campaign save and repairs the rest. Use `time`, not `diag_tickTime` or `serverTime`, for timers that
 must survive a savegame, and keep "handler added" marks for UI on the control itself.
@@ -151,7 +159,9 @@ repository's existing validation behavior.
 
 **Economy and skills.** Money changes go through `RPG_fnc_adjustMoney` on the
 server; it directly adds or subtracts the character balance and rejects overdraft.
-Server code uses `RPG_fnc_addMoney` / `removeMoney`. Skill points are spent only with teacher
+Server code uses `RPG_fnc_addMoney` / `removeMoney`. Players send money from the Hub's Money page:
+`RPG_fnc_requestMoneyTransfer` takes the sender from the requesting machine and calls `RPG_fnc_transferMoney`,
+which must stay out of `CfgRemoteExec`. Skill points are spent only with teacher
 NPCs (`RPG_fnc_registerSkillTeacher`), never in the Hub. Skill effects
 (vehicle seat gating, weapon gating, fatigue) live in the skill-system
 functions; ranks: driving/piloting 1 = driver/pilot (boats need none), 2 = gunner/commander,
@@ -170,7 +180,8 @@ re-registered from quest `init.sqf`); handlers are scheduled server scripts usin
 on NPC and player (`RPG_dialogueSession`); the server broadcasts UI events to
 `RPG_fnc_dialogueClientEvent` (initiator: `RPG_DialogueMenu` dialog; others: HUD
 subtitles; voice via `playSound3D`, files from `quests\<id>\audio\`). Both parties
-are protected and held in place during a conversation (`protectDialogueUnit`); there is no
+are protected and held in place during a conversation (`protectDialogueUnit`), and the NPC turns to the
+player in `setDir` steps (`faceDialoguePlayer`). `animateTalking` moves lips and plays talking animations or gestures during every line. There is no
 Esc/force-cancel or distance watchdog, so offer `RPG_fnc_dialogueEndOption` in option lists. Skill teaching and
 quest offers are prebuilt handlers; skill prices are `RPG_skillCosts` in `rpg\config\teachers.sqf`
 (definitions are `[id, maxRank]`). All client->server dialogue
@@ -195,8 +206,13 @@ vehicle classes (land, air or boats). It only records them, so it is safe before
 loads. One server loop in `RPG_fnc_initVehicleSpawns` removes left-behind vehicles and refills
 the points.
 
-**UI.** `description.ext` defines the Campaign Hub dialog (Overview, Operations,
-Character pages) and a compact bottom-anchored HUD. User feedback has been
+**UI.** All windows use the measures and classes of `rpg\ui\base.hpp`. `rpg\ui\hub.hpp` defines the Campaign Hub dialog (Overview, Operations,
+Character, Factions, Journal and Money pages) on a 160 x 100 unit canvas that looks the same for every
+screen shape and interface size; each page owns an idc range listed in `RPG_fnc_refreshRpgMenu`.
+`HUB_UNIT` scales all windows. `rpg\ui\hud.hpp` defines the status bar, in the bottom right corner
+because Arma's chat and squad bar are at the bottom left. Messages to the player
+go through `RPG_fnc_showNotice`, not `hint` or `systemChat`; the map covers notices, so only messages for the open map use the chat. A button needs an
+`idc`, or it gets no mouse input. User feedback has been
 consistent: **big text, minimal margins/padding, playful game look, nothing in
 the screen centre, no "website" feel**. Avoid aligning text with spaces; use
 real controls.
@@ -227,6 +243,11 @@ Markers appear and disappear with interaction options, never with direct marker 
 `RPG_worldTickSeconds`, except aircraft, drones, `L_ambiDrive` traffic and groups with the variable
 `RPG_noDynamicSimulation`. Script-made AI that must act far from players needs that variable.
 
+**Hunting enemies.** `RPG_fnc_updateHunting` runs in the same loop. A group that sees a hostile player nearby or is
+shot at by one leaves its post and hunts that player with one `doMove` per soldier, then returns. It never tells other
+groups, so nearby outposts stay out. Settings are in `rpg\config\enemies.sqf`. `RPG_noHunt` on a group or one of its
+units is the exception. Do not fix passive enemies in quest files.
+
 ## Conventions
 
 - SQF style: `params` entries use a name plus a default only, never a third
@@ -248,22 +269,21 @@ Markers appear and disappear with interaction options, never with direct marker 
 
 Implemented: build system, quest lifecycle, spawn sets/triggers, quest givers,
 per-quest init scripts, persistence/JIP sync, tasks/journal, XP/levels/skills,
-money, skill teachers, Hub and HUD, medical, ambient civilians, civilian runtime
-quests and markers, campaign-wide vehicle/gear merchant unlocks, and purchasable
+money, sending money between players, skill teachers, Hub and HUD, medical, ambient civilians, civilian runtime
+quests and markers, saved player gear, per-player vehicle/gear merchant unlocks, and purchasable
 homes with map markers, fast travel, gear, ammo and vehicle terminals, and beds that skip time.
 
-Not yet built: saved loadouts, vehicle ownership/persistence, faction effects and money
-transfer UI. Unlocked items are free to take from a home, with no cost per use; ammunition
+Not yet built: faction effects. Unlocked items are free to take from a home, with no cost per use; ammunition
 is paid per piece. Merchant, teacher and quest-giver NPCs are meant to be agents: they are
 authored in a separate scenario with registration calls in their init fields, exported with
 Eden Agency and pasted into `agents.sqf`. Do not overwrite a pasted export. Each additional playable
 slot needs its own `RPG_characterId`.
 
 Needs in-game validation: `HandleDamage` blocking lethal hits (incl. vehicle
-explosions and moving downed players out of vehicles), revive in hosted MP, respawn, seat/weapon gating, JIP actions, money RPCs, civilian
+explosions and moving downed players out of vehicles), revive in hosted MP, respawn, seat/weapon gating, saved gear (new character, continued campaign, rejoin, respawn, removal of the old body), JIP actions, money RPCs, sending money (Money page, amount field, notification), civilian
 agent `moveTo` behaviour and marker attachment, the dialogue window/subtitles,
-home terminals (dialog, gear swaps, kept and removed ammunition, vehicle spawning), gradual weather changes, savegame loading (`Loaded` handler, map handlers, task links, bleedout), steps.sqf restore and termination, dynamic simulation on all groups, world layers (trigger copies, spawning, removal, taken vehicles, sleeping triggers, clearing before and after accepting), quest tasks (logbook, marker moves, notifications, respawn), beds (sleep screen, time skip and weather sync, fog density), vehicle spawn points, the level-up notice,
-`disableAI`/`allowDamage` on dialogue NPCs (incl. agents), `playSound3D` of
+the Campaign Hub and status bar layout and pictures, home terminals (dialog, gear swaps, kept and removed ammunition, attachments on the held weapon, vehicle spawning), gradual weather changes, savegame loading (`Loaded` handler, map handlers, task links, bleedout), steps.sqf restore and termination, dynamic simulation on all groups, hunting enemies (start by sight and by shots, shooting between runs, search, giving up, return, `targetKnowledge` times), world layers (trigger copies, spawning, removal, taken vehicles, sleeping triggers, clearing before and after accepting), quest tasks (logbook, marker moves, notifications, respawn), beds (sleep screen, time skip and weather sync, fog density), vehicle spawn points, notices, the merchant, conversation, interaction, home purchase and sleep windows (layout, pictures, text on the right of list rows),
+`disableAI`/`allowDamage` on dialogue NPCs (incl. agents), talking animations, gestures and lips (agents, clients, smooth start and stop, stopping with the line, while turning, walking off afterwards), NPCs turning to the player and back (agents, grouped units, units with disabled simulation, seen from a client), `playSound3D` of
 mission files, ambient dialogue and speeches (range, chat lines, voices stopping on death), and `CfgRemoteExec` target 0 on a hosted server.
 
 ## Further reading

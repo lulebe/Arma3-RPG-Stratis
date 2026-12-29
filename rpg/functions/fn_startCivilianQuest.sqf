@@ -34,19 +34,14 @@ RPG_runtimeQuestAssets set [_stateKey, [_objects, [], _triggers, [], [], []]];
         _args params ["_questId", "_type"];
         private _checkpoint = RPG_questCheckpoints getOrDefault [_questId, ["offered", []]];
         private _stage = _checkpoint select 0;
-        private _text = switch (_stage) do {
-            case "collected": {"Please bring the bag back to me."};
-            case "found": {"Please tell me that you found it."};
-            default {
-                switch (_type) do {
-                    case "message": {"The person you need to find is near the marked location."};
-                    case "bag": {"Look near the nearby houses and return the bag."};
-                    case "scout": {"Check the marked location and confirm whether it is safe."};
-                    default {"Thank you for helping."};
-                };
-            };
+        private _lineId = if (_stage isEqualTo "collected") then {"status_bag_return"} else {
+            switch (_type) do {
+                case "message": {"status_message"};
+                case "bag": {"status_bag_search"};
+                default {"status_scout"};
+            }
         };
-        [_giver, _text] call RPG_fnc_dialogueSay;
+        [_giver, _lineId] call RPG_fnc_civilianSay;
         [_player] call RPG_fnc_endDialogue;
     },
     [_questId, _type]
@@ -66,7 +61,7 @@ RPG_runtimeQuestAssets set [_stateKey, [_objects, [], _triggers, [], [], []]];
         ], "Do you want to stop this errand?"] call RPG_fnc_dialogueAsk;
         if (_picked isEqualTo "cancel") then {
             [_giver, _questId, "canceled by player"] call RPG_fnc_cancelCivilianQuest;
-            [_giver, "The errand is canceled."] call RPG_fnc_dialogueSay;
+            [_giver, "cancel"] call RPG_fnc_civilianSay;
         };
         [_player] call RPG_fnc_endDialogue;
     },
@@ -83,7 +78,7 @@ switch (_type) do {
         if (_characterId isEqualTo "" || {_balance < RPG_civilianQuestDonateAmount}) exitWith {
             [_giver, _questId, "not enough credits"] call RPG_fnc_cancelCivilianQuest;
             _setupFailed = true;
-            _setupMessage = "You do not have enough credits to help.";
+            _setupMessage = "fail_money";
         };
         if (_setupFailed) exitWith {};
 
@@ -96,7 +91,7 @@ switch (_type) do {
         if (_positionData isEqualTo []) exitWith {
             [_giver, _questId, "no message target"] call RPG_fnc_cancelCivilianQuest;
             _setupFailed = true;
-            _setupMessage = "No suitable nearby location could be found.";
+            _setupMessage = "fail_location";
         };
         if (_setupFailed) exitWith {};
 
@@ -108,7 +103,7 @@ switch (_type) do {
         if (_classes isEqualTo []) exitWith {
             [_giver, _questId, "no message civilian class"] call RPG_fnc_cancelCivilianQuest;
             _setupFailed = true;
-            _setupMessage = "No suitable local civilian could be found.";
+            _setupMessage = "fail_person";
         };
         if (_setupFailed) exitWith {};
 
@@ -136,9 +131,30 @@ switch (_type) do {
             {
                 params ["_target", "_player", "_args"];
                 _args params ["_questId", "_giver"];
-                [_target, "I got your message. I'll pass it along at once."] call RPG_fnc_dialogueSay;
+                [_target, "message_delivered"] call RPG_fnc_civilianSay;
+                // Before the conversation ends, so that nobody can start another one.
+                [_target, _questId, "civilianquest:message"] call RPG_fnc_removeQuestDialogueTopic;
                 [_player] call RPG_fnc_endDialogue;
+
+                // Finishing the quest deletes its objects at once, but this person walks off first.
+                private _assets = RPG_runtimeQuestAssets getOrDefault [format ["%1:runtime", _questId], []];
+                if (_assets isNotEqualTo []) then {
+                    _assets set [0, (_assets select 0) - [_target]];
+                };
                 [_giver, _questId, _player] call RPG_fnc_finishCivilianQuest;
+
+                // Or it could turn them back to their old direction while they walk.
+                terminate (_target getVariable ["RPG_dialogueFaceThread", scriptNull]);
+                for "_i" from 1 to 12 do {
+                    // Farther than they get in that time, so they do not stop on the way.
+                    private _destination = (_target getPos [RPG_civilianLeaveSeconds * 3, random 360])
+                        findEmptyPosition [0, 15, "C_man_1"];
+                    if (_destination isNotEqualTo [] && {!surfaceIsWater _destination}) exitWith {
+                        _target moveTo _destination;
+                    };
+                };
+                sleep RPG_civilianLeaveSeconds;
+                deleteVehicle _target;
             },
             [_questId, _giver],
             {true},
@@ -154,7 +170,7 @@ switch (_type) do {
         if (_positionData isEqualTo []) exitWith {
             [_giver, _questId, "no bag location"] call RPG_fnc_cancelCivilianQuest;
             _setupFailed = true;
-            _setupMessage = "No suitable nearby location could be found.";
+            _setupMessage = "fail_location";
         };
         if (_setupFailed) exitWith {};
 
@@ -191,7 +207,7 @@ switch (_type) do {
                     {
                         params ["_giver", "_player", "_args"];
                         _args params ["_questId"];
-                        [_giver, "That is the bag. Thank you for finding it."] call RPG_fnc_dialogueSay;
+                        [_giver, "bag_done"] call RPG_fnc_civilianSay;
                         [_player] call RPG_fnc_endDialogue;
                         [_giver, _questId, _player] call RPG_fnc_finishCivilianQuest;
                     },
@@ -209,7 +225,7 @@ switch (_type) do {
         if (_positionData isEqualTo []) exitWith {
             [_giver, _questId, "no scout location"] call RPG_fnc_cancelCivilianQuest;
             _setupFailed = true;
-            _setupMessage = "No suitable nearby location could be found.";
+            _setupMessage = "fail_location";
         };
         if (_setupFailed) exitWith {};
 
@@ -239,7 +255,7 @@ switch (_type) do {
                 private _players = thisList select {isPlayer _x && {alive _x}};
                 if (!isNull _giver && {_questId isNotEqualTo ''} && {_players isNotEqualTo []}) then {
                     private _player = _players select 0;
-                    [_giver, ""So you've checked it. Good to know.""] call RPG_fnc_dialogueSay;
+                    [_giver, 'scout_done', _player] call RPG_fnc_civilianSay;
                     [_giver, _questId, _player] call RPG_fnc_finishCivilianQuest;
                 };
             ",

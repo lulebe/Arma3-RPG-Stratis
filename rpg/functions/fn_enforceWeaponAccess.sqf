@@ -33,6 +33,11 @@ if (
     (_lastNotice param [0, ""]) isNotEqualTo _weapon ||
     {time - (_lastNotice param [1, -10]) > 3}
 ) then {
-    systemChat format ["Requires %1 training to use that weapon.", _requiredSkill];
+    [
+        "TRAINING NEEDED",
+        format ["That weapon requires %1 training.", RPG_skillNames getOrDefault [_requiredSkill, _requiredSkill]],
+        "rpg\ui\images\lock_ca.paa",
+        [0.92, 0.42, 0.34, 1]
+    ] call RPG_fnc_showNotice;
     _unit setVariable ["RPG_skillAccessNotice", [_weapon, time]];
 };

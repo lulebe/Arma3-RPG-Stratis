@@ -28,8 +28,7 @@ for campaign state, money, rewards, or quest completion.
 - Character data is keyed by a stable character ID, not the client owner ID.
   Set `RPG_characterId` on each playable unit or give the unit a stable Eden
   Variable Name. If neither exists, durable character data cannot be assigned.
-- The save is local to the host/server profile. There is no cross-server
-  database, backup rotation, or full serialization of live
+- The save is local to the host/server profile. There is no full serialization of live
   script stacks and arbitrary quest variables.
 - The client requests its character data from `initPlayerLocal.sqf`.
   `initPlayerServer.sqf` is not used, because the engine never runs it for joining
@@ -37,6 +36,13 @@ for campaign state, money, rewards, or quest completion.
 - Supported modes are single player and player-hosted co-op with up to 4 players.
   In multiplayer, dead players respawn after 5 seconds at `respawn_guerrila`
   markers, or at their start position when there are none (`description.ext`).
+- Each player's gear is part of their character record: clothing, weapons with attachments and loaded
+  magazines, and everything in the uniform, vest and backpack. `RPG_fnc_initPlayerGear` puts it on when
+  the player joins, then checks every `RPG_gearCheckSeconds` (10) for changes and sends them to the
+  server, which saves them. A new character keeps the gear from the Eden editor.
+- A respawned player gets back the gear they had when they died, as of the last check. The server removes
+  the old body and the weapons it dropped, so that the gear does not exist twice. A player without a
+  First Aid Kit gets one.
 - Loading an Arma savegame restores the campaign of that moment, because all campaign state is
   part of the saved world. `RPG_fnc_onSavegameLoaded` then overwrites the campaign save with it, so
   a later fresh mission start continues from the loaded state. It also repairs the map handlers,
@@ -87,6 +93,12 @@ The same loop turns on Arma's dynamic simulation for every AI group
 away and deletes cars that do not move. Agents (merchants, ambient civilians) have no group, so the
 engine cannot freeze them this way.
 
+The loop also makes enemy groups hunt players (`RPG_fnc_updateHunting`). Three event handlers on each enemy
+soldier (`Hit`, `Killed`, `Suppressed`) report attacks by players, and `targetKnowledge` tells which soldier has
+seen a player themselves. During a hunt the group is set to `AWARE`, fire at will and full speed, may not flee,
+and its soldiers ignore cover and suppression. `RPG_fnc_endHunt` restores the settings, except fleeing and
+`AWARE`. See "Hunting enemies" in `quest-authoring.md`.
+
 Persistence is intentionally not a promise to restore every AI's exact
 behavior or every object's runtime state. On generic resume, the framework
 recreates the start sets and previously spawned trigger sets. This can reset
@@ -104,27 +116,28 @@ and trust quest sources before installing them.
 The server stores task and journal records and includes APIs to set/remove
 tasks and add/remove journal entries. Task records are projected into local
 Arma simple tasks and rebuilt from snapshots; `RPG_fnc_syncTaskPresentation` touches only
-changed tasks and shows the notifications. Quest tasks are stored as `task:<questId>:<taskId>`
-and changed through the functions under "Tasks" in `quest-authoring.md`. Tasks of an ended quest
-stay in the logbook until the next mission start. The custom Campaign Hub currently
-shows overview, quest/task, character, faction, and journal information. Its
-bottom HUD displays health/downed status, First Aid Kits, level, skill points,
-funds, the first active operation, and its first assigned objective. The
-character page also shows XP progress toward the next level. A small "LEVEL UP!"
-notice appears above the HUD bar for `RPG_levelUpNoticeSeconds` when the level
-rises, and waits for open dialogs to close first. These displays are
+changed tasks and shows the notices. Quest tasks are stored as `task:<questId>:<taskId>`
+and changed through the functions under "Tasks" in `quest-authoring.md`. Tasks of a completed
+quest are removed about 10 seconds after completion; those of a failed or canceled quest stay
+in the logbook until the next mission start. The Campaign Hub has an
+overview of the whole campaign and character, pages for quests/tasks, character, factions and
+journal, and a Money page for sending money to other players. The
+status bar in the bottom right corner displays health/downed status, First Aid Kits, level with XP
+progress, skill points and funds. Notices appear above it for `RPG_noticeSeconds`: level-ups,
+objectives, results of purchases and training, received money, missing training. Two fit at once, more
+wait for their turn, and all wait while a window or the map is open. These displays are
 client-side projections of local health/inventory and the latest server
 snapshot; they do not own campaign state.
 
 The hub displays skill ranks but does not spend skill points; configured
-teacher NPCs handle training through a dialogue path. Merchant and loadout
-workflows are still outstanding; the interaction and dialogue layers they will
-use exist (see below).
+teacher NPCs handle training through a dialogue path. Merchants and home terminals
+open their own windows, see [Merchants](#merchants-and-equipment-unlocks) and
+[Homes](#homes).
 In-game dialog layout and task deletion/reconstruction still need testing.
 
 ### Character progression and money
 
-Character records currently hold XP, level, skill points, money and skill ranks.
+Character records currently hold XP, level, skill points, money, skill ranks and gear.
 Server-side primitives award XP/money, transfer money, and purchase a skill rank.
 `RPG_fnc_addMoney`
 and `RPG_fnc_removeMoney` are called on the server with a character ID; they apply
@@ -152,20 +165,23 @@ shortens revive duration.
 Weapon category detection uses Arma weapon type and common class-name prefixes;
 mission authors can override nonstandard classes in `RPG_weaponSkillOverrides`.
 Skill purchasing is validated on the server against the requesting player's
-character ID. The transfer primitive still has no player-facing flow.
+character ID.
+
+Players send each other money on the Hub's Money page, at any distance.
+The server takes the sender from the machine that made the request and checks the
+amount and balance, so a client cannot send another player's money or a negative amount.
 
 ### Factions, world state, and medical
 
-Faction reputation and world-entity maps are persisted and synchronized as
-data. Civilian reputation changes civilian merchant prices; nothing drives hostility,
+Faction reputation is persisted and synchronized as data. Only civilian reputation has
+an effect, see [Civilian goodwill](#civilian-goodwill); nothing drives hostility,
 patrols, or quest availability yet.
-Vehicle ownership, durable vehicle identity, cleanup policy, and garage flows
-are also outstanding.
+For what removes vehicles, see [Vehicle cleanup](#vehicle-cleanup).
 
 The medical layer targets vanilla Arma only. Non-explosive damage is scaled to
-8% with per-hitpoint increments capped at 0.08; explosive ammo is scaled to
-5% and capped at 0.1 per increment. When damage would cross the 0.9 downed
-threshold, or Arma would count the hit as lethal, that damage is rejected and
+11% with per-hitpoint increments capped at 0.35; explosive ammo is scaled to
+25% and capped at 0.6 per increment. When damage would cross the 0.9 downed
+threshold, or a fall, crash or vehicle explosion would be lethal in Arma, that damage is rejected and
 further damage is blocked while the player is down. Damage never kills a player
 outright: bullets, explosions, falls, crashes and exploding vehicles all lead to
 the revivable downed state, and only the bleedout timer ends in death. Players
@@ -203,15 +219,36 @@ gear categories register "Buy gear".
 
 The purchase catalog is a curated set of civilian, INDEPENDENT, military and
 weapon classes from `rpg\config\merchants.sqf`. The compact merchant dialog shows category
-filters, item names, prices and config pictures. It is sorted by category and
-price. Purchasing an item spends the initiating character's credits and adds
-one campaign-wide unlock ID. The unlock is shared by all players and persisted
-with the campaign. Once unlocked, items are free to take from the terminals of owned
+filters, item names, prices and config pictures. It is sorted by category, then by
+price from cheapest to most expensive, and marks what is already unlocked. The buy button is disabled
+for unlocked items and for items the player cannot afford. Purchasing an item spends the
+buyer's credits and unlocks the item for that player only. Unlocks are saved per character
+with the campaign, like skills and money. Once unlocked, items are free to take from the terminals of owned
 homes, with no cost per use.
 
-Civilian merchants use campaign civilian reputation as a price modifier:
-positive reputation grants up to 25% off, while negative reputation adds up to
-25%. Independent faction and military merchants keep base catalog prices.
+Civilian merchants change their prices with civilian goodwill (see below). Independent
+faction and military merchants keep base catalog prices.
+
+### Civilian goodwill
+
+Civilian goodwill is the faction reputation `"civilians"`. It is one value for the whole
+campaign, from -100 to 100, and starts at 0. It is saved, and the Factions page of the
+Campaign Hub shows it after the first change.
+
+| Event | Change | Setting in `civilians.sqf` |
+| --- | --- | --- |
+| A civilian errand is completed | +5 | `RPG_civilianQuestReputation` |
+| A player kills a civilian, on foot or from a vehicle | -5 | `RPG_civilianReputationPenalty` |
+
+Quest code can set the value with `RPG_fnc_setFactionReputation`.
+
+Its only effect is on the prices of civilian merchants: up to 25% lower at 100 and up to 25%
+higher at -100 (`RPG_civilianMerchantDiscountMax`). Homes, home ammunition and skill
+training always cost the same. A merchant counts as civilian by the fourth argument of
+`RPG_fnc_registerMerchant`, or else by its side or class.
+
+A killed unit counts as civilian when it is an ambient civilian or its group is on the civilian
+side. Agents have no group, so their class decides. Enemies in civilian clothes do not count.
 
 ### Homes
 
@@ -229,12 +266,18 @@ Default terminal variable names are `<id>_vehicles`, `<id>_gear`, and
 Objects for the vehicle, gear and ammunition terminals call
 `RPG_fnc_registerHomeTerminal` with the home ID and terminal type.
 Their interaction appears only after the shared home is purchased.
-All three open the `RPG_HomeTerminal` dialog on the player's machine:
+All three open the `RPG_HomeTerminal` dialog on the player's machine. The home is shared, but
+the gear and vehicle terminals offer each player only what that player has unlocked:
 
 - **Gear:** equips unlocked gear for free, locally on the client. The item replaces what
   is in its slot. New clothing keeps the contents of the old one; what does not fit is
   laid on the ground. After a weapon change, magazines that no equipped weapon can use
   are removed, except grenades, explosives and items without ammunition.
+  Attachments go on the weapon in the player's hands. The list marks the ones that do not fit it,
+  and none can be attached while the player holds no weapon. An attachment that gets replaced
+  goes to the inventory, or to the ground if there is no room. If the player has unlocked it, it
+  is removed instead, because the terminal gives it out for free. A new weapon does not take over
+  the attachments of the old one.
 - **Ammo:** sells single magazines for the equipped weapons, grenades and explosives. The
   server takes the money, then the client adds the item to its inventory.
 - **Vehicles:** the server spawns an unlocked vehicle for free on the Eden marker
@@ -247,14 +290,19 @@ dialog. Sleeping blacks out all screens, skips the time and randomizes the weath
 everyone. The time of day and weather are not saved with the campaign. See "Beds" in
 `runtime-api.md`.
 
-Purchasable homes use a 2 m `Sign_Sphere200cm_F` blue sphere and player scroll-wheel action
-with a confirmation dialog. The
+Purchasable homes use a 2 m `Sign_Sphere200cm_F` blue sphere and, within
+`RPG_homePurchaseRadius` (12 m, height ignored), a player scroll-wheel action that opens the purchase
+window. The server does not check the distance again. The
 price is shown in the action label and by a nearby 3D label at 8 m, displayed
-only within `RPG_homeDrawDistance` (100 m). Purchase state is
-campaign-wide, persisted and synchronized by JIP snapshots. Owned homes
-become visible map markers and can be selected by clicking within the configured
-fast-travel radius on the open map. The server refuses fast travel while the player is in
-any vehicle seat.
+only within `RPG_homeDrawDistance` (100 m).
+
+The buyer pays the whole price, and the home then belongs to the whole campaign: every player can
+use its terminals and beds. Its sphere turns green and its label shows only the name. Purchase
+state is persisted and synchronized by JIP snapshots. Homes cannot be sold.
+
+Owned homes become visible map markers. A left click on one on the open map moves the player there
+at once, free of charge and without confirmation. The server refuses fast travel while the player
+is downed or in any vehicle seat.
 
 ### Weather
 
@@ -284,6 +332,21 @@ Vehicles from quests, homes or other scripts are never deleted by this loop, but
 spawn point they are parked on. Spawned vehicles are not saved with the campaign. The normal
 seat skills apply; driving a boat needs none.
 
+### Vehicle cleanup
+
+There is no general cleanup. Each source of vehicles has its own rule:
+
+| Vehicles from | Are removed |
+| --- | --- |
+| Vehicle spawn points | by the loop above, when empty, far from players, and destroyed or away from their spot |
+| Home terminals | when the same home spawns another vehicle and they stand on its spot, empty or destroyed; anywhere else they stay |
+| Quest layers | when the quest ends, wherever they are |
+| World layers | with the layer, after the players have left; one driven more than 100 m away, without AI crew, stays |
+| Ambient traffic | when stuck, left by the driver, destroyed, or far from all players |
+
+A wreck of any origin on a home's vehicle spot is also removed by the next spawn there. Vehicles
+that quest scripts create themselves need their own cleanup.
+
 ### Interaction system
 
 Each target has an Arma hold action (`BIS_fnc_holdActionAdd`, held for `RPG_interactHoldSeconds`, 0.25 s) within
@@ -304,10 +367,11 @@ a topic menu, and each topic's handler is a scheduled server script using
 Server state per conversation is a session hashmap stored on the NPC and player
 (`RPG_dialogueSession`, server-local); the server broadcasts UI events
 (`RPG_fnc_dialogueClientEvent`): the initiating player gets the `RPG_DialogueMenu`
-dialog (idd 8470), everyone else gets a subtitle control on the HUD (idc 9120) and
+dialog (idd 8470), everyone else gets a subtitle on the HUD (text idc 9120) and
 hears voice lines (`playSound3D` of files copied to `rpg\generated\audio\<quest>\`).
 Player and NPC are made invincible/captive and the NPC frozen
-(`RPG_fnc_protectDialogueUnit`, locality-aware, restores the prior state); a
+(`RPG_fnc_protectDialogueUnit`, locality-aware, restores the prior state). The NPC turns to the player with
+`RPG_fnc_faceDialoguePlayer`, and back when the player has walked away; a
 watchdog cancels conversations whose NPC/player vanished or died. The player is held in place and has no force-cancel key; leaving is a dialogue option (`RPG_fnc_dialogueEndOption`). Skill teaching
 (`dialogueSkillTraining`) and quest offers (`dialogueQuestOffer`) are prebuilt
 topic handlers. Topics are runtime-only and re-registered from quest `init.sqf`.
@@ -318,6 +382,9 @@ speaker, who get it with `systemChat` and `playSound3D`. One server loop
 (`RPG_fnc_initAmbientDialogue`) checks every second which speakers registered with
 `RPG_fnc_registerAmbientDialogue` have a player near and are due for a line. The same loop starts the
 speeches of `RPG_fnc_registerAmbientSpeech`; a running speech has its own thread until it is over.
+
+For every line of both kinds, `RPG_fnc_animateTalking` runs on all machines: each one moves the speaker's
+lips (`setRandomLip` has only a local effect), and the one where the speaker is local plays the gestures.
 
 ### Ambient civilians and interaction markers
 
@@ -344,8 +411,8 @@ The server keeps a small population of ambient civilians around players
 - **No-spawn areas:** place a rectangle or ellipse area marker in Eden and start its
   variable name with `civ_block` (`civ_block_1`, `civ_block_2`, ...). Civilians do not
   spawn there or pick it as a walking target, though a path may cross it. Civilian quests
-  do not use positions there and `L_ambiDrive` spawns no traffic there, but its cars may
-  drive through. The markers are read at mission start and hidden on the map.
+  do not use positions there. `L_ambiDrive` spawns no traffic there and picks no destination
+  there, but its cars may drive through. The markers are read at mission start and hidden on the map.
 - About `RPG_civilianWanderChance` (50%) walk between nearby houses, pause
   8-40 s at each, then pick a new one. A single server loop drives all of them
   (no thread per civilian). The rest stand facing the street.
@@ -360,9 +427,10 @@ The server keeps a small population of ambient civilians around players
   to hide civilian quest markers.
 - **Runtime quest families:** the generator chooses between four small, local
   families: donating a configured amount, delivering a message to another
-  civilian, finding a dropped suitcase and returning it, or confirming a nearby
-  landmark. Scout locations use a 12 m server trigger and a visible yellow
-  sphere instead of an interaction hold action. Each accepted quest uses the normal quest-state, task, reward,
+  civilian, finding a dropped suitcase and returning it, or checking a marked
+  spot near a house. Scout locations use a 12 m server trigger and a visible yellow
+  sphere instead of an interaction hold action. "Runtime civilian quests" in
+  `runtime-api.md` describes each family. Each accepted quest uses the normal quest-state, task, reward,
   journal and faction-reputation APIs. Every successful family grants
   `RPG_civilianQuestReputation` civilian goodwill and the configured XP/money
   reward. It creates at most a target civilian,
@@ -373,7 +441,7 @@ The server keeps a small population of ambient civilians around players
   `RPG_fnc_endCivilianPersistence`. Accepting removes the civilian's ambient
   "Ask for work" topic, and the civilian maintenance loop restores it immediately
   after the quest ends. Completion or cancellation removes the persistent giver
-  state and generic interaction immediately.
+  state and generic interaction immediately. The giver then starts to wander.
 - **Shared campaign and cancellation:** civilian quest state is campaign-global,
   not owned by the player who accepted it. Any player can open the persistent
   giver and use "Cancel this errand"; cancellation deletes the quest-state,
@@ -382,7 +450,8 @@ The server keeps a small population of ambient civilians around players
 - Runtime civilian quest assets are not reconstructed after load. Active runtime
   IDs are removed with their checkpoints/tasks, and the civilian population
   remains world-state based. The giver can offer a new quest immediately.
-- A civilian that dies loses the flag and the marker.
+- A civilian that dies is deleted within `RPG_civilianTickSeconds` (4 s), together with the
+  marker. If they had given an errand that is still active, it fails without a reward.
 - Player-killed civilians reduce the `"civilians"` faction reputation by
   `RPG_civilianReputationPenalty` (default `-5`). The implementation uses one
   mission-wide `EntityKilled` handler and no per-civilian triggers or polling.
@@ -409,19 +478,29 @@ Configure it in `L_ambiDrive\config.sqf`:
 | `L_ambiDrive_maxDistanceToPlayers` | 1500 | Maximum distance to players for spawning and deleting |
 | `L_ambiDrive_speedLimitCity` | 30 | Speed limit (km/h) in cities |
 | `L_ambiDrive_speedLimit` | 70 | Speed limit (km/h) outside cities |
+| `L_ambiDrive_cityLookAheadSeconds` | 6 | How many seconds before a city cars slow down |
 | `L_ambiDrive_increaseWithElevation` | true | Increase spawn/delete range for elevated players |
 | `L_ambiDrive_elevationMultiplier` | 3 | Maximum range multiplier from elevation |
 | `L_ambiDrive_maxElevationDifference` | 2000 | Height at which the maximum multiplier applies |
 | `L_ambiDrive_enabled` | true | Whether traffic is active from the start |
 | `L_ambiDrive_stuckCheckSeconds` | 20 | Interval for detecting insufficient vehicle movement |
 | `L_ambiDrive_stuckDistance` | 2 | Minimum metres a traffic vehicle must move per stuck check |
-| `L_ambiDrive_exitCleanupSeconds` | 60 | Grace period before orphaned traffic vehicle cleanup |
+| `L_ambiDrive_exitCleanupSeconds` | 60 | Grace period before an abandoned or destroyed traffic vehicle is removed |
 
 Spawned vehicles are locked against player entry. Stuck vehicle/driver pairs
 are removed every 20 seconds after moving fewer than 2 metres. If a driver
 leaves, the driver is deleted immediately and the vehicle is deleted after
-60 seconds. Vehicle item, magazine, weapon and backpack cargo are cleared at
+60 seconds. A wreck is also deleted after 60 seconds. Vehicle item, magazine, weapon and backpack cargo are cleared at
 spawn so every traffic vehicle starts empty.
+
+The script's own code is changed in this mission, so do not replace the folder with a fresh copy:
+
+- **Crashes do no damage.** A `HandleDamage` handler in `spawnCar.sqf` ignores every hit without an
+  ammo class (crashes, rollovers, fire). Bullets and explosions still work.
+- **Spawning** keeps 50 m from the last 8 spawn spots and 15 m from any vehicle or wreck, and turns
+  the car before placing it.
+- **Drivers stay in the group they are created in**, because safe behaviour is stored in the group.
+- **Destinations** are never inside a `civ_block` area.
 
 To remove it, delete the `#include` line from `initServer.sqf` and the
 `L_ambiDrive` folder.
@@ -447,15 +526,11 @@ medical function signatures. In brief:
 | --- | --- | --- |
 | Quest scope | Global campaign state | Optional character-specific quest type |
 | Cleanup | Failure and completion clean tracked assets; completed, failed and canceled are final | Per-quest cleanup/persistence exceptions |
-| Persistence | Versioned server-profile snapshot | Backups, external storage |
 | JIP | Full state snapshot, then refreshed state | Load/performance test with many records |
 | Character identity | Stable authored slot ID | Policy for renamed/replaced slots |
-| Rewards | Explicit per-quest policy | Shared campaign rewards and disconnect timing |
-| UI | First-pass Campaign Hub | Interactive menus and usability testing |
-| NPCs/merchants | Quest-giver and skill-teacher NPC registration/actions | Shared interaction, merchant, and transaction UI |
-| Factions | Persisted values only | Choice/vote policy and gameplay effects |
- Arma MP validation and balance |
-| Vehicles | No ownership framework | Seat gates, garages, persistence, cleanup |
+| UI | Campaign Hub, HUD, and dialogue, merchant and home terminal windows | Usability testing |
+| Factions | Persisted values; civilian goodwill changes civilian merchant prices | Choice/vote policy and other gameplay effects |
+| Medical | Vanilla downed/revive/regen and solo self-revive | Arma MP validation and balance |
 
 Minimum validation matrix: single-player, hosted co-op, two
 simultaneous quest-start requests, JIP during a quest, restore during a

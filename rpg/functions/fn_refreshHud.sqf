@@ -7,12 +7,13 @@ private _stateReceived = missionNamespace getVariable ["RPG_clientStateReceived"
 private _downed = (player getVariable ["RPG_isDowned", false]) || {player getVariable ["RPG_localDowned", false]};
 private _health = if (alive player) then {1 - (damage player)} else {0};
 (_display displayCtrl 9103) progressSetPosition (_health max 0 min 1);
-(_display displayCtrl 9104) ctrlSetText (if (_downed) then {"DOWN"} else {format ["HP %1%%", round (_health * 100)]});
-if (_downed) then {
-    (_display displayCtrl 9104) ctrlSetTextColor [0.92, 0.28, 0.18, 1];
-} else {
-    (_display displayCtrl 9104) ctrlSetTextColor [0.88, 0.92, 0.8, 1];
+(_display displayCtrl 9104) ctrlSetText (if (_downed) then {"DOWN"} else {format ["%1%2", round (_health * 100), "%"]});
+private _healthColor = switch (true) do {
+    case (_downed || {_health < 0.3}): {[0.86, 0.27, 0.2, 1]};
+    case (_health < 0.65): {[0.88, 0.58, 0.2, 1]};
+    default {[0.36, 0.64, 0.34, 1]};
 };
+{(_display displayCtrl _x) ctrlSetTextColor _healthColor} forEach [9101, 9103];
 
 private _bleedoutBar = _display displayCtrl 9111;
 private _bleedoutText = _display displayCtrl 9112;
@@ -24,86 +25,79 @@ if (_downed) then {
         private _fraction = (_remaining / _downedDuration) max 0 min 1;
         _bleedoutBar progressSetPosition _fraction;
         _bleedoutText ctrlSetText format ["BLEEDOUT  %1 S", ceil _remaining];
-        _bleedoutBar ctrlShow true;
-        _bleedoutText ctrlShow true;
     } else {
         _bleedoutBar progressSetPosition 0;
         _bleedoutText ctrlSetText "BLEEDOUT";
-        _bleedoutBar ctrlShow true;
-        _bleedoutText ctrlShow true;
     };
 } else {
     _bleedoutBar progressSetPosition 0;
     _bleedoutText ctrlSetText "";
-    _bleedoutBar ctrlShow false;
-    _bleedoutText ctrlShow false;
 };
+{(_display displayCtrl _x) ctrlShow _downed} forEach [9111, 9112, 9115, 9116, 9117];
 
+private _iconOff = [0.42, 0.48, 0.44, 1];
 private _firstAidKits = { _x isEqualTo "FirstAidKit" } count (items player);
-(_display displayCtrl 9105) ctrlSetText format ["MED %1", _firstAidKits];
+(_display displayCtrl 9105) ctrlSetText str _firstAidKits;
+(_display displayCtrl 9118) ctrlSetTextColor ([_iconOff, [0.92, 0.42, 0.34, 1]] select (_firstAidKits > 0));
 
+private _skillPoints = [_character, "skillPoints", 0] call RPG_fnc_characterRecordGet;
+(_display displayCtrl 9119) ctrlSetTextColor ([_iconOff, [0.8, 0.62, 0.95, 1]] select (_skillPoints > 0));
 if (_stateReceived) then {
-    (_display displayCtrl 9106) ctrlSetText format [
-        "LV %1  SP %2",
-        [_character, "level", 1] call RPG_fnc_characterRecordGet,
-        [_character, "skillPoints", 0] call RPG_fnc_characterRecordGet
-    ];
-    (_display displayCtrl 9107) ctrlSetText format ["¤ %1", [_character, "money", 0] call RPG_fnc_characterRecordGet];
+    private _level = [_character, "level", 1] call RPG_fnc_characterRecordGet;
+    private _xp = [_character, "xp", 0] call RPG_fnc_characterRecordGet;
+    (_display displayCtrl 9106) ctrlSetText str _level;
+    (_display displayCtrl 9102) progressSetPosition ((_xp / RPG_xpPerLevel - (_level - 1)) max 0 min 1);
+    (_display displayCtrl 9121) ctrlSetText str _skillPoints;
+    (_display displayCtrl 9107) ctrlSetText (([_character, "money", 0] call RPG_fnc_characterRecordGet) toFixed 0);
 } else {
-    (_display displayCtrl 9106) ctrlSetText "LVL --  /  SP --";
-    (_display displayCtrl 9107) ctrlSetText "¤ --";
+    (_display displayCtrl 9102) progressSetPosition 0;
+    {(_display displayCtrl _x) ctrlSetText "--"} forEach [9106, 9121, 9107];
 };
 
-// Level-up notice. RPG_clientCharacterId is set with the first real character record, so loading a
-// saved level shows nothing. Dialogs would cover the notice, so it waits until they are closed.
+// RPG_clientCharacterId is set with the first real character record, so loading a saved level shows nothing.
 if !(isNil "RPG_clientCharacterId") then {
     private _level = [RPG_clientCharacterState, "level", 1] call RPG_fnc_characterRecordGet;
     if (isNil "RPG_hudLevel") then {RPG_hudLevel = _level};
-    if (_level isNotEqualTo RPG_hudLevel && {!dialog}) then {
-        private _gained = _level - RPG_hudLevel;
-        RPG_hudLevel = _level;
-        if (_gained > 0) then {
-            (_display displayCtrl 9114) ctrlSetText format ["+%1 SKILL POINT%2", _gained, ["", "S"] select (_gained > 1)];
-            _display setVariable ["RPG_levelUpNoticeUntil", time + RPG_levelUpNoticeSeconds];
-            {
-                private _control = _display displayCtrl _x;
-                _control ctrlShow true;
-                _control ctrlSetFade 1;
-                _control ctrlCommit 0;
-                _control ctrlSetFade 0;
-                _control ctrlCommit 0.3;
-            } forEach [9113, 9114];
-        };
+    private _gained = _level - RPG_hudLevel;
+    RPG_hudLevel = _level;
+    if (_gained > 0) then {
+        [
+            "LEVEL UP!",
+            format ["You are level %1: +%2 skill point%3.", _level, _gained, ["", "s"] select (_gained > 1)],
+            "rpg\ui\images\points_ca.paa"
+        ] call RPG_fnc_showNotice;
     };
-};
-private _noticeUntil = _display getVariable ["RPG_levelUpNoticeUntil", -10];
-if (time > _noticeUntil) then {
-    {
-        private _control = _display displayCtrl _x;
-        if (time > _noticeUntil + 1) then {
-            _control ctrlShow false;
-        } else {
-            _control ctrlSetFade 1;
-            _control ctrlCommit 0.5;
-        };
-    } forEach [9113, 9114];
 };
 
-private _activeQuestIds = (keys RPG_clientQuestStates) select {
-    (RPG_clientQuestStates get _x) isEqualTo "active"
+// Notices, see RPG_fnc_showNotice. Records: [title, text, icon, colour, end time or -1 while it waits].
+if (isNil "RPG_notices") then {RPG_notices = []};
+private _expired = RPG_notices select {(_x select 4) >= 0 && {time > (_x select 4)}};
+{RPG_notices deleteAt (RPG_notices find _x)} forEach _expired;
+private _shown = RPG_notices select [0, 2];
+if (!dialog && {!visibleMap}) then {
+    {
+        if ((_x select 4) < 0) then {_x set [4, time + RPG_noticeSeconds]};
+    } forEach _shown;
 };
-_activeQuestIds sort true;
-private _operationName = "FREE ROAM";
-if !(_activeQuestIds isEqualTo []) then {
-    private _questId = _activeQuestIds select 0;
-    private _definitionIndex = RPG_questDefinitions findIf {(_x select 0) isEqualTo _questId};
-    _operationName = if (_definitionIndex < 0) then {
-        _questId
-    } else {
-        (RPG_questDefinitions select _definitionIndex) select 1
+for "_slot" from 0 to 1 do {
+    private _notice = _shown param [_slot, []];
+    private _isShown = _notice isNotEqualTo [] && {(_notice select 4) >= 0};
+    private _controls = [9130, 9132, 9134, 9136] apply {_display displayCtrl (_x + _slot)};
+    {_x ctrlShow _isShown} forEach _controls;
+    if (_isShown) then {
+        _controls params ["_panel", "_bar", "_icon", "_textControl"];
+        _notice params ["_title", "_text", "_picture", "_color"];
+        _bar ctrlSetBackgroundColor _color;
+        _icon ctrlSetText _picture;
+        _icon ctrlSetTextColor _color;
+        private _titleText = text _title;
+        _titleText setAttributes [
+            "font", "RobotoCondensedBold", "size", "1.15", "color", _color call BIS_fnc_colorRGBAtoHTML
+        ];
+        _textControl ctrlSetStructuredText composeText [_titleText, lineBreak, text _text];
+        // Centred in the panel, whether the text has one line or two.
+        (ctrlPosition _panel) params ["", "_panelY", "", "_panelHeight"];
+        _textControl ctrlSetPositionY (_panelY + (_panelHeight - ctrlTextHeight _textControl) / 2);
+        _textControl ctrlCommit 0;
     };
 };
-if ((count _operationName) > 18) then {
-    _operationName = format ["%1...", _operationName select [0, 15]];
-};
-(_display displayCtrl 9109) ctrlSetText _operationName;

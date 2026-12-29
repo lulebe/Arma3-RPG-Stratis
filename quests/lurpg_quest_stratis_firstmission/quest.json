@@ -1,0 +1,20 @@
+{
+  "id": "lurpg_quest_stratis_firstmission",
+  "name": "Your first mission",
+  "briefing": "Clear the small outpost near the village.",
+  "requires": ["lurpg_quest_stratis_joinresistance"],
+  "minProgress": 0,
+  "progressReward": 1,
+  "xpReward": 500,
+  "moneyReward": 750,
+  "allowCancel": false,
+  "spawnSets": [
+    { "id": "bootstrap", "layer": "bootstrap", "trigger": "" },
+    {
+      "id": "main",
+      "layer": "main",
+      "trigger": "RPG_quest_lurpg_quest_stratis_firstmission_main",
+      "world": true
+    }
+  ]
+}

@@ -1,4 +1,4 @@
-// Client: opens the compact merchant purchase dialog.
+// Client: opens the merchant window.
 params [["_merchant", objNull], ["_categories", []]];
 
 if (!hasInterface || {isNull _merchant} || {_categories isEqualTo []}) exitWith {};
@@ -6,23 +6,23 @@ if (!hasInterface || {isNull _merchant} || {_categories isEqualTo []}) exitWith 
 uiNamespace setVariable ["RPG_merchantMenuOpen", true];
 uiNamespace setVariable ["RPG_merchantMenuMerchant", _merchant];
 uiNamespace setVariable ["RPG_merchantMenuCategories", _categories];
+uiNamespace setVariable ["RPG_merchantMenuItem", ""];
 
 closeDialog 0;
 createDialog "RPG_MerchantMenu";
 private _display = findDisplay 9480;
 if (isNull _display) exitWith {};
 
-(_display displayCtrl 9481) ctrlSetText (_merchant getVariable ["RPG_merchantName", "Merchant"]);
+(_display displayCtrl 9481) ctrlSetText (toUpper (_merchant getVariable ["RPG_merchantName", "Merchant"]));
+(_display displayCtrl 9486) ctrlSetText "UNLOCK";
 
-private _categoryList = _display displayCtrl 9482;
-private _row = _categoryList lbAdd "ALL OFFERED";
-_categoryList lbSetData [_row, ""];
+private _amber = [0.95, 0.68, 0.27, 1];
+private _rows = [["All offered", "", "rpg\ui\images\page_overview_ca.paa", _amber]];
 {
-    _x params ["_categoryId", "_label"];
+    _x params ["_categoryId", "_label", "", "_icon"];
     if (_categoryId in _categories) then {
-        _row = _categoryList lbAdd _label;
-        _categoryList lbSetData [_row, _categoryId];
+        _rows pushBack [_label, _categoryId, _icon, _amber];
     };
 } forEach RPG_merchantCategoryDefinitions;
-_categoryList lbSetCurSel 0;
+[_display displayCtrl 9482, _rows] call RPG_fnc_fillShopList;
 [] call RPG_fnc_refreshMerchantMenu;

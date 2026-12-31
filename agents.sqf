@@ -243,7 +243,7 @@ isNil
 	if !(isnull _agent4) then 
 	{
 		this = _agent4;
-		[this, ["rifles", "machineGuns", "sniperRifles", "launchers"]] call RPG_fnc_registerSkillTeacher;;
+		[this, ["weapons", "explosives", "airStrike", "supplyDrop"]] call RPG_fnc_registerSkillTeacher;;
 	};
 };
 
@@ -391,7 +391,7 @@ isNil
 	if !(isnull _agent7) then 
 	{
 		this = _agent7;
-		[this, ["gear_handgun"], "Victor"] call RPG_fnc_registerMerchant;;
+		[this, ["gear_handgun"], "Victor"] call RPG_fnc_registerMerchant; [this, ["scavenger"]] call RPG_fnc_registerSkillTeacher;;
 	};
 };
 
@@ -442,7 +442,7 @@ isNil
 	if !(isnull _agent8) then 
 	{
 		this = _agent8;
-		[this, ["vehicle_civilian"], "Carlo"] call RPG_fnc_registerMerchant; [this, ["driving"]] call RPG_fnc_registerSkillTeacher;;
+		[this, ["vehicle_civilian"], "Carlo"] call RPG_fnc_registerMerchant; [this, ["driving", "negotiator"]] call RPG_fnc_registerSkillTeacher;;
 	};
 };
 

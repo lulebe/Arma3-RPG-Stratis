@@ -21,6 +21,7 @@ _newUnit setVariable ["RPG_isDowned", false, true];
 [] call RPG_fnc_addPlayerMenuAction;
 [_newUnit] call RPG_fnc_initMedicalUnit;
 [_newUnit] call RPG_fnc_initSkillSystem;
+[_newUnit] call RPG_fnc_addSearchAction;
 [_newUnit] call RPG_fnc_refreshReviveHoldActions;
 
 // Arma tasks belong to the old body: show them again on the new one without notifications.

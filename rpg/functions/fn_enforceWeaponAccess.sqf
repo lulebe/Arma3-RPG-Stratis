@@ -5,18 +5,15 @@ if !(missionNamespace getVariable ["RPG_clientStateReceived", false]) exitWith {
 if (vehicle _unit isNotEqualTo _unit) exitWith {};
 
 private _weapon = currentWeapon _unit;
-private _requiredSkill = [_weapon] call RPG_fnc_getWeaponSkill;
-if (_requiredSkill isEqualTo "" || {([_requiredSkill] call RPG_fnc_getSkillRank) >= 1}) exitWith {};
+([_weapon] call RPG_fnc_getWeaponSkill) params ["_requiredSkill", "_requiredRank"];
+if (([_requiredSkill] call RPG_fnc_getSkillRank) >= _requiredRank) exitWith {};
 
 private _fallbackWeapon = "";
 {
     private _candidate = _x;
     if (_candidate isNotEqualTo "" && {_candidate isNotEqualTo _weapon}) then {
-        private _candidateSkill = [_candidate] call RPG_fnc_getWeaponSkill;
-        if (
-            _candidateSkill isEqualTo "" ||
-            {([_candidateSkill] call RPG_fnc_getSkillRank) >= 1}
-        ) exitWith {
+        ([_candidate] call RPG_fnc_getWeaponSkill) params ["_candidateSkill", "_candidateRank"];
+        if (([_candidateSkill] call RPG_fnc_getSkillRank) >= _candidateRank) exitWith {
             _fallbackWeapon = _candidate;
         };
     };
@@ -35,7 +32,11 @@ if (
 ) then {
     [
         "TRAINING NEEDED",
-        format ["That weapon requires %1 training.", RPG_skillNames getOrDefault [_requiredSkill, _requiredSkill]],
+        format [
+            "That weapon requires %1 rank %2.",
+            RPG_skillNames getOrDefault [_requiredSkill, _requiredSkill],
+            _requiredRank
+        ],
         "rpg\ui\images\lock_ca.paa",
         [0.92, 0.42, 0.34, 1]
     ] call RPG_fnc_showNotice;

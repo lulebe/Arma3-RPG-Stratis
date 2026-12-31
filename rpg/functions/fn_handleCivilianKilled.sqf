@@ -41,4 +41,7 @@ private _current = RPG_factionReputation getOrDefault ["civilians", 0];
 if (!(_current isEqualType 0)) then {_current = 0};
 private _penalty = missionNamespace getVariable ["RPG_civilianReputationPenalty", -5];
 if (!(_penalty isEqualType 0)) then {_penalty = -5};
+if ((["negotiator", [_player] call RPG_fnc_getCharacterId] call RPG_fnc_getSkillRank) >= 3) then {
+    _penalty = _penalty * RPG_negotiatorPenaltyFactor;
+};
 ["civilians", (_current + _penalty) max -100 min 100] call RPG_fnc_setFactionReputation;

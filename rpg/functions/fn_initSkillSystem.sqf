@@ -25,18 +25,18 @@ if !(_unit getVariable ["RPG_skillFiredHandlerAdded", false]) then {
         private _isPersonalWeapon = vehicle _unit isEqualTo _unit ||
             {_weapon in [primaryWeapon _unit, secondaryWeapon _unit, handgunWeapon _unit]};
         private _ammoConfig = configFile >> "CfgAmmo" >> _ammo;
-        // An underbarrel grenade launcher needs only Demolitions, not the skill of the rifle it is on.
+        // An underbarrel grenade launcher counts as a grenade, not as the rifle it is on.
         private _isUnderbarrelGrenade = _weapon isEqualTo primaryWeapon _unit &&
             {_muzzle isNotEqualTo _weapon} &&
             {toLower getText (_ammoConfig >> "simulation") isNotEqualTo "shotbullet"};
-        private _requiredSkill = if (_isUnderbarrelGrenade) then {
-            "explosives"
+        private _requirement = if (_isUnderbarrelGrenade) then {
+            ["explosives", 1]
         } else {
             [_weapon] call RPG_fnc_getWeaponSkill
         };
+        _requirement params ["_requiredSkill", "_requiredRank"];
         private _isDenied = _isPersonalWeapon &&
-            {_requiredSkill isNotEqualTo ""} &&
-            {([_requiredSkill] call RPG_fnc_getSkillRank) < 1};
+            {([_requiredSkill] call RPG_fnc_getSkillRank) < _requiredRank};
 
         private _isExplosiveAmmo = isClass _ammoConfig && {
             getNumber (_ammoConfig >> "explosive") > 0 &&
@@ -45,11 +45,11 @@ if !(_unit getVariable ["RPG_skillFiredHandlerAdded", false]) then {
         if (
             !_isDenied &&
             {_isPersonalWeapon} &&
-            {_requiredSkill isNotEqualTo "launchers"} &&
             {_isExplosiveAmmo} &&
             {(["explosives"] call RPG_fnc_getSkillRank) < 1}
         ) then {
             _requiredSkill = "explosives";
+            _requiredRank = 1;
             _isDenied = true;
         };
 
@@ -59,7 +59,11 @@ if !(_unit getVariable ["RPG_skillFiredHandlerAdded", false]) then {
             };
             [
                 "TRAINING NEEDED",
-                format ["That weapon requires %1 training.", RPG_skillNames getOrDefault [_requiredSkill, _requiredSkill]],
+                format [
+                    "That weapon requires %1 rank %2.",
+                    RPG_skillNames getOrDefault [_requiredSkill, _requiredSkill],
+                    _requiredRank
+                ],
                 "rpg\ui\images\lock_ca.paa",
                 [0.92, 0.42, 0.34, 1]
             ] call RPG_fnc_showNotice;

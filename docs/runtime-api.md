@@ -82,8 +82,8 @@ bleedout timer continues while a teammate is holding the revive action.
   player is immediately moved back out, or back to a passenger seat after
   switching seats inside the vehicle. Parachutes and passenger seats, including
   those that can fire personal weapons, need no skill. Static weapons do not use
-  Driving: static machine guns and grenade machine guns need Machine Gunner, mortars
-  and static missile launchers need Heavy Weapons.
+  Driving: static machine guns and grenade machine guns need Weapons rank 2, mortars
+  and static missile launchers need Explosives rank 3.
 - **Drones (`drones`):** rank 1 permits small backpack drones (Darter and Pelican
   families, `RPG_smallDroneClasses`), rank 2 ground drones, and rank 3 all other
   aerial drones. A player without the rank is disconnected from the drone.
@@ -95,22 +95,63 @@ bleedout timer continues while a teammate is holding the revive action.
   amount (`RPG_healthRegenIncreasePerStrengthRank`), and extends the downed time by
   `RPG_downedDurationIncreasePerStrengthRank` seconds. These values are tunable in
   `rpg\config\skillEffects.sqf`.
-- **Rifles, Machine Gunner, Marksman, Heavy Weapons, Demolitions:** gate
-  standard rifles, machine guns, sniper rifles, launchers, and explosive
-  equipment/throwables respectively. Pistols and submachine guns need no skill.
-  The weapon in hand is checked twice a second: a restricted weapon stays in
+- **Weapons (`weapons`):** rank 1 permits rifles, rank 2 machine guns, and rank 3
+  sniper rifles. Pistols and submachine guns need no skill.
+- **Explosives (`explosives`):** rank 1 permits grenades and underbarrel grenade
+  launchers, rank 2 explosive charges and mines, and rank 3 launchers. Smoke
+  grenades and chemlights need no skill.
+- **Both weapon skills:** the weapon in hand is checked twice a second: a restricted weapon stays in
   inventory but is switched away from. Every shot is checked too, also from
   passenger seats, and unauthorized shots are suppressed. An underbarrel grenade
-  launcher shot needs only Demolitions, but holding the rifle still needs Rifles.
+  launcher shot needs only Explosives rank 1, but holding the rifle still needs Weapons rank 1.
+- **Air Strike (`airStrike`):** the key `RPG_airStrikeKey` (default "Use Action 1" under
+  Custom Controls in Arma's controls menu) calls a strike on the spot the player looks at,
+  up to `RPG_airStrikeRange` metres away. After `RPG_airStrikeDelaySeconds` a jet passes over and a charge
+  explodes there; each rank uses the next, bigger charge in `RPG_airStrikeCharges`. Kills count as the
+  player's. The next strike is possible after `RPG_airStrikeCooldownSeconds`; the cooldown is not saved with
+  the campaign. Settings are in `rpg\config\skillEffects.sqf`. Server scripts can start a strike without
+  the skill, at a position ASL: `[_positionASL, _rank, _player] spawn RPG_fnc_launchAirStrike;`
+- **Supply Drop (`supplyDrop`):** the key `RPG_supplyDropKey` (default "Use Action 2") drops a crate by
+  parachute where the player looks, up to `RPG_supplyDropRange` metres away. It lands on free ground within
+  `RPG_supplyDropSearchRadius` metres of that spot, never on water. Rank 1 fills it with First Aid Kits and
+  magazines for the caller's main weapon and pistol. Rank 2 adds rockets for their launcher, grenades and
+  explosives. Rank 3 opens a menu that also offers the vehicles the player has unlocked, except planes. The player pays
+  `RPG_supplyDropCratePrice` or `RPG_supplyDropVehiclePrice`, and the next drop is possible after
+  `RPG_supplyDropCooldownSeconds`. A crate is removed after `RPG_supplyDropCrateSeconds` once nobody is near; a vehicle stays.
+- **Scavenger (`scavenger`):** a hold action searches a dead enemy within `RPG_scavengerDistance` metres.
+  Every body can be searched once. Rank 1 finds money (`RPG_scavengerMoney`), rank 2 also ammunition for the
+  main weapon and the pistol: magazines that are not full are filled, otherwise the player gets
+  `RPG_scavengerMagazines` new ones, up to `RPG_scavengerMagazineLimits` and only if they fit. Rank 3 has a chance (`RPG_scavengerUnlockChance`) to unlock the enemy's main weapon at the
+  home terminals. Only weapons in `RPG_merchantCatalog` can be unlocked. `RPG_fnc_markSearchableBody` marks soldiers whose
+  side is hostile to the resistance when they die.
+- **Negotiator (`negotiator`):** rank 1 lowers the prices of all merchants by
+  `RPG_negotiatorMerchantDiscount`, on top of civilian goodwill. Rank 2 raises the money from civilian errands by
+  `RPG_negotiatorErrandBonus`. Rank 3 lowers home prices by `RPG_negotiatorHomeDiscount` and multiplies the
+  goodwill lost for killing a civilian by `RPG_negotiatorPenaltyFactor`. Each player gets only their own bonus.
+  Skill training and ammunition at homes keep their price.
+
+A new skill with its own key: add the key to `RPG_fnc_initSkillKeys` and start its function with
+`["skillId", _range] call RPG_fnc_prepareSkillCall`. This checks training and cooldown and returns the spot the player
+looks at as position ASL, or `[]`. After use, set `RPG_skillReadyAt set ["skillId", time + _cooldown];`.
+`RPG_fnc_getSkillRank` returns the rank of the local player; server code passes a character ID as second argument.
 
 Weapon classes are categorized from their `CfgWeapons` type and common class
 name prefixes (`srifle`, `lmg`, `mmg`, `mgun`). Add nonstandard or mod weapon
-classes to `RPG_weaponSkillOverrides` in `rpg\config\skillEffects.sqf`, for example:
+classes to `RPG_weaponSkillOverrides` in `rpg\config\skillEffects.sqf` with the skill and rank they need,
+for example:
 
 ```sqf
 RPG_weaponSkillOverrides = createHashMapFromArray [
-    ["myMod_customLMG", "machineGuns"]
+    ["myMod_customLMG", ["weapons", 2]]
 ];
+```
+
+`[_weaponClass] call RPG_fnc_getWeaponSkill` returns that `[skillId, rank]`, or `["", 0]` for a weapon
+that needs no training. To check on a client whether its player may use a weapon:
+
+```sqf
+([_weaponClass] call RPG_fnc_getWeaponSkill) params ["_skillId", "_rank"];
+private _canUse = ([_skillId] call RPG_fnc_getSkillRank) >= _rank;
 ```
 
 ### NPCs as agents
@@ -156,7 +197,8 @@ Prices are set in `rpg\config\teachers.sqf`: `RPG_skillCostDefault = [skillPoint
 (default `[1, 1000]`) applies to every skill rank, and `RPG_skillCosts` lists
 overrides as `[skillId, rank, skillPoints, money]`, e.g. `["driving", 2, 1, 250]`.
 Skill display names are in `RPG_skillNames`. Skill definitions are
-`[skillId, maxRank]`.
+`[skillId, maxRank]`. `RPG_skillRankNames` optionally says what each rank teaches; the teacher's list
+shows it, e.g. "Weapons, rank 2 (machine guns)".
 
 ## Merchant NPCs and equipment unlocks
 
@@ -203,7 +245,9 @@ one category at a time.
 Civilian merchants apply civilian faction reputation to base catalog prices:
 `basePrice * (1 - (civilianReputation / 100 * 0.25))`, rounded to whole credits. Reputation
 is clamped to `-100..100`, so civilian prices range from 25% below to 25% above base. The 0.25
-is `RPG_civilianMerchantDiscountMax` in `rpg\config\merchants.sqf`.
+is `RPG_civilianMerchantDiscountMax` in `rpg\config\merchants.sqf`. The Negotiator skill lowers the price of every
+merchant, see [Skill effects](#skill-effects). Prices the player sees and pays come from
+`[_merchant, _basePrice, _characterId] call RPG_fnc_getMerchantPrice`.
 
 Available vehicle category families:
 
@@ -410,7 +454,7 @@ The implemented families are:
 | Return dropped bag | `bag` | 30 | 75 |
 | Scout location | `scout` | 30 | 60 |
 
-Every online player with a character ID gets the XP and money. Completion also raises civilian
+Every online player with a character ID gets the XP and money, and more money with rank 2 of the Negotiator skill. Completion also raises civilian
 goodwill and adds a journal entry.
 
 Targets are near a building, at least 35 m from the giver and outside `civ_block` markers. If no
@@ -447,6 +491,12 @@ explicit quest offer can share one NPC. Topics appear in the order they were add
 merchant and skill teacher topics always come last, just before "Goodbye". Picking a topic runs its handler, a scheduled
 server script that drives the conversation line by line. When the handler
 returns, the player is back at the topic menu.
+
+If an NPC has only merchant and teacher topics to offer at the start of a conversation, they first say a
+random line of `RPG_greetingLines` (`rpg\config\general.sqf`). The voice file is
+`audio\greetings\voice<number>\<lineId>.ogg`; it is played straight from the mission folder (no build)
+and skipped while missing. `RPG_greetingVoices` sets the voice of an NPC by dialogue name; everyone else
+gets one of the `RPG_greetingVoiceCount` voices derived from their name, so each NPC always keeps the same voice.
 
 ```sqf
 // Register on the server (e.g. in the quest's init.sqf). Not saved: re-register at every start.

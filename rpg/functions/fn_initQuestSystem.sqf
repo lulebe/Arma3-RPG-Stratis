@@ -6,6 +6,7 @@ RPG_savedSpawnSetStates = createHashMap;
 RPG_runtimeQuestAssets = createHashMap;
 RPG_questSetEnemies = createHashMap; // set key -> enemy units it spawned with
 RPG_worldSetLosses = createHashMap; // set key -> Eden IDs that do not come back
+RPG_keptQuestObjects = createHashMap; // set key -> [Eden ID, object] of each RPG_keepAfterQuest object
 RPG_worldTriggers = createHashMap; // set key -> trigger that decides when the world layer appears
 RPG_questStepThreads = createHashMap;
 RPG_questCheckpoints = createHashMap;
@@ -29,11 +30,12 @@ call RPG_fnc_loadCampaignState;
 RPG_questStatesLoaded = true;
 
 // All quest code starts from this thread, so the order here is what quests rely on: first the NPCs of
-// agents.sqf, then restored quests, then init.sqf files, new quests and world layers.
+// agents.sqf, then restored quests and kept objects, then init.sqf files, new quests and world layers.
 [] spawn {
     call RPG_fnc_createNpcs;
     waitUntil {time > 0};
     call RPG_fnc_resumeActiveQuests;
+    call RPG_fnc_restoreKeptObjects;
     RPG_questsReady = true; // RPG_fnc_startQuest refuses until now
     call RPG_fnc_runQuestInitScripts;
     enableDynamicSimulationSystem true;

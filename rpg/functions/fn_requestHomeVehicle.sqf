@@ -39,17 +39,10 @@ if (_isBlocked) exitWith {
     deleteVehicle _oldVehicle;
 } forEach _replaceable;
 
-private _vehicle = createVehicle [_className, _position, [], 0, "CAN_COLLIDE"];
+private _vehicle = [_className, _position] call RPG_fnc_createUnlockedVehicle;
 _vehicle setDir (markerDir _marker);
 _vehicle setPosATL _position;
 _vehicle setVectorUp (surfaceNormal _position);
-_vehicle setVariable ["RPG_isHomeVehicle", true];
-// Default cargo would hand out free weapons and ammunition.
-clearWeaponCargoGlobal _vehicle;
-clearMagazineCargoGlobal _vehicle;
-clearItemCargoGlobal _vehicle;
-clearBackpackCargoGlobal _vehicle;
-if (unitIsUAV _vehicle) then {createVehicleCrew _vehicle};
 
 [
     format ["%1 is ready.", getText (configFile >> "CfgVehicles" >> _className >> "displayName")],

@@ -1,6 +1,6 @@
 // Server: deletes the spawned layers of a quest. World layers stay, because the place outlives the
 // quest; RPG_fnc_updateWorldSets removes them when no player is near. With a spawn set ID, only
-// that layer is deleted, also when it is a world layer.
+// that layer is deleted, also when it is a world layer. Objects with RPG_keepAfterQuest always stay.
 params [["_questId", ""], ["_spawnSetId", ""]];
 
 if (!isServer) exitWith {[false, "Quest assets can only be cleaned up by the server."]};
@@ -39,7 +39,7 @@ private _spawnStateKeys = [];
         private _markers = _collections select 5;
 
         {
-            if (!isNull _x) then {
+            if (!isNull _x && {!(_x getVariable ["RPG_keepAfterQuest", false])}) then {
                 [_x] call RPG_fnc_removeInteractionMarker;
                 deleteVehicle _x;
             };

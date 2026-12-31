@@ -3,7 +3,7 @@ if (!isServer) exitWith {false};
 private _snapshot = missionProfileNamespace getVariable ["RPG_campaignSnapshot", []];
 if (_snapshot isEqualTo []) exitWith {true};
 
-if !(_snapshot isEqualType [] && {count _snapshot isEqualTo 14}) exitWith {
+if !(_snapshot isEqualType [] && {count _snapshot isEqualTo 15}) exitWith {
     diag_log "[RPG] Saved campaign data has an invalid shape; starting with fresh state.";
     false
 };
@@ -66,6 +66,14 @@ if !(_snapshot select 13 isEqualType [] && {
     diag_log "[RPG] Saved owned home data is invalid; starting with fresh state.";
     false
 };
+if !(_snapshot select 14 isEqualType [] && {
+    (_snapshot select 14) findIf {
+        !(_x isEqualTypeArray ["", []])
+    } < 0
+}) exitWith {
+    diag_log "[RPG] Saved kept object data is invalid; starting with fresh state.";
+    false
+};
 
 RPG_campaignProgress = _snapshot select 1;
 RPG_questStates = createHashMapFromArray (_snapshot select 2);
@@ -84,6 +92,10 @@ RPG_questParticipants = createHashMapFromArray (_snapshot select 9);
 RPG_merchantUnlocks = createHashMapFromArray (_snapshot select 11);
 RPG_homes = createHashMapFromArray (_snapshot select 12);
 RPG_ownedHomes = createHashMapFromArray (_snapshot select 13);
+// RPG_fnc_restoreKeptObjects creates the objects.
+RPG_keptQuestObjects = createHashMapFromArray ((_snapshot select 14) apply {
+    [_x select 0, (_x select 1) apply {[_x, objNull]}]
+});
 
 private _taskIdsToRemove = (keys RPG_taskRecords) select {
     // Finished steps of a running quest stay, so its init.sqf does not add them again.

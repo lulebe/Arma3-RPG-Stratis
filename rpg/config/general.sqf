@@ -37,11 +37,39 @@ RPG_ambientDialogueDistance = 20;
 // [shortest, longest] silence between two such lines of the same person.
 RPG_ambientDialoguePause = [15, 40];
 
+// --- Greetings of merchants and teachers ---
+
+// What an NPC says first when a player can only buy or learn something from them. One line is picked at
+// random each time. Records: [id, text]. The voice files are audio\greetings\voice<number>\<id>.ogg
+// and are skipped while they do not exist.
+RPG_greetingLines = [
+    ["need", "Hey, what do you need?"],
+    ["do_for_you", "Hi there. What can I do for you?"],
+    ["looking_for", "Good to see you. What are you looking for?"],
+    ["what_will_it_be", "Alright, what'll it be today?"],
+    ["right_place", "You've come to the right place. How can I help?"]
+];
+// How many voices the lines are recorded in: folders voice1, voice2, ...
+RPG_greetingVoiceCount = 4;
+// Which voice an NPC has, by the name shown in the dialogue. An NPC who is not listed gets a voice
+// derived from the name, so it also stays the same.
+RPG_greetingVoices = createHashMapFromArray [
+    ["Victor", 1],
+    ["Orestis Gikas", 1],
+    ["Sotiris Manelia", 2],
+    ["Argyris Savalas", 2],
+    ["Evangelos Mylonaki", 3],
+    ["Gekas Lara", 3],
+    ["Carlo", 3],
+    ["Thanos Tavoularis", 4],
+    ["Harvey Johnson", 4]
+];
+
 // --- Saving ---
 
 // Version of the save format. A save with another version is not loaded, so raise this only when
 // the saved data itself changes.
-RPG_stateSchemaVersion = 8;
+RPG_stateSchemaVersion = 9;
 // Wait between a change and the save, so that several quick changes are saved together.
 RPG_saveDebounceSeconds = 2;
 // Time between two checks of what each player carries. Changed gear is saved with the campaign. A quit,

@@ -1,11 +1,14 @@
-params [["_skillId", ""]];
+// Returns the rank of a skill, 0 if it is not trained. Without a character ID it is the rank of the player
+// at this machine. Server code passes the ID of the character it means.
+params [["_skillId", ""], ["_characterId", ""]];
 
 if (_skillId isEqualTo "") exitWith {0};
 
-private _character = missionNamespace getVariable [
-    "RPG_clientCharacterState",
-    [] call RPG_fnc_characterRecordNew
-];
+private _character = if (_characterId isEqualTo "") then {
+    missionNamespace getVariable ["RPG_clientCharacterState", [] call RPG_fnc_characterRecordNew]
+} else {
+    RPG_characterStates getOrDefault [_characterId, [] call RPG_fnc_characterRecordNew]
+};
 private _skillRanks = [_character, "skills", []] call RPG_fnc_characterRecordGet;
 private _skillIndex = _skillRanks findIf {
     (_x param [0, ""]) isEqualTo _skillId

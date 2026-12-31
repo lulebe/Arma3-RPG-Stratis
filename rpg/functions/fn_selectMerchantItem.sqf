@@ -50,9 +50,9 @@ if (!_unlocked && !_canPay) then {
     _lines append [text format ["You need %1 CR more.", (_effectivePrice - _balance) toFixed 0], lineBreak];
 };
 if (_kind isEqualTo "weapon" && {_categoryId isNotEqualTo "gear_attachments"}) then {
-    private _skill = [_className] call RPG_fnc_getWeaponSkill;
-    if (_skill isNotEqualTo "" && {([_skill] call RPG_fnc_getSkillRank) < 1}) then {
-        _lines append [text format ["Needs %1 training.", RPG_skillNames getOrDefault [_skill, _skill]], lineBreak];
+    ([_className] call RPG_fnc_getWeaponSkill) params ["_skill", "_requiredRank"];
+    if (([_skill] call RPG_fnc_getSkillRank) < _requiredRank) then {
+        _lines append [text format ["Needs %1 rank %2.", RPG_skillNames getOrDefault [_skill, _skill], _requiredRank], lineBreak];
     };
 };
 _lines pushBack text "Once unlocked, it is free at the terminals of your homes.";

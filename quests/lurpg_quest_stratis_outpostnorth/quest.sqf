@@ -52,12 +52,12 @@ private _objectIDs = [];
 
 private _item402 = objNull;
 if (_layer437) then {
-	_item402 = createVehicle ["Land_Campfire_F",[1959.69,2991.52,0],[],0,"CAN_COLLIDE"];
+	_item402 = createVehicle ["Land_Campfire_F",[1959.69,2991.53,0],[],0,"CAN_COLLIDE"];
 	_this = _item402;
 	_objects pushback _this;
 	_objectIDs pushback 402;
-	_this setPosWorld [1959.69,2991.53,2.96421];
-	_this setVectorDirAndUp [[0.279325,-0.960039,0.0174083],[0.0149939,0.0224888,0.999635]];
+	_this setPosWorld [1959.69,2991.53,2.9647];
+	_this setVectorDirAndUp [[0.279328,-0.960038,0.0174127],[0.014992,0.0224929,0.999635]];
 	[_this, 0] remoteExec ['setFeatureType', 0, _this];
 	;
 };
@@ -69,7 +69,7 @@ if (_layer437) then {
 	_objects pushback _this;
 	_objectIDs pushback 403;
 	_this setPosWorld [1955.86,2987.74,3.53216];
-	_this setVectorDirAndUp [[-0.69803,-0.715274,-0.0337215],[-0.0149978,-0.0324784,0.99936]];
+	_this setVectorDirAndUp [[-0.69803,-0.715274,-0.0337214],[-0.0149978,-0.0324783,0.99936]];
 	[_this, 0] remoteExec ['setFeatureType', 0, _this];
 	;
 };
@@ -81,7 +81,7 @@ if (_layer437) then {
 	_objects pushback _this;
 	_objectIDs pushback 404;
 	_this setPosWorld [1959.03,2985.8,3.33234];
-	_this setVectorDirAndUp [[-0.250878,-0.967305,-0.0371564],[0.0349792,-0.0474177,0.998263]];
+	_this setVectorDirAndUp [[-0.250878,-0.967305,-0.0371561],[0.0349792,-0.0474173,0.998263]];
 	[_this, 0] remoteExec ['setFeatureType', 0, _this];
 	;
 };
@@ -93,55 +93,55 @@ if (_layer437) then {
 	_objects pushback _this;
 	_objectIDs pushback 405;
 	_this setPosWorld [1960.87,2996.61,2.88127];
-	_this setVectorDirAndUp [[0.668399,-0.743651,-0.0150388],[0.022494,0,0.999747]];
+	_this setVectorDirAndUp [[0.668399,-0.743651,-0.0150386],[0.0224937,0,0.999747]];
 	[_this, 0] remoteExec ['setFeatureType', 0, _this];
 	;
 };
 
 private _item406 = objNull;
 if (_layer437) then {
-	_item406 = createVehicle ["Land_WoodenLog_F",[1958.42,2992.98,0],[],0,"CAN_COLLIDE"];
+	_item406 = createVehicle ["Land_WoodenLog_F",[1958.42,2992.99,-0.000255823],[],0,"CAN_COLLIDE"];
 	_this = _item406;
 	_objects pushback _this;
 	_objectIDs pushback 406;
 	_this setPosWorld [1958.42,2993,3.00428];
-	_this setVectorDirAndUp [[-0.560725,-0.827789,0.0187564],[0.0149978,0.0124949,0.999809]];
+	_this setVectorDirAndUp [[-0.560725,-0.827789,0.0187563],[0.0149977,0.0124949,0.999809]];
 	[_this, 0] remoteExec ['setFeatureType', 0, _this];
 	;
 };
 
 private _item407 = objNull;
 if (_layer437) then {
-	_item407 = createVehicle ["Land_Axe_F",[1960.33,2995.87,0],[],0,"CAN_COLLIDE"];
+	_item407 = createVehicle ["Land_Axe_F",[1960.33,2995.86,-0.00015831],[],0,"CAN_COLLIDE"];
 	_this = _item407;
 	_objects pushback _this;
 	_objectIDs pushback 407;
 	_this setPosWorld [1960.33,2995.87,2.66296];
-	_this setVectorDirAndUp [[0.420325,0.906805,-0.0321293],[0.022494,0.0249849,0.999435]];
+	_this setVectorDirAndUp [[0.420325,0.906805,-0.0321292],[0.0224937,0.0249849,0.999435]];
 	[_this, 0] remoteExec ['setFeatureType', 0, _this];
 	;
 };
 
 private _item409 = objNull;
 if (_layer437) then {
-	_item409 = createVehicle ["Land_CanisterFuel_F",[1959.63,2996.7,0],[],0,"CAN_COLLIDE"];
+	_item409 = createVehicle ["Land_CanisterFuel_F",[1959.58,2996.69,-0.00324297],[],0,"CAN_COLLIDE"];
 	_this = _item409;
 	_objects pushback _this;
 	_objectIDs pushback 409;
 	_this setPosWorld [1959.6,2996.69,2.94171];
-	_this setVectorDirAndUp [[0.127399,-0.991802,-0.0098734],[0.0772681,0,0.99701]];
+	_this setVectorDirAndUp [[0.127399,-0.991802,-0.00987339],[0.0772681,0,0.99701]];
 	[_this, 0] remoteExec ['setFeatureType', 0, _this];
 	;
 };
 
 private _item414 = objNull;
 if (_layer437) then {
-	_item414 = createVehicle ["Land_TinContainer_F",[1958.42,2992.47,0],[],0,"CAN_COLLIDE"];
+	_item414 = createVehicle ["Land_TinContainer_F",[1958.42,2992.47,-9.67979e-05],[],0,"CAN_COLLIDE"];
 	_this = _item414;
 	_objects pushback _this;
 	_objectIDs pushback 414;
 	_this setPosWorld [1958.42,2992.47,2.84712];
-	_this setVectorDirAndUp [[0.243998,0.969647,-0.0157781],[0.0149978,0.0124949,0.999809]];
+	_this setVectorDirAndUp [[0.243998,0.969647,-0.0157781],[0.0149977,0.0124949,0.999809]];
 	[_this, 0] remoteExec ['setFeatureType', 0, _this];
 	;
 };
@@ -160,24 +160,24 @@ if (_layer437) then {
 
 private _item418 = objNull;
 if (_layer437) then {
-	_item418 = createVehicle ["Land_Camping_Light_F",[1958.41,2993.08,0],[],0,"CAN_COLLIDE"];
+	_item418 = createVehicle ["Land_Camping_Light_F",[1958.41,2993.08,-0.000116587],[],0,"CAN_COLLIDE"];
 	_this = _item418;
 	_objects pushback _this;
 	_objectIDs pushback 418;
 	_this setPosWorld [1958.41,2993.09,2.85888];
-	_this setVectorDirAndUp [[-0.547149,-0.836827,0.0186657],[0.0149978,0.0124949,0.999809]];
+	_this setVectorDirAndUp [[-0.547149,-0.836827,0.0186656],[0.0149977,0.0124949,0.999809]];
 	[_this, 0] remoteExec ['setFeatureType', 0, _this];
 	;
 };
 
 private _item423 = objNull;
 if (_layer437) then {
-	_item423 = createVehicle ["Land_Basket_F",[1953.24,2992.73,0],[],0,"CAN_COLLIDE"];
+	_item423 = createVehicle ["Land_Basket_F",[1953.26,2992.74,-0.000887871],[],0,"CAN_COLLIDE"];
 	_this = _item423;
 	_objects pushback _this;
 	_objectIDs pushback 423;
 	_this setPosWorld [1953.25,2992.72,3.12778];
-	_this setVectorDirAndUp [[-0.877995,0.478516,0.0121255],[-0.0174959,-0.0573961,0.998198]];
+	_this setVectorDirAndUp [[-0.877995,0.478516,0.0121254],[-0.0174959,-0.0573959,0.998198]];
 	[_this, 0] remoteExec ['setFeatureType', 0, _this];
 	;
 };
@@ -196,57 +196,58 @@ if (_layer437) then {
 
 private _item428 = objNull;
 if (_layer437) then {
-	_item428 = createVehicle ["Land_Canteen_F",[1954.69,2992.18,0.00746536],[],0,"CAN_COLLIDE"];
+	_item428 = createVehicle ["Land_Canteen_F",[1954.7,2992.18,0.00724077],[],0,"CAN_COLLIDE"];
 	_this = _item428;
 	_objects pushback _this;
 	_objectIDs pushback 428;
 	_this setPosWorld [1954.69,2992.17,2.91484];
-	_this setVectorDirAndUp [[0.436443,-0.898654,-0.0440226],[-0.0174959,-0.0573961,0.998198]];
+	_this setVectorDirAndUp [[0.436443,-0.898654,-0.0440225],[-0.0174959,-0.0573959,0.998198]];
 	[_this, 0] remoteExec ['setFeatureType', 0, _this];
 	;
 };
 
 private _item430 = objNull;
 if (_layer437) then {
-	_item430 = createVehicle ["Land_WoodenBox_F",[1962.11,2991.47,0],[],0,"CAN_COLLIDE"];
+	_item430 = createVehicle ["Land_WoodenBox_F",[1962.11,2991.47,0.000680447],[],0,"CAN_COLLIDE"];
 	_this = _item430;
 	_objects pushback _this;
 	_objectIDs pushback 430;
 	_this setPosWorld [1962.12,2991.47,2.73894];
-	_this setVectorDirAndUp [[-0.999111,0.0388432,0.0163808],[0.0199947,0.0945556,0.995319]];
+	_this setVectorDirAndUp [[-0.999111,0.0388432,0.0163807],[0.0199947,0.0945556,0.995319]];
 	[_this, 0] remoteExec ['setFeatureType', 0, _this];
 	;
 };
 
 private _item439 = objNull;
 if (_layer437) then {
-	_item439 = createVehicle ["Land_BagBunker_Tower_F",[1951.83,2977.77,0],[],0,"CAN_COLLIDE"];
+	_item439 = createVehicle ["Land_BagBunker_Tower_F",[1951.83,2977.77,2.38419e-07],[],0,"CAN_COLLIDE"];
 	_this = _item439;
 	_objects pushback _this;
 	_objectIDs pushback 439;
-	_this setPosWorld [1951.83,2977.77,5.04084];
-	_this setVectorDirAndUp [[-0.764463,0.644667,0],[0,0,1]];
+	_this setPosWorld [1951.83,2977.77,5.04083];
+	_this setVectorDirAndUp [[-0.76446,0.644671,0],[0,0,1]];
 	[_this, 0] remoteExec ['setFeatureType', 0, _this];
+	_this enableSimulation false;
+	;
 	;
 };
 
 private _item9 = objNull;
 if (_layer437) then {
-	_item9 = _item8 createUnit ["O_Soldier_TL_F",[1961.41,3016.99,0],[],0,"CAN_COLLIDE"];
+	_item9 = _item8 createUnit ["O_Soldier_TL_F",[1961.41,3016.99,-4.76837e-07],[],0,"CAN_COLLIDE"];
 	_item8 selectLeader _item9;
 	_this = _item9;
 	_objects pushback _this;
 	_objectIDs pushback 9;
-	_this setPosWorld [1961.41,3017.04,5.52104];
+	_this setPosWorld [1961.41,3017.04,5.52121];
 	_this setVectorDirAndUp [[-0.973734,0.227688,0],[0,0,1]];
-	selectPlayer _this;
 	_this setRank "SERGEANT";
 	[_this, 0] remoteExec ['setFeatureType', 0, _this];
 	if (!is3DEN && !isMultiplayer) then {_this setVariable ['ENH_SPR_Tickets', 0]};
 	_this setname "Idris Zakhilwal";;
 	_this setface "PersianHead_A3_02";;
-	_this setspeaker "male03per";;
-	_this setpitch 0.988856;;
+	_this setspeaker "Male03PER";;
+	_this setpitch 0.99;;
 	if (0.5 != 0.5) then {[_this, ['aimingShake', 0.5]] remoteExec ['setSkill', _this]};
 	if (0.5 != 0.5) then {[_this, ['aimingSpeed', 0.5]] remoteExec ['setSkill', _this]};
 	if (0.5 != 0.5) then {[_this, ['aimingAccuracy', 0.5]] remoteExec ['setSkill', _this]};
@@ -270,7 +271,7 @@ if (_layer437) then {
 
 private _item10 = objNull;
 if (_layer437) then {
-	_item10 = _item8 createUnit ["O_Soldier_AR_F",[1967.42,3020.72,0],[],0,"CAN_COLLIDE"];
+	_item10 = _item8 createUnit ["O_Soldier_AR_F",[1967.42,3020.72,4.76837e-07],[],0,"CAN_COLLIDE"];
 	_this = _item10;
 	_objects pushback _this;
 	_objectIDs pushback 10;
@@ -307,7 +308,7 @@ if (_layer437) then {
 
 private _item11 = objNull;
 if (_layer437) then {
-	_item11 = _item8 createUnit ["O_Soldier_GL_F",[1965.14,3010.98,0],[],0,"CAN_COLLIDE"];
+	_item11 = _item8 createUnit ["O_Soldier_GL_F",[1965.14,3010.98,-2.38419e-07],[],0,"CAN_COLLIDE"];
 	_this = _item11;
 	_objects pushback _this;
 	_objectIDs pushback 11;
@@ -377,23 +378,23 @@ if (_layer437) then {
 	;
 };
 
-private _item18 = objNull;
+private _item450 = objNull;
 if (_layer437) then {
-	_item18 = _item17 createUnit ["O_SoldierU_GL_F",[1945.96,2970.64,0],[],0,"CAN_COLLIDE"];
-	_item17 selectLeader _item18;
-	_this = _item18;
+	_item450 = _item17 createUnit ["O_Soldier_GL_F",[1945.96,2970.64,0],[],0,"CAN_COLLIDE"];
+	_item17 selectLeader _item450;
+	_this = _item450;
 	_objects pushback _this;
-	_objectIDs pushback 18;
-	_this setPosWorld [1945.96,2970.69,2.72355];
-	_this setVectorDirAndUp [[0.773176,-0.634191,0],[0,0,1]];
+	_objectIDs pushback 450;
+	_this setPosWorld [1945.96,2970.69,2.72358];
+	_this setVectorDirAndUp [[0.773177,-0.634191,0],[0,0,1]];
 	_this setSkill 0.45;
 	_this setRank "CORPORAL";
 	[_this, 0] remoteExec ['setFeatureType', 0, _this];
 	if (!is3DEN && !isMultiplayer) then {_this setVariable ['ENH_SPR_Tickets', 0]};
-	_this setname "Abdul-Aziz Ratebzad";;
-	_this setface "PersianHead_A3_02";;
+	_this setname "Adil Habibzai";;
+	_this setface "PersianHead_A3_03";;
 	_this setspeaker "Male02PER";;
-	_this setpitch 0.966907;;
+	_this setpitch 0.97;;
 	if (0.5 != 0.5) then {[_this, ['aimingShake', 0.5]] remoteExec ['setSkill', _this]};
 	if (0.5 != 0.5) then {[_this, ['aimingSpeed', 0.5]] remoteExec ['setSkill', _this]};
 	if (0.5 != 0.5) then {[_this, ['aimingAccuracy', 0.5]] remoteExec ['setSkill', _this]};
@@ -415,21 +416,21 @@ if (_layer437) then {
 	;
 };
 
-private _item19 = objNull;
+private _item451 = objNull;
 if (_layer437) then {
-	_item19 = _item17 createUnit ["O_soldierU_F",[1942.42,2967.99,2.38419e-07],[],0,"CAN_COLLIDE"];
-	_this = _item19;
+	_item451 = _item17 createUnit ["O_Soldier_F",[1942.42,2967.99,0],[],0,"CAN_COLLIDE"];
+	_this = _item451;
 	_objects pushback _this;
-	_objectIDs pushback 19;
-	_this setPosWorld [1942.42,2968.04,2.71664];
-	_this setVectorDirAndUp [[0.520814,-0.85367,0],[0,0,1]];
+	_objectIDs pushback 451;
+	_this setPosWorld [1942.42,2968.04,2.71667];
+	_this setVectorDirAndUp [[0.520816,-0.853669,0],[0,0,1]];
 	_this setSkill 0.4;
 	[_this, 0] remoteExec ['setFeatureType', 0, _this];
 	if (!is3DEN && !isMultiplayer) then {_this setVariable ['ENH_SPR_Tickets', 0]};
-	_this setname "Karim Sabet";;
-	_this setface "PersianHead_A3_01";;
+	_this setname "Sibhatullah Faruqi";;
+	_this setface "PersianHead_A3_02";;
 	_this setspeaker "Male02PER";;
-	_this setpitch 1.00782;;
+	_this setpitch 1.01;;
 	if (0.5 != 0.5) then {[_this, ['aimingShake', 0.5]] remoteExec ['setSkill', _this]};
 	if (0.5 != 0.5) then {[_this, ['aimingSpeed', 0.5]] remoteExec ['setSkill', _this]};
 	if (0.5 != 0.5) then {[_this, ['aimingAccuracy', 0.5]] remoteExec ['setSkill', _this]};
@@ -636,7 +637,7 @@ private _logicIDs = [];
 
 ///////////////////////////////////////////////////////////////////////////////////////////
 // Layers
-if (_layer437) then {missionNamespace setVariable ["RPG_quest_lurpg_quest_stratis_outpostnorth_main",[[_item402,_item403,_item404,_item405,_item406,_item407,_item409,_item414,_item417,_item418,_item423,_item424,_item428,_item430,_item439,_item9,_item10,_item11,_item12,_item18,_item19,_item440],[]]];};
+if (_layer437) then {missionNamespace setVariable ["RPG_quest_lurpg_quest_stratis_outpostnorth_main",[[_item402,_item403,_item404,_item405,_item406,_item407,_item409,_item414,_item417,_item418,_item423,_item424,_item428,_item430,_item439,_item9,_item10,_item11,_item12,_item451,_item450,_item440],[]]];};
 if (_layer0) then {missionNamespace setVariable ["RPG_quest_lurpg_quest_stratis_outpostnorth_bootstrap",[[_item1],[]]];};
 
 
@@ -655,6 +656,14 @@ if (_layer0) then {missionNamespace setVariable ["RPG_quest_lurpg_quest_stratis_
 ///////////////////////////////////////////////////////////////////////////////////////////
 // Inits (executed only once all entities exist; isNil used to ensure non-scheduled environment)
 isNil {
+	if !(isnull _item402) then {
+		this = _item402;
+		this inflame true;
+	};
+	if !(isnull _item439) then {
+		this = _item439;
+		this setVariable ["RPG_keepAfterQuest", true];
+	};
 };
 
 

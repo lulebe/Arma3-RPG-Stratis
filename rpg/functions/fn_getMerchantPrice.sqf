@@ -1,33 +1,17 @@
-// Server/client: applies civilian-goodwill pricing to a merchant base price.
-params [["_merchant", objNull], ["_basePrice", 0]];
+// Server/client: price of a merchant's item for one player, from its base price. Civilian merchants follow
+// civilian reputation; the Negotiator skill lowers the price at every merchant.
+// Server code passes the character ID of the buyer; without it the player at this machine is meant.
+params [["_merchant", objNull], ["_basePrice", 0], ["_characterId", ""]];
 
 if (isNull _merchant || {_basePrice <= 0}) exitWith {_basePrice};
-if (!(_merchant getVariable ["RPG_merchantCivilian", false])) exitWith {_basePrice};
 
-private _reputation = 0;
-if (isServer) then {
-    _reputation = if (!isNil "RPG_factionReputation") then {
-        RPG_factionReputation getOrDefault ["civilians", 0]
-    } else {
-        0
-    };
-} else {
-    _reputation = if (!isNil "RPG_clientFactionReputation") then {
-        RPG_clientFactionReputation getOrDefault ["civilians", 0]
-    } else {
-        0
-    };
+private _multiplier = 1;
+if (_merchant getVariable ["RPG_merchantCivilian", false]) then {
+    private _reputations = if (isServer) then {RPG_factionReputation} else {RPG_clientFactionReputation};
+    private _reputation = ((_reputations getOrDefault ["civilians", 0]) max -100) min 100;
+    _multiplier = 1 - ((_reputation / 100) * RPG_civilianMerchantDiscountMax);
 };
-if (!(_reputation isEqualType 0)) then {_reputation = 0};
-_reputation = (_reputation max -100) min 100;
-
-private _maxDiscount = if (!isNil "RPG_civilianMerchantDiscountMax") then {
-    RPG_civilianMerchantDiscountMax
-} else {
-    0.25
+if ((["negotiator", _characterId] call RPG_fnc_getSkillRank) >= 1) then {
+    _multiplier = _multiplier * (1 - RPG_negotiatorMerchantDiscount);
 };
-if (!(_maxDiscount isEqualType 0)) then {_maxDiscount = 0.25};
-
-private _multiplier = 1 - ((_reputation / 100) * _maxDiscount);
-private _price = round (_basePrice * _multiplier);
-(_price max 1)
+(round (_basePrice * _multiplier)) max 1

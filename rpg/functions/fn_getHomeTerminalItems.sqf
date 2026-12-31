@@ -37,8 +37,15 @@ if (_type isEqualTo "ammo") exitWith {
                 private _count = {_x isEqualTo toLower _className} count _carried;
                 private _fits = player canAdd _className;
                 private _details = format ["%1 CR each<br/>You carry %2", _price, _count];
-                if (_categoryId isEqualTo "explosives" && {(["explosives"] call RPG_fnc_getSkillRank) < 1}) then {
-                    _details = _details + format ["<br/>Needs %1 training", RPG_skillNames get "explosives"];
+                private _ammoConfig = configFile >> "CfgAmmo" >> getText (_config >> "ammo");
+                private _requiredRank = switch (_categoryId) do {
+                    // Smoke and chemlights need no training.
+                    case "grenades": {[0, 1] select (getNumber (_ammoConfig >> "explosive") > 0 && {getNumber (_ammoConfig >> "indirectHit") > 0})};
+                    case "explosives": {2};
+                    default {0};
+                };
+                if ((["explosives"] call RPG_fnc_getSkillRank) < _requiredRank) then {
+                    _details = _details + format ["<br/>Needs %1 rank %2", RPG_skillNames get "explosives", _requiredRank];
                 };
                 if (!_fits) then {_details = _details + "<br/>No room in your inventory"};
                 _items pushBack [
@@ -104,9 +111,9 @@ private _catalogType = ["gear", "vehicle"] select (_type isEqualTo "vehicles");
                         };
                     };
                     if (_kind isEqualTo "weapon" && {_categoryId isNotEqualTo "gear_attachments"}) then {
-                        private _skill = [_className] call RPG_fnc_getWeaponSkill;
-                        if (_skill isNotEqualTo "" && {([_skill] call RPG_fnc_getSkillRank) < 1}) then {
-                            _details = _details + format ["<br/>Needs %1 training", RPG_skillNames getOrDefault [_skill, _skill]];
+                        ([_className] call RPG_fnc_getWeaponSkill) params ["_skill", "_requiredRank"];
+                        if (([_skill] call RPG_fnc_getSkillRank) < _requiredRank) then {
+                            _details = _details + format ["<br/>Needs %1 rank %2", RPG_skillNames getOrDefault [_skill, _skill], _requiredRank];
                         };
                     };
                     _items pushBack [

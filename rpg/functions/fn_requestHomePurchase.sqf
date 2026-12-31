@@ -17,7 +17,7 @@ if (_characterId isEqualTo "") exitWith {
     [false, "Character is not initialized."] remoteExecCall ["RPG_fnc_homePurchaseResult", _player];
 };
 
-private _price = _record select 3;
+private _price = [_record select 3, _characterId] call RPG_fnc_getHomePrice;
 private _character = RPG_characterStates getOrDefault [_characterId, [] call RPG_fnc_characterRecordNew];
 private _balance = [_character, "money", 0] call RPG_fnc_characterRecordGet;
 if (_balance < _price) exitWith {

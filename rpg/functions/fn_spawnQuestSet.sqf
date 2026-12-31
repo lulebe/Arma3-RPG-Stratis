@@ -3,7 +3,8 @@
 // ("world": true) also spawn without an active quest, see RPG_fnc_updateWorldSets.
 //   [_questId, "reinforcements"] call RPG_fnc_spawnQuestSet
 // Does nothing when the set already exists. Returns [success, message].
-params [["_questId", ""], ["_spawnSetId", ""]];
+// The third argument is internal: RPG_fnc_restoreKeptObjects spawns sets of quests that have ended.
+params [["_questId", ""], ["_spawnSetId", ""], ["_isRestore", false]];
 
 if (!isServer) exitWith {
     [false, "Spawn sets can only run on the server."]
@@ -33,7 +34,7 @@ if (_spawnSetIndex < 0) exitWith {
 private _spawnSet = _spawnSets select _spawnSetIndex;
 private _isWorldSet = (_spawnSet param [3, []]) isNotEqualTo [];
 private _questStatus = RPG_questStates getOrDefault [_questId, "available"];
-if (_questStatus isNotEqualTo "active" && {!_isWorldSet || {_questStatus isEqualTo "completed"}}) exitWith {
+if (!_isRestore && {_questStatus isNotEqualTo "active"} && {!_isWorldSet || {_questStatus isEqualTo "completed"}}) exitWith {
     diag_log format ["[RPG] Cannot spawn set '%1': quest '%2' is not active.", _spawnSetId, _questId];
     [false, format ["Quest '%1' is not active.", _questId]]
 };
@@ -55,6 +56,14 @@ if (!_isCleared) then {RPG_questSpawnSetStates set [_stateKey, "spawned"]};
 private _triggerNames = (_spawnSets apply {_x select 2}) select {!(_x in ["", "manual"])};
 private _triggers = _triggerNames apply {missionNamespace getVariable [_x, objNull]};
 
+// Objects kept from an earlier visit are about to be created again. Lost ones are not, so they stay.
+private _losses = RPG_worldSetLosses getOrDefault [_stateKey, []];
+{
+    _x params ["_objectId", "_object"];
+    if (!isNull _object && {!(_objectId in _losses)}) then {deleteVehicle _object};
+} forEach (RPG_keptQuestObjects getOrDefault [_stateKey, []]);
+RPG_keptQuestObjects deleteAt _stateKey;
+
 private _export = compile (preprocessFileLineNumbers (_definition select 7));
 private _exportResult = [_layerWhitelist, [], [0, 0, 0], 0, []] call _export;
 if (_exportResult isEqualType [] && {count _exportResult > 0}) then {
@@ -63,8 +72,8 @@ if (_exportResult isEqualType [] && {count _exportResult > 0}) then {
     RPG_runtimeQuestAssets set [_stateKey, (_exportResult select 0) + [_objectIds]];
 
     // Leave out what the players already killed, destroyed or took on an earlier visit.
-    private _losses = RPG_worldSetLosses getOrDefault [_stateKey, []];
     private _enemies = [];
+    private _keptObjects = [];
     {
         if (!isNull _x) then {
             private _isEnemy = _x isKindOf "CAManBase" && {((side group _x) getFriend independent) < 0.6};
@@ -73,6 +82,9 @@ if (_exportResult isEqualType [] && {count _exportResult > 0}) then {
             } else {
                 if (_isEnemy) then {_enemies pushBack _x};
                 if (_isWorldSet) then {_x setVariable ["RPG_worldPosition", getPosWorld _x]};
+                if (_x getVariable ["RPG_keepAfterQuest", false] && {!(_x isKindOf "CAManBase")}) then {
+                    _keptObjects pushBack [_objectIds param [_forEachIndex, -1], _x];
+                };
             };
         };
     } forEach _objects;
@@ -83,6 +95,7 @@ if (_exportResult isEqualType [] && {count _exportResult > 0}) then {
         };
     } forEach _objects;
     RPG_questSetEnemies set [_stateKey, _enemies];
+    if (_keptObjects isNotEqualTo []) then {RPG_keptQuestObjects set [_stateKey, _keptObjects]};
 };
 {
     if (_x isEqualType objNull && {!isNull _x}) then {

@@ -10,11 +10,12 @@ RPG_skillDefinitions = [
     ["stamina", 5],
     ["strength", 5],
     ["medical", 3],
-    ["rifles", 1],
-    ["machineGuns", 1],
-    ["sniperRifles", 1],
-    ["launchers", 1],
-    ["explosives", 1]
+    ["weapons", 3],
+    ["explosives", 3],
+    ["airStrike", 3],
+    ["supplyDrop", 3],
+    ["scavenger", 3],
+    ["negotiator", 3]
 ];
 // Skill names shown to the players. Records: [skillId, name].
 RPG_skillNames = createHashMapFromArray [
@@ -24,11 +25,21 @@ RPG_skillNames = createHashMapFromArray [
     ["stamina", "Endurance"],
     ["strength", "Strength"],
     ["medical", "Medic"],
-    ["rifles", "Rifles"],
-    ["machineGuns", "Machine Gunner"],
-    ["sniperRifles", "Marksman"],
-    ["launchers", "Heavy Weapons"],
-    ["explosives", "Demolitions"]
+    ["weapons", "Weapons"],
+    ["explosives", "Explosives"],
+    ["airStrike", "Air Strike"],
+    ["supplyDrop", "Supply Drop"],
+    ["scavenger", "Scavenger"],
+    ["negotiator", "Negotiator"]
+];
+// What each rank teaches, shown in the teacher's list. Only for skills whose ranks unlock different things.
+// Records: [skillId, [rank 1, rank 2, ...]].
+RPG_skillRankNames = createHashMapFromArray [
+    ["weapons", ["rifles", "machine guns", "sniper rifles"]],
+    ["explosives", ["grenades", "charges", "launchers"]],
+    ["supplyDrop", ["medical kits and magazines", "rockets and explosives", "vehicles"]],
+    ["scavenger", ["money", "ammunition", "weapon unlocks"]],
+    ["negotiator", ["merchants", "errands", "homes and goodwill"]]
 ];
 // Pictures of the skills in the Campaign Hub. A skill that is not listed gets a star.
 // Records: [skillId, picture file].
@@ -39,11 +50,12 @@ RPG_skillIcons = createHashMapFromArray [
     ["stamina", "rpg\ui\images\skill_stamina_ca.paa"],
     ["strength", "rpg\ui\images\skill_strength_ca.paa"],
     ["medical", "rpg\ui\images\skill_medical_ca.paa"],
-    ["rifles", "rpg\ui\images\skill_rifles_ca.paa"],
-    ["machineGuns", "rpg\ui\images\skill_machineGuns_ca.paa"],
-    ["sniperRifles", "rpg\ui\images\skill_sniperRifles_ca.paa"],
-    ["launchers", "rpg\ui\images\skill_launchers_ca.paa"],
-    ["explosives", "rpg\ui\images\skill_explosives_ca.paa"]
+    ["weapons", "rpg\ui\images\skill_rifles_ca.paa"],
+    ["explosives", "rpg\ui\images\skill_explosives_ca.paa"],
+    ["airStrike", "\a3\ui_f\data\gui\cfg\communicationmenu\cas_ca.paa"],
+    ["supplyDrop", "\a3\ui_f\data\gui\cfg\communicationmenu\supplydrop_ca.paa"],
+    ["scavenger", "\a3\ui_f\data\igui\cfg\holdactions\holdaction_search_ca.paa"],
+    ["negotiator", "rpg\ui\images\page_money_ca.paa"]
 ];
 
 // Price of every skill rank that is not listed in RPG_skillCosts: [skillPoints, money].

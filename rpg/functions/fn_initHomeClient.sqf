@@ -50,7 +50,7 @@ if (isNil "RPG_homeDraw3DStarted") then {
             private _price = _record select 3;
             if ((_position distance2D player) <= RPG_homeDrawDistance) then {
                 private _owned = RPG_clientOwnedHomes getOrDefault [_id, false];
-                private _text = if (_owned) then {_name} else {format ["%1: %2 CR", _name, _price]};
+                private _text = if (_owned) then {_name} else {format ["%1: %2 CR", _name, [_price] call RPG_fnc_getHomePrice]};
                 private _color = if (_owned) then {RPG_homeOwnedSphereColor} else {RPG_homeSphereColor};
                 private _labelPosition = [_position select 0, _position select 1, (_position select 2) + 8];
                 drawIcon3D [

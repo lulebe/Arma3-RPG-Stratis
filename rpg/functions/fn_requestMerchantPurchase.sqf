@@ -41,7 +41,7 @@ if (_itemId in _unlocks) exitWith {
 };
 private _character = RPG_characterStates getOrDefault [_characterId, [] call RPG_fnc_characterRecordNew];
 private _balance = [_character, "money", 0] call RPG_fnc_characterRecordGet;
-private _effectivePrice = [_merchant, _price] call RPG_fnc_getMerchantPrice;
+private _effectivePrice = [_merchant, _price, _characterId] call RPG_fnc_getMerchantPrice;
 if (_balance < _effectivePrice) exitWith {
     [false, "Not enough money."] remoteExecCall ["RPG_fnc_merchantPurchaseResult", _player];
 };

@@ -3,6 +3,9 @@ respawn = 3;
 respawnDelay = 5;
 respawnOnStart = -1;
 
+// Debug console in the pause menu outside the editor: single player, host and logged-in admin only.
+enableDebugConsole = 1;
+
 class RPG_RscText
 {
     access = 0;
@@ -218,6 +221,7 @@ class CfgFunctions
             class endHunt {};
             class reportAttack {};
             class removeWorldSet {};
+            class restoreKeptObjects {};
             class isQuestSetCleared {};
             class pauseQuestTriggers {};
             class waitForQuestSet {};
@@ -291,6 +295,22 @@ class CfgFunctions
             class enforceSeatAccess {};
             class enforceDroneAccess {};
             class initSkillSystem {};
+            class initSkillKeys {};
+            class prepareSkillCall {};
+            class callAirStrike {};
+            class launchAirStrike {};
+            class callSupplyDrop {};
+            class orderSupplyDrop {};
+            class launchSupplyDrop {};
+            class fillSupplyCrate {};
+            class getWeaponMagazine {};
+            class markSearchableBody {};
+            class findSearchableBody {};
+            class addSearchAction {};
+            class requestBodySearch {};
+            class bodySearchResult {};
+            class scavengeAmmo {};
+            class getQuestMoney {};
             class registerSkillTeacher {};
             class skillPurchaseResult {};
             class registerMerchant {};
@@ -325,6 +345,8 @@ class CfgFunctions
             class getAmmoPrice {};
             class requestHomeAmmo {};
             class requestHomeVehicle {};
+            class createUnlockedVehicle {};
+            class getHomePrice {};
             class sleepAtHome {};
             class showSleepScreen {};
             class pickWeather {};
@@ -365,7 +387,8 @@ class CfgFunctions
             class requestInteraction {};
             class useInteraction {};
             class triggerInteraction {};
-            class chooseInteraction {};
+            class openOptionMenu {};
+            class chooseOption {};
             class addDialogueTopic {};
             class removeDialogueTopic {};
             class startDialogue {};
@@ -450,6 +473,22 @@ class CfgRemoteExec
             allowedTargets = 1;
         };
         class RPG_fnc_skillPurchaseResult
+        {
+            allowedTargets = 1;
+        };
+        class RPG_fnc_launchAirStrike
+        {
+            allowedTargets = 2;
+        };
+        class RPG_fnc_launchSupplyDrop
+        {
+            allowedTargets = 2;
+        };
+        class RPG_fnc_requestBodySearch
+        {
+            allowedTargets = 2;
+        };
+        class RPG_fnc_bodySearchResult
         {
             allowedTargets = 1;
         };

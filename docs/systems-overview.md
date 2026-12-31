@@ -21,7 +21,7 @@ for campaign state, money, rewards, or quest completion.
 ### Campaign persistence and joining
 
 - Server state is saved to `missionProfileNamespace` as a versioned snapshot
-  (`RPG_stateSchemaVersion`, currently 8), with a debounced save after changes
+  (`RPG_stateSchemaVersion`, currently 9), with a debounced save after changes
   and a save on mission end.
 - A joining player receives a fresh state snapshot. The quest-start request is
   not queued for JIP; the current state is sent instead.
@@ -75,7 +75,8 @@ dialogue therefore share the same player-facing marker behavior.
 
 The builder creates a registry from each quest manifest. Runtime spawn sets are
 executed on the server and tracked by quest and set ID. Failed and completed quests
-clean up their tracked objects, groups, triggers, logics, and markers. A failed
+clean up their tracked objects, groups, triggers, logics, and markers, except
+[kept objects](quest-authoring.md#kept-objects). A failed
 quest also clears its checkpoint and cannot be restarted (reload a savegame).
 
 World layers (spawn sets with `"world": true`) exist without an active quest. One server loop
@@ -86,6 +87,11 @@ that starts later takes over what is already there. `completeOnClear` quests com
 loop, also without having been accepted. Killed units and taken vehicles are remembered per layer
 in `RPG_worldSetLosses`, which is not part of the campaign save. See "World layers" in
 `quest-authoring.md`.
+
+Objects with `RPG_keepAfterQuest` in their init field stay when their layer is removed. `RPG_fnc_spawnQuestSet`
+records them in `RPG_keptQuestObjects`, `RPG_fnc_cleanupQuest` skips them, and the campaign save stores their
+Eden IDs. At a mission start `RPG_fnc_restoreKeptObjects` spawns their layers and removes the rest at once.
+When a layer spawns again, its new objects replace the kept ones. See "Kept objects" in `quest-authoring.md`.
 
 The same loop turns on Arma's dynamic simulation for every AI group
 (`RPG_fnc_updateDynamicSimulation`), so groups far from all players are frozen. Aircraft, drones and
@@ -152,15 +158,20 @@ rank 2 gates turret/gunner/commander seats, and rank 3 in either line grants veh
 through Arma's engineer trait. Endurance reduces fatigue gained by 10% per rank;
 Strength reduces damage taken by 5% and increases health regeneration by 5% per rank,
 and extends the downed time.
-Rifle, machine gun, sniper, launcher, and explosive categories are enforced on
-the local player, including when firing from a passenger seat. Unauthorized vehicle
+Weapons ranks 1-3 permit rifles, machine guns and sniper rifles. Explosives ranks 1-3 permit
+grenades, charges and mines, and launchers. Both are enforced on the local player, including when firing from a passenger seat. Unauthorized vehicle
 seats are exited immediately; switching to one inside the vehicle returns the player
 to a passenger seat. Parachutes, passenger seats, pistols and submachine guns need no
-skill. Static weapons need Machine Gunner or Heavy Weapons instead of Driving, and
-underbarrel grenades need Demolitions. Drones ranks 1-3 permit small backpack drones,
+skill. Static weapons need Weapons rank 2 (machine guns) or Explosives rank 3 (mortars, missile
+launchers) instead of Driving, and underbarrel grenades need Explosives rank 1. Drones ranks 1-3 permit small backpack drones,
 ground drones and large aerial drones; others are disconnected. Restricted
 weapons are switched away from and denied shots are suppressed. Medical rank
-shortens revive duration.
+shortens revive duration. Air Strike lets the player bomb the spot they look at with a custom
+key: the client finds the target and keeps the cooldown, the server flies a harmless jet over it
+and sets off the charge of the player's rank. Supply Drop works the same way: the client picks the landing
+spot, the server takes the money and steers the parachute. Scavenger lets players search dead enemies for money,
+ammunition and weapon unlocks. Negotiator improves merchant prices, errand pay and home prices for that player.
+See "Skill effects" in `runtime-api.md`.
 
 Weapon category detection uses Arma weapon type and common class-name prefixes;
 mission authors can override nonstandard classes in `RPG_weaponSkillOverrides`.
@@ -227,7 +238,7 @@ with the campaign, like skills and money. Once unlocked, items are free to take 
 homes, with no cost per use.
 
 Civilian merchants change their prices with civilian goodwill (see below). Independent
-faction and military merchants keep base catalog prices.
+faction and military merchants use base catalog prices. The Negotiator skill lowers the prices of all merchants.
 
 ### Civilian goodwill
 
@@ -238,13 +249,13 @@ Campaign Hub shows it after the first change.
 | Event | Change | Setting in `civilians.sqf` |
 | --- | --- | --- |
 | A civilian errand is completed | +5 | `RPG_civilianQuestReputation` |
-| A player kills a civilian, on foot or from a vehicle | -5 | `RPG_civilianReputationPenalty` |
+| A player kills a civilian, on foot or from a vehicle | -5, or -2.5 with Negotiator rank 3 | `RPG_civilianReputationPenalty` |
 
 Quest code can set the value with `RPG_fnc_setFactionReputation`.
 
 Its only effect is on the prices of civilian merchants: up to 25% lower at 100 and up to 25%
-higher at -100 (`RPG_civilianMerchantDiscountMax`). Homes, home ammunition and skill
-training always cost the same. A merchant counts as civilian by the fourth argument of
+higher at -100 (`RPG_civilianMerchantDiscountMax`). It does not change the
+prices of homes, home ammunition and skill training. A merchant counts as civilian by the fourth argument of
 `RPG_fnc_registerMerchant`, or else by its side or class.
 
 A killed unit counts as civilian when it is an ambient civilian or its group is on the civilian
@@ -296,7 +307,7 @@ window. The server does not check the distance again. The
 price is shown in the action label and by a nearby 3D label at 8 m, displayed
 only within `RPG_homeDrawDistance` (100 m).
 
-The buyer pays the whole price, and the home then belongs to the whole campaign: every player can
+The buyer pays the whole price, which is lower with Negotiator rank 3, and the home then belongs to the whole campaign: every player can
 use its terminals and beds. Its sphere turns green and its label shows only the name. Purchase
 state is persisted and synchronized by JIP snapshots. Homes cannot be sold.
 
@@ -341,6 +352,7 @@ There is no general cleanup. Each source of vehicles has its own rule:
 | Vehicle spawn points | by the loop above, when empty, far from players, and destroyed or away from their spot |
 | Home terminals | when the same home spawns another vehicle and they stand on its spot, empty or destroyed; anywhere else they stay |
 | Quest layers | when the quest ends, wherever they are |
+| Quest and world layers, with `RPG_keepAfterQuest` | never, see [Kept objects](quest-authoring.md#kept-objects) |
 | World layers | with the layer, after the players have left; one driven more than 100 m away, without AI crew, stays |
 | Ambient traffic | when stuck, left by the driver, destroyed, or far from all players |
 
@@ -454,7 +466,8 @@ The server keeps a small population of ambient civilians around players
   marker. If they had given an errand that is still active, it fails without a reward.
 - Player-killed civilians reduce the `"civilians"` faction reputation by
   `RPG_civilianReputationPenalty` (default `-5`). The implementation uses one
-  mission-wide `EntityKilled` handler and no per-civilian triggers or polling.
+  mission-wide `EntityKilled` handler, which also marks dead enemies for the Scavenger skill, and no
+  per-civilian triggers or polling.
 
 Markers are generic. `RPG_fnc_addInteractionOption` automatically attaches the
 sphere to every interactable object (NPC, document, prop or vehicle). Removing
@@ -525,7 +538,7 @@ medical function signatures. In brief:
 | Area | Current baseline | Still to decide/build |
 | --- | --- | --- |
 | Quest scope | Global campaign state | Optional character-specific quest type |
-| Cleanup | Failure and completion clean tracked assets; completed, failed and canceled are final | Per-quest cleanup/persistence exceptions |
+| Cleanup | Failure and completion clean tracked assets; completed, failed and canceled are final; objects with `RPG_keepAfterQuest` stay | In-game validation of kept objects |
 | JIP | Full state snapshot, then refreshed state | Load/performance test with many records |
 | Character identity | Stable authored slot ID | Policy for renamed/replaced slots |
 | UI | Campaign Hub, HUD, and dialogue, merchant and home terminal windows | Usability testing |

@@ -41,7 +41,7 @@ class RPG_DialogueMenu
     };
 };
 
-// Same place as the answers of a conversation. RPG_fnc_useInteraction sets the height.
+// Same place as the answers of a conversation. RPG_fnc_openOptionMenu fills it and sets the height.
 class RPG_InteractMenu
 {
     idd = 8460;
@@ -66,7 +66,7 @@ class RPG_InteractMenu
             HUB_BOTTOM_BOX(45.8,36.2,68.4,26);
             sizeEx = HUB_H(4);
             rowHeight = HUB_H(5.2);
-            onLBSelChanged = "_this call RPG_fnc_chooseInteraction;";
+            onLBSelChanged = "_this call RPG_fnc_chooseOption;";
         };
         class CloseButton: RPG_HubCloseButton { idc = 9304; HUB_BOTTOM_BOX(109,44.2,5,5); };
     };

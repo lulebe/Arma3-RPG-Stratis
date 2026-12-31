@@ -61,7 +61,7 @@ switch (_category) do {
         private _definition = RPG_questDefinitions select _definitionIndex;
         [8606, [[_definition select 1] call _makeHeading, _status]] call _setLines;
         private _metadata = [
-            format ["Rewards: %1 XP, %2 CR, +%3 campaign progress", _definition select 5, _definition select 6, _definition select 4]
+            format ["Rewards: %1 XP, %2 CR, +%3 campaign progress", _definition select 5, [_key, _definition select 6] call RPG_fnc_getQuestMoney, _definition select 4]
         ];
         if ((_definition select 3) > 0) then {
             _metadata pushBack format ["Needs campaign progress %1", _definition select 3];
@@ -107,6 +107,14 @@ switch (_category) do {
         (_display displayCtrl 8638) ctrlSetText format ["RANK %1 OF %2", _rank, _maxRank];
         (_display displayCtrl 8651) ctrlSetStructuredText ([_rank, _maxRank] call RPG_fnc_getSkillPips);
 
+        private _keyHint = {
+            params ["_userKey"];
+            if (actionKeys _userKey isEqualTo []) then {
+                format ["Set a key first: Controls, Custom Controls, Use Action %1.", _userKey select [4]]
+            } else {
+                format ["Key: %1.", actionKeysNames _userKey]
+            }
+        };
         private _effect = switch (_key) do {
             case "medical": {"Shortens revive time for you and your teammates."};
             case "driving": {"Rank 1: drive land vehicles. Rank 2: gunner seats. Rank 3: vehicle repairs."};
@@ -114,11 +122,35 @@ switch (_category) do {
             case "drones": {"Rank 1: small backpack drones. Rank 2: ground drones. Rank 3: large aerial drones."};
             case "stamina": {"Each rank reduces fatigue gained while exerting yourself by 10%."};
             case "strength": {"Each rank reduces damage taken by 5%, speeds up health recovery by 5% and gives you more time while downed."};
-            case "rifles": {"Allows equipping and using standard rifles. Submachine guns need no training."};
-            case "machineGuns": {"Allows equipping and using machine guns, including static ones."};
-            case "sniperRifles": {"Allows equipping and using sniper rifles."};
-            case "launchers": {"Allows equipping and using launchers, mortars and static missile launchers."};
-            case "explosives": {"Allows placing explosives, throwing grenades and firing underbarrel grenade launchers."};
+            case "weapons": {"Rank 1: rifles. Rank 2: machine guns, including static ones. Rank 3: sniper rifles. Pistols and submachine guns need no training."};
+            case "explosives": {"Rank 1: grenades and underbarrel grenade launchers. Rank 2: explosive charges and mines. Rank 3: launchers, mortars and static missile launchers."};
+            case "airStrike": {
+                format [
+                    "A jet bombs the spot you look at, up to %1 m away. Each rank makes a bigger blast. %2",
+                    RPG_airStrikeRange,
+                    [RPG_airStrikeKey] call _keyHint
+                ]
+            };
+            case "supplyDrop": {
+                format [
+                    "A crate lands where you look. Rank 1: First Aid Kits and magazines. Rank 2: also rockets, grenades and explosives. Rank 3: or one of your unlocked vehicles, except planes. A crate costs %1 CR, a vehicle %2 CR. %3",
+                    RPG_supplyDropCratePrice, RPG_supplyDropVehiclePrice,
+                    [RPG_supplyDropKey] call _keyHint
+                ]
+            };
+            case "scavenger": {
+                format [
+                    "Search dead enemies. Rank 1: money. Rank 2: also ammunition for your main weapon and pistol. Rank 3: a %1%2 chance to unlock the enemy's weapon at your homes.",
+                    round (RPG_scavengerUnlockChance * 100), "%"
+                ]
+            };
+            case "negotiator": {
+                format [
+                    "Rank 1: merchants charge you %1%4 less. Rank 2: errands pay you %2%4 more. Rank 3: homes cost you %3%4 less, and killing a civilian costs less goodwill.",
+                    round (RPG_negotiatorMerchantDiscount * 100), round (RPG_negotiatorErrandBonus * 100),
+                    round (RPG_negotiatorHomeDiscount * 100), "%"
+                ]
+            };
             default {"No gameplay effect has been assigned yet."};
         };
         private _lines = [_effect, ""];

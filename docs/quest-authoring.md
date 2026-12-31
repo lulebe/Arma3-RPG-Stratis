@@ -119,7 +119,8 @@ Spawn a manual layer from any server code, using the spawn set's `id` (not the l
 
 The quest must be active. Calling it twice is safe; the layer spawns once. When the call
 returns, the Eden variable names of that layer can be used. Spawned layers are recorded in
-the save, come back after loading, and are removed when the quest ends. In an Eden trigger,
+the save, come back after loading, and are removed when the quest ends, except
+[kept objects](#kept-objects). In an Eden trigger,
 put the call in "On Activation" and tick "Server Only".
 
 `steps.sqf` can wait for any layer, whichever way it is spawned:
@@ -154,7 +155,7 @@ code. A condition must also work before the quest has started, so use no variabl
 The Eden trigger itself never spawns a world layer; only the copy does.
 
 - **Spawns** when the trigger activates. Nothing else brings it into the world.
-- **Is removed** when the trigger is no longer active and every player is more than
+- **Is removed**, except [kept objects](#kept-objects), when the trigger is no longer active and every player is more than
   `RPG_worldDespawnMargin` (300 m) outside its area and away from its living enemies, unless
   the quest is active. Whoever was killed stays dead when the layer spawns again; survivors are
   back at their Eden positions. Vehicles that players drove away stay with them.
@@ -189,7 +190,27 @@ already exist when the quest starts. Test the trigger area instead:
 waitUntil {sleep 1; (allPlayers findIf {_x inArea RPG_quest_rescue_contact_area}) >= 0};
 ```
 
-Things that must always be there, such as tents and walls, belong in the main mission.
+Things that must always be there, such as tents and walls, belong in the main mission. Things that should
+appear with the layer and then stay are [kept objects](#kept-objects).
+
+## Kept objects
+
+Objects of a layer disappear with it. To keep one in the world for good, put this in its init field:
+
+```sqf
+this setVariable ["RPG_keepAfterQuest", true];
+```
+
+It works for props, buildings, vehicles and objects with "Simple Object" ticked, in world layers and normal
+layers, but not for people. The object appears when its layer first spawns and then stays, however the quest
+ends. It comes back after loading an Arma savegame and after a new mission start, there as it is in Eden:
+its init field runs again, and damage and movement are forgotten. Destroyed objects do not come back.
+
+With "Simple Object" ticked, check that the line is in the exported `quest.sqf`; if not, untick it. Whether Arma
+savegames restore simple objects is untested.
+
+The campaign save knows the object by its ID in `quest.sqf`. After a new export with different IDs, an object
+that was already kept is missing on the next mission start.
 
 ## Dynamic simulation
 
@@ -585,7 +606,7 @@ spawned trigger sets, which may reset their world state.
 
 Ending a quest with any status cleans up the assets returned
 by the Eden export for every spawn set tracked by the framework, except [world layers](#world-layers),
-which stay until the players have left. A failed quest
+which stay until the players have left, and [kept objects](#kept-objects). A failed quest
 also clears its checkpoint and stays `failed`: it cannot be restarted, players
 reload a savegame instead. A quest that fails to start because of a technical
 error (spawn set or trigger problem) returns to `available`. Server-side quest
@@ -598,7 +619,7 @@ logic may call:
 Cleanup only knows about assets returned and tracked by the exported spawn
 script. Assets created by custom code outside that export need their own cleanup
 logic. Because completion also cleans up, anything a player must keep using after
-the quest (e.g. a reward vehicle) must be created by custom code, not the Eden export.
+the quest (e.g. a reward vehicle) must be a [kept object](#kept-objects) or be created by custom code.
 
 Quest code is trusted executable SQF. Review downloaded packages before
 building; manifest validation is not a security sandbox.

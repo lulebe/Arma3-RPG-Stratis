@@ -33,11 +33,10 @@ if (_requiredRank isEqualTo 0) exitWith {};
 
 private _requiredSkill = if (_vehicle isKindOf "Air") then {"piloting"} else {"driving"};
 if (_vehicle isKindOf "StaticWeapon") then {
-    // Static weapons use the matching weapon skill: machine guns (including grenade machine guns) or heavy weapons.
-    _requiredRank = 1;
-    _requiredSkill = if (
-        _vehicle isKindOf "StaticMGWeapon" || {(toLower typeOf _vehicle) find "gmg" >= 0}
-    ) then {"machineGuns"} else {"launchers"};
+    // Static machine guns and grenade machine guns count as machine guns, everything else as launchers.
+    private _isMachineGun = _vehicle isKindOf "StaticMGWeapon" || {(toLower typeOf _vehicle) find "gmg" >= 0};
+    _requiredSkill = ["explosives", "weapons"] select _isMachineGun;
+    _requiredRank = [3, 2] select _isMachineGun;
 };
 private _message = "";
 if !(missionNamespace getVariable ["RPG_clientStateReceived", false]) then {

@@ -49,7 +49,8 @@ skills only for themselves.
   `gear_backpack`, `gear_utility`
 
 **Skill IDs** ([effects](runtime-api.md#skill-effects)): `driving`, `piloting`, `drones`, `stamina`,
-`strength`, `medical`, `rifles`, `machineGuns`, `sniperRifles`, `launchers`, `explosives`
+`strength`, `medical`, `weapons`, `explosives`,
+`airStrike`, `supplyDrop`, `scavenger`, `negotiator`
 
 ## Homes
 
@@ -117,7 +118,9 @@ setting explains it.
 | --- | --- | --- | --- |
 | Goods and prices | `RPG_merchantCatalog`, `RPG_merchantCategoryDefinitions`, `RPG_civilianMerchantDiscountMax` | [`merchants.sqf`](../rpg/config/merchants.sqf) | [Merchants](runtime-api.md#merchant-npcs-and-equipment-unlocks) |
 | Skill prices | `RPG_skillCostDefault`, `RPG_skillCosts` | [`teachers.sqf`](../rpg/config/teachers.sqf) | [Skill teachers](runtime-api.md#skill-teacher-npcs) |
+| Greetings of merchants and teachers, and who has which voice | `RPG_greetingLines`, `RPG_greetingVoices`, `RPG_greetingVoiceCount` | [`general.sqf`](../rpg/config/general.sqf) | [Dialogue system](runtime-api.md#dialogue-system) |
 | Skill needed for a mod weapon or small drone | `RPG_weaponSkillOverrides`, `RPG_smallDroneClasses` | [`skillEffects.sqf`](../rpg/config/skillEffects.sqf) | [Skill effects](runtime-api.md#skill-effects) |
+| Air strikes, supply drops, searching bodies, better prices | `RPG_airStrike*`, `RPG_supplyDrop*`, `RPG_scavenger*`, `RPG_negotiator*` | [`skillEffects.sqf`](../rpg/config/skillEffects.sqf) | [Skill effects](runtime-api.md#skill-effects) |
 | Time a notice stays on screen | `RPG_noticeSeconds` | [`general.sqf`](../rpg/config/general.sqf) | [Notices](runtime-api.md#windows-status-bar-and-notices) |
 | Levels | `RPG_xpPerLevel` | [`general.sqf`](../rpg/config/general.sqf) | [Character records](runtime-api.md#stable-character-records) |
 | Damage, downed time, revive, healing | `RPG_*Damage*`, `RPG_downed*`, `RPG_revive*`, `RPG_healthRegen*` | [`medical.sqf`](../rpg/config/medical.sqf) | [Medical](runtime-api.md#vanilla-medical-baseline) |
@@ -194,7 +197,8 @@ Layers in scripts:
 | Wait until a layer exists | `[_questId, "main"] call RPG_fnc_waitForQuestSet;` | [Spawning layers](quest-authoring.md#spawning-layers) |
 | Wait until all enemies of a layer are dead | `waitUntil {sleep 2; [_questId, "main"] call RPG_fnc_isQuestSetCleared};` | [World layers](quest-authoring.md#world-layers) |
 | Wait until a player is in a trigger area | `waitUntil {sleep 1; (allPlayers findIf {_x inArea RPG_quest_rescue_contact_area}) >= 0};` | [World layers](quest-authoring.md#world-layers) |
-| Delete the quest's layers early, except world layers | `[_questId] call RPG_fnc_cleanupQuest;` | [Failure and cleanup](quest-authoring.md#failure-and-cleanup) |
+| Keep an object in the world when its layer disappears; for objects and vehicles, not people | `this setVariable ["RPG_keepAfterQuest", true];` in its init field | [Kept objects](quest-authoring.md#kept-objects) |
+| Delete the quest's layers early, except world layers and kept objects | `[_questId] call RPG_fnc_cleanupQuest;` | [Failure and cleanup](quest-authoring.md#failure-and-cleanup) |
 
 ## Offering and starting
 

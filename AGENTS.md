@@ -107,7 +107,7 @@ spawns that set when a player enters it; `"manual"`
 sets spawn only through `RPG_fnc_spawnQuestSet` (`RPG_fnc_waitForQuestSet` waits for any set). The export is called with a named
 layer whitelist, which is how the runtime spawns one Eden layer at a time. A set with `"world": true`
 exists without an active quest: `RPG_fnc_updateWorldSets` spawns it through a copy of its Eden trigger, removes it when players have left,
-and marks it `"cleared"` when its enemies are dead; `cleanupQuest` leaves it alone. Do not put
+and marks it `"cleared"` when its enemies are dead; `cleanupQuest` leaves it alone. Objects with `RPG_keepAfterQuest` outlive their layer (`RPG_keptQuestObjects`, `RPG_fnc_restoreKeptObjects`). Do not put
 player units in a quest export (`selectPlayer` is rejected).
 
 **Quest lifecycle.** States: `available`, `active`, `completed`, `failed`,
@@ -126,7 +126,7 @@ removes that topic, and the automatic quest sphere follows topic registration.
 Rewards always go to all online players with a character ID (no reward policy).
 
 **Start order.** One thread in `RPG_fnc_initQuestSystem` starts all quest code: `RPG_fnc_createNpcs` runs
-`agents.sqf` and waits for it, then saved active quests are restored, then `RPG_questsReady` is set, then
+`agents.sqf` and waits for it, then saved active quests and kept objects are restored, then `RPG_questsReady` is set, then
 `init.sqf` files and world layers run. Quests rely on this order and must not wait for campaign NPCs. Before
 `RPG_questsReady`, `startQuest` refuses and `setQuestStatus` delays a start.
 
@@ -166,7 +166,14 @@ NPCs (`RPG_fnc_registerSkillTeacher`), never in the Hub. Skill effects
 (vehicle seat gating, weapon gating, fatigue) live in the skill-system
 functions; ranks: driving/piloting 1 = driver/pilot (boats need none), 2 = gunner/commander,
 3 = engineer; drones 1 = small, 2 = ground, 3 = large aerial; endurance
-reduces fatigue; strength reduces damage taken and speeds up health regeneration. Static weapons use the machine gun or launcher skill.
+reduces fatigue; strength reduces damage taken and speeds up health regeneration;
+weapons 1 = rifles, 2 = machine guns, 3 = sniper rifles; explosives 1 = grenades, 2 = charges and mines,
+3 = launchers; air strike (`callAirStrike` on the client, `launchAirStrike` on the server) has a bigger charge per rank;
+supply drop (`callSupplyDrop`, `orderSupplyDrop` on the client, `launchSupplyDrop` on the server) 1 = kits and magazines, 2 = rockets and explosives,
+3 = unlocked vehicles; scavenger (`addSearchAction`, `requestBodySearch`) 1 = money, 2 = ammunition, 3 = weapon unlocks; negotiator
+(`getMerchantPrice`, `getQuestMoney`, `getHomePrice`) 1 = merchants, 2 = errands, 3 = homes and goodwill. Skills with a key share
+`initSkillKeys` and `prepareSkillCall`. `getSkillRank` needs the character ID when the server asks. Static weapons use the
+machine gun or launcher rank. `RPG_fnc_getWeaponSkill` returns the `[skillId, rank]` a weapon class needs.
 
 **Interaction.** Objects get a short Arma hold action (`RPG_interactHoldSeconds`, 0.25 s) through
 `RPG_fnc_addInteractionOption`; no custom interaction hotkey or CBA is used.
@@ -282,7 +289,7 @@ slot needs its own `RPG_characterId`.
 Needs in-game validation: `HandleDamage` blocking lethal hits (incl. vehicle
 explosions and moving downed players out of vehicles), revive in hosted MP, respawn, seat/weapon gating, saved gear (new character, continued campaign, rejoin, respawn, removal of the old body), JIP actions, money RPCs, sending money (Money page, amount field, notification), civilian
 agent `moveTo` behaviour and marker attachment, the dialogue window/subtitles,
-the Campaign Hub and status bar layout and pictures, home terminals (dialog, gear swaps, kept and removed ammunition, attachments on the held weapon, vehicle spawning), gradual weather changes, savegame loading (`Loaded` handler, map handlers, task links, bleedout), steps.sqf restore and termination, dynamic simulation on all groups, hunting enemies (start by sight and by shots, shooting between runs, search, giving up, return, `targetKnowledge` times), world layers (trigger copies, spawning, removal, taken vehicles, sleeping triggers, clearing before and after accepting), quest tasks (logbook, marker moves, notifications, respawn), beds (sleep screen, time skip and weather sync, fog density), vehicle spawn points, notices, the merchant, conversation, interaction, home purchase and sleep windows (layout, pictures, text on the right of list rows),
+the Campaign Hub and status bar layout and pictures, home terminals (dialog, gear swaps, kept and removed ammunition, attachments on the held weapon, vehicle spawning), gradual weather changes, savegame loading (`Loaded` handler, map handlers, task links, bleedout), steps.sqf restore and termination, kept quest objects (after the quest, a savegame and a mission start; simple objects), dynamic simulation on all groups, hunting enemies (start by sight and by shots, shooting between runs, search, giving up, return, `targetKnowledge` times), world layers (trigger copies, spawning, removal, taken vehicles, sleeping triggers, clearing before and after accepting), quest tasks (logbook, marker moves, notifications, respawn), beds (sleep screen, time skip and weather sync, fog density), vehicle spawn points, notices, the merchant, conversation, interaction, home purchase and sleep windows (layout, pictures, text on the right of list rows), air strikes (key after a savegame, jet flight and sound, blast sizes, kill credit, icon), supply drops (landing spot, parachute, crate content, vehicle menu, vehicles on slopes), searching bodies (hold action, dead units' side and weapon, unlocks), negotiator prices,
 `disableAI`/`allowDamage` on dialogue NPCs (incl. agents), talking animations, gestures and lips (agents, clients, smooth start and stop, stopping with the line, while turning, walking off afterwards), NPCs turning to the player and back (agents, grouped units, units with disabled simulation, seen from a client), `playSound3D` of
 mission files, ambient dialogue and speeches (range, chat lines, voices stopping on death), and `CfgRemoteExec` target 0 on a hosted server.
 

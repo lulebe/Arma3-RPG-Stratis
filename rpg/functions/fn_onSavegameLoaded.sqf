@@ -20,6 +20,7 @@ if (!hasInterface) exitWith {};
 [] spawn {
     waitUntil {!isNull player};
     call RPG_fnc_initHomeMap;
+    call RPG_fnc_initSkillKeys;
 
     // If the links to the Arma tasks were lost, replace the tasks instead of adding second ones.
     if (isNil "RPG_clientTaskObjects") exitWith {};

@@ -52,7 +52,7 @@ private _rewardCharacters = [];
         [_characterId, _xpReward] call RPG_fnc_awardExperience;
     };
     if (_moneyReward > 0) then {
-        [_characterId, _moneyReward] call RPG_fnc_adjustMoney;
+        [_characterId, [_questId, _moneyReward, _characterId] call RPG_fnc_getQuestMoney] call RPG_fnc_adjustMoney;
     };
 } forEach _rewardCharacters;
 

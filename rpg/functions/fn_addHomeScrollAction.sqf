@@ -8,7 +8,7 @@ if (_homeId isEqualTo "") exitWith {};
 if (!isNil "RPG_clientOwnedHomes" && {RPG_clientOwnedHomes getOrDefault [_homeId, false]}) exitWith {};
 
 private _name = _logic getVariable ["RPG_homeName", "Home"];
-private _price = _logic getVariable ["RPG_homePrice", 0];
+private _price = [_logic getVariable ["RPG_homePrice", 0]] call RPG_fnc_getHomePrice;
 private _actionId = _logic getVariable ["RPG_homeActionId", -1];
 if (_actionId >= 0 && {(_logic getVariable ["RPG_homeActionUnit", objNull]) isEqualTo player}) then {player removeAction _actionId};
 

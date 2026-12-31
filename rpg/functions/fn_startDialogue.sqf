@@ -1,6 +1,7 @@
 // Server: starts a conversation between a player and an object. Used by the
 // "Interact" option that RPG_fnc_addDialogueTopic adds. The conversation always begins
-// with a menu of the NPC's currently available topics.
+// with a menu of the NPC's currently available topics. If these are only shop and training
+// topics, the NPC says a random line of RPG_greetingLines first.
 params [["_npc", objNull], ["_player", objNull]];
 
 if (!isServer || {isNull _npc} || {isNull _player}) exitWith {};
@@ -35,6 +36,8 @@ if (!isNull group _npc) then {
 private _thread = [_npc, _player, _session] spawn {
     params ["_npc", "_player", "_session"];
 
+    private _lastTopicIds = ["merchant:vehicles", "merchant:gear", "train"];
+    private _isFirstMenu = true;
     while {!(_session get "ended")} do {
         private _available = (_npc getVariable ["RPG_dialogueTopics", []]) select {
             _x params ["", "", "", "_args", "_condition"];
@@ -45,13 +48,25 @@ private _thread = [_npc, _player, _session] spawn {
         };
 
         // Shop and training topics come last, just before "Goodbye".
-        private _lastTopicIds = ["merchant:vehicles", "merchant:gear", "train"];
         _available = (_available select {!((_x select 0) in _lastTopicIds)}) +
             (_available select {(_x select 0) in _lastTopicIds});
 
+        private _prompt = "What do you want to talk about?";
+        if (_isFirstMenu && {(_available findIf {!((_x select 0) in _lastTopicIds)}) < 0}) then {
+            (selectRandom RPG_greetingLines) params ["_lineId", "_text"];
+            private _name = [_npc] call RPG_fnc_getDialogueName;
+            private _nameSum = 0;
+            {_nameSum = _nameSum + _x} forEach toArray _name;
+            private _voice = RPG_greetingVoices getOrDefault [_name, _nameSum % RPG_greetingVoiceCount + 1];
+            [_npc, _text, format ["audio\greetings\voice%1\%2.ogg", _voice, _lineId]] call RPG_fnc_dialogueSay;
+            // Without a prompt, the greeting stays above the options.
+            _prompt = "";
+        };
+        _isFirstMenu = false;
+
         private _options = _available apply {[_x select 0, _x select 1]};
         _options pushBack ([] call RPG_fnc_dialogueEndOption);
-        private _picked = [_player, _options, "What do you want to talk about?"] call RPG_fnc_dialogueAsk;
+        private _picked = [_player, _options, _prompt] call RPG_fnc_dialogueAsk;
         if (_picked isEqualTo "") exitWith {};
 
         private _topic = _available select (_available findIf {(_x select 0) isEqualTo _picked});

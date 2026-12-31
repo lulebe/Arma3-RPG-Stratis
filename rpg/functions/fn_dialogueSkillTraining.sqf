@@ -27,11 +27,13 @@ private _entries = [];
         private _reasons = [];
         if (_points < _pointCost) then {_reasons pushBack "Not enough skill points."};
         if (_money < _moneyCost) then {_reasons pushBack "Not enough credits."};
+        private _rankName = (RPG_skillRankNames getOrDefault [_skillId, []]) param [_rank, ""];
+        if (_rankName isNotEqualTo "") then {_rankName = format [" (%1)", _rankName]};
         _entries pushBack [
             _skillId,
             format [
-                "%1, rank %2:  %3 skill point(s), %4 CR",
-                RPG_skillNames getOrDefault [_skillId, _skillId], _rank + 1, _pointCost, _moneyCost
+                "%1, rank %2%5:  %3 skill point(s), %4 CR",
+                RPG_skillNames getOrDefault [_skillId, _skillId], _rank + 1, _pointCost, _moneyCost, _rankName
             ],
             _reasons isEqualTo [],
             _reasons joinString " "

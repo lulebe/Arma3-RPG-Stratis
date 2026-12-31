@@ -12,8 +12,7 @@ if (_characterId isNotEqualTo "") then {
     ["RPG_selfReviveHoldActionAdded", false],
     ["RPG_selfReviveHoldActionId", -1],
     ["RPG_medicalRegenStarted", false],
-    ["RPG_localDowned", false],
-    ["RPG_skillRepairTraitApplied", -1]
+    ["RPG_localDowned", false]
 ];
 _newUnit setVariable ["RPG_isDowned", false, true];
 // Before the medical setup, which adds a First Aid Kit if there is none.
@@ -22,6 +21,7 @@ _newUnit setVariable ["RPG_isDowned", false, true];
 [_newUnit] call RPG_fnc_initMedicalUnit;
 [_newUnit] call RPG_fnc_initSkillSystem;
 [_newUnit] call RPG_fnc_addSearchAction;
+[_newUnit] call RPG_fnc_addRepairAction;
 [_newUnit] call RPG_fnc_refreshReviveHoldActions;
 
 // Arma tasks belong to the old body: show them again on the new one without notifications.

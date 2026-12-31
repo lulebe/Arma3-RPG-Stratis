@@ -68,16 +68,16 @@ and maximum rank in
 player's network owner rather than trusting a client-supplied character ID.
 
 The medical skill has three ranks at one skill point per rank. It controls the
-revive hold-action duration:
-`RPG_reviveBaseSeconds * (0.5 ^ rank)`, limited to
-`RPG_reviveMinimumSeconds`. Hold completion revives immediately; the independent
+revive hold-action duration: `RPG_reviveSeconds` lists the seconds without the
+skill and at ranks 1 to 3. Hold completion revives immediately; the independent
 bleedout timer continues while a teammate is holding the revive action.
 
 ## Skill effects
 
 - **Driving / Pilot:** rank 1 permits the driver/pilot seat; rank 2 permits
-  turret, gunner, and commander seats. Rank 3 in either skill grants the Arma
-  engineer trait for vehicle repair. Aircraft use Pilot; land vehicles and
+  turret, gunner, and commander seats. Rank 3 in either skill adds a hold action that fully
+  repairs the vehicle the player looks at, land, air or sea, without a toolkit (`RPG_fnc_addRepairAction`,
+  `RPG_repairDistance`, `RPG_repairSeconds`). Aircraft use Pilot; land vehicles and
   ships use Driving, but driving a ship needs no skill. Arma reports seat entry after it occurs, so an unauthorized
   player is immediately moved back out, or back to a passenger seat after
   switching seats inside the vehicle. Parachutes and passenger seats, including
@@ -104,14 +104,15 @@ bleedout timer continues while a teammate is holding the revive action.
   inventory but is switched away from. Every shot is checked too, also from
   passenger seats, and unauthorized shots are suppressed. An underbarrel grenade
   launcher shot needs only Explosives rank 1, but holding the rifle still needs Weapons rank 1.
-- **Air Strike (`airStrike`):** the key `RPG_airStrikeKey` (default "Use Action 1" under
+- **Air Strike (`airStrike`):** the key `RPG_airStrikeKey` (default "Use Action 2" under
   Custom Controls in Arma's controls menu) calls a strike on the spot the player looks at,
-  up to `RPG_airStrikeRange` metres away. After `RPG_airStrikeDelaySeconds` a jet passes over and a charge
-  explodes there; each rank uses the next, bigger charge in `RPG_airStrikeCharges`. Kills count as the
-  player's. The next strike is possible after `RPG_airStrikeCooldownSeconds`; the cooldown is not saved with
+  up to `RPG_airStrikeRange` metres away. After `RPG_airStrikeDelaySeconds` a jet crosses that spot from a random
+  direction and a charge from `RPG_airStrikeCharges` explodes there. Kills count as the
+  player's. The next strike is possible after `RPG_airStrikeCooldownSeconds`. All three settings are lists with
+  one value per rank: rank 2 is faster and ready again sooner, rank 3 has a bigger blast. The cooldown is not saved with
   the campaign. Settings are in `rpg\config\skillEffects.sqf`. Server scripts can start a strike without
   the skill, at a position ASL: `[_positionASL, _rank, _player] spawn RPG_fnc_launchAirStrike;`
-- **Supply Drop (`supplyDrop`):** the key `RPG_supplyDropKey` (default "Use Action 2") drops a crate by
+- **Supply Drop (`supplyDrop`):** the key `RPG_supplyDropKey` (default "Use Action 3") drops a crate by
   parachute where the player looks, up to `RPG_supplyDropRange` metres away. It lands on free ground within
   `RPG_supplyDropSearchRadius` metres of that spot, never on water. Rank 1 fills it with First Aid Kits and
   magazines for the caller's main weapon and pistol. Rank 2 adds rockets for their launcher, grenades and
@@ -231,18 +232,21 @@ which stock topics are registered. An offered vehicle category adds a
 category array removes both topics.
 
 Catalog categories and their icons live in `RPG_merchantCategoryDefinitions`. Catalog records live
-in `RPG_merchantCatalog` as `[className, categoryId, price, configKind]`.
+in `RPG_merchantCatalog` as `[className, categoryId, price, configKind]`. Items with price 0 (map, compass, watch, radio) are
+unlocked for every player from the start; they are not stored in `RPG_merchantUnlocks`.
 Names and pictures are resolved from `CfgVehicles`, `CfgWeapons`, or
 `CfgGlasses`. Unknown or unavailable classes are ignored in the menu.
 
 Every player has their own unlocks: purchasing an item adds its class name to the
 buyer's list in `RPG_merchantUnlocks` (`characterId -> [className, ...]`). A client receives
-only its own list, as the hashmap `RPG_clientMerchantUnlocks`. The purchase RPC rechecks merchant
+only its own list and the items with price 0, as the hashmap `RPG_clientMerchantUnlocks`. The purchase RPC rechecks merchant
 distance, offered category, the player's unlocks and the player's character
 balance on the server. Purchasing subtracts credits and publishes/persists the
 new unlock and balance. The merchant window sorts categories in catalog
 order and the items in each category by price, cheapest first. Items with the same
-price are sorted by name. Category filters remain available in "ALL OFFERED" or
+price are sorted by name. Attachments that fit an equipped weapon (`RPG_fnc_getWeaponFits`, based on
+`compatibleItems`) come first and the others are grey, but can still be bought. Below "Weapon Attachments" the
+window adds a "For your <weapon>" filter for each equipped weapon. Category filters remain available in "ALL OFFERED" or
 one category at a time.
 
 Civilian merchants apply civilian faction reputation to base catalog prices:
@@ -256,9 +260,10 @@ Available vehicle category families:
 
 - `vehicle_civilian`
 - `vehicle_light`
-- `vehicle_support`
 - `vehicle_armor`
 - `vehicle_air`
+- `vehicle_drone`: aerial and ground drones. Controlling one also takes the UAV Terminal from
+  `gear_utility`, equipped at a gear terminal, and the Drones skill
 
 Available gear category families:
 
@@ -439,7 +444,8 @@ played straight from the mission folder (no build) and skipped while missing. Li
 Standing ambient civilians with `RPG_civilianOffersQuest` expose an
 "Ask for work" topic. `RPG_fnc_registerCivilianQuestGiver` attaches the topic;
 `RPG_fnc_offerCivilianQuest` chooses one local family and creates a normal
-runtime quest definition, state, task and reward.
+runtime quest definition, state, task and reward. Each civilian gives only one quest: once it is
+accepted, that civilian never offers work again, also after it is completed or canceled.
 
 The implemented families are:
 
@@ -468,8 +474,7 @@ goodwill and adds a journal entry.
 
 Targets are near a building, at least 35 m from the giver and outside `civ_block` markers. If no
 place is found, the giver says so and the quest does not start. A player who answers "Not now" can
-ask again at any time. Each giver has one active quest at a time, but several givers can each have
-one. If the giver dies, the quest fails without a reward.
+ask again at any time and gets the same offer. Several givers can each have an active quest. If the giver dies, the quest fails without a reward.
 
 Runtime quest tuning is in `rpg\config\civilians.sqf`:
 
@@ -811,6 +816,7 @@ The medical values in `rpg\config\medical.sqf` are:
 - Downed duration: `RPG_downedDurationSeconds`, plus
   `RPG_downedDurationIncreasePerStrengthRank * strengthRank` seconds.
 - Revive distance: `3` metres.
+- Damage after a revive: `0.5` (50% health).
 - Revive item: one consumed vanilla `FirstAidKit`; player units receive one
   during medical initialization if they do not already carry one.
 - Health regeneration: after `10` seconds without damage, reduce damage by

@@ -3,10 +3,10 @@ private _target = ["airStrike", RPG_airStrikeRange] call RPG_fnc_prepareSkillCal
 if (_target isEqualTo []) exitWith {};
 
 private _rank = ["airStrike"] call RPG_fnc_getSkillRank;
-RPG_skillReadyAt set ["airStrike", time + RPG_airStrikeCooldownSeconds];
+RPG_skillReadyAt set ["airStrike", time + (RPG_airStrikeCooldownSeconds select (_rank - 1))];
 [
     "AIR STRIKE",
-    format ["Impact in %1 seconds. Keep your distance!", RPG_airStrikeDelaySeconds],
+    format ["Impact in %1 seconds. Keep your distance!", RPG_airStrikeDelaySeconds select (_rank - 1)],
     RPG_skillIcons get "airStrike"
 ] call RPG_fnc_showNotice;
 

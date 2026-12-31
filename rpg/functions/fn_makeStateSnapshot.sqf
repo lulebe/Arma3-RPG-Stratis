@@ -23,6 +23,9 @@ private _visibleJournal = [];
 private _characterRecord = RPG_characterStates getOrDefault [_characterId, [] call RPG_fnc_characterRecordNew];
 _characterRecord = [_characterRecord] call RPG_fnc_characterRecordToArray;
 
+// Catalog items with price 0 are unlocked for every player.
+private _startUnlocks = (RPG_merchantCatalog select {(_x select 2) isEqualTo 0}) apply {_x select 0};
+
 [
     RPG_stateSchemaVersion,
     RPG_campaignProgress,
@@ -35,7 +38,7 @@ _characterRecord = [_characterRecord] call RPG_fnc_characterRecordToArray;
     _characterRecord,
     [RPG_questSpawnSetStates] call RPG_fnc_mapToPairs,
     [RPG_completedQuestIds] call RPG_fnc_mapToPairs,
-    RPG_merchantUnlocks getOrDefault [_characterId, []],
+    _startUnlocks + (RPG_merchantUnlocks getOrDefault [_characterId, []]),
     [RPG_homes] call RPG_fnc_mapToPairs,
     [RPG_ownedHomes] call RPG_fnc_mapToPairs
 ]

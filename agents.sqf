@@ -1,13 +1,25 @@
+// Export of 'RPG_npcs.Stratis' by lele on v0.9
 
-private _layerRoot = true;
+///////////////////////////////////////////////////////////////////////////////////////////
+// Init
+params [["_layerWhiteList",[],[[]]],["_layerBlacklist",[],[[]]],["_posCenter",[0,0,0],[[]]],["_dir",0,[0]],["_idBlacklist",[],[[]]]];
+private _allWhitelisted = _layerWhiteList isEqualTo [];
+private _layerRoot = (_allWhitelisted || {true in _layerWhiteList}) && {!(true in _layerBlackList)};
+
+///////////////////////////////////////////////////////////////////////////////////////////
+// Objects, units, agents
+private _objects = [];
+private _objectIDs = [];
+private _units = [];
 private _agents = [];
 
-private _agent0 = objNull;
-if (_layerRoot) then 
-{
-	_agent0 = createAgent ['C_Man_formal_3_F', [2861.77,6103.73,0.341], [], 0, 'CAN_COLLIDE'];
-	_agents pushBack _agent0;
-	_this = _agent0;
+private _item1 = objNull;
+if (_layerRoot) then {
+	_item1 = createAgent ['C_Man_formal_3_F', [2861.77,6103.73,0.341], [], 0, 'CAN_COLLIDE'];
+	_agents pushBack _item1;
+	_this = _item1;
+	_objects pushback _this;
+	_objectIDs pushback 1;
 	_this setPosWorld [2861.77,6103.78,3.02946];
 	_this setVectorDirAndUp [[0.487296,-0.873237,0],[0,0,1]];
 	[_this, 0] remoteExec ['setFeatureType', 0, _this];
@@ -42,21 +54,13 @@ if (_layerRoot) then
 };
 
 
-isNil 
-{
-	if !(isnull _agent0) then 
-	{
-		this = _agent0;
-		[this, ["gear_uniform", "gear_vest", "gear_headgear", "gear_backpack"], "Clothing Supplies"] call RPG_fnc_registerMerchant;;
-	};
-};
-
-private _agent1 = objNull;
-if (_layerRoot) then 
-{
-	_agent1 = createAgent ['C_Man_UtilityWorker_01_F', [2686.36,5791.1,0], [], 0, 'CAN_COLLIDE'];
-	_agents pushBack _agent1;
-	_this = _agent1;
+private _item3 = objNull;
+if (_layerRoot) then {
+	_item3 = createAgent ['C_Man_UtilityWorker_01_F', [2686.36,5791.1,0], [], 0, 'CAN_COLLIDE'];
+	_agents pushBack _item3;
+	_this = _item3;
+	_objects pushback _this;
+	_objectIDs pushback 3;
 	_this setPosWorld [2686.36,5791.15,2.60144];
 	_this setVectorDirAndUp [[-0.6061,0.795389,0],[0,0,1]];
 	[_this, 0] remoteExec ['setFeatureType', 0, _this];
@@ -91,21 +95,13 @@ if (_layerRoot) then
 };
 
 
-isNil 
-{
-	if !(isnull _agent1) then 
-	{
-		this = _agent1;
-		[this, ["vehicle_civilian", "vehicle_light", "vehicle_support"], "Car Dealer"] call RPG_fnc_registerMerchant;;
-	};
-};
-
-private _agent2 = objNull;
-if (_layerRoot) then 
-{
-	_agent2 = createAgent ['C_Man_casual_2_F', [3071.97,5919.3,0], [], 0, 'CAN_COLLIDE'];
-	_agents pushBack _agent2;
-	_this = _agent2;
+private _item5 = objNull;
+if (_layerRoot) then {
+	_item5 = createAgent ['C_Man_casual_2_F', [3071.97,5919.3,0], [], 0, 'CAN_COLLIDE'];
+	_agents pushBack _item5;
+	_this = _item5;
+	_objects pushback _this;
+	_objectIDs pushback 5;
 	_this setPosWorld [3071.97,5919.35,2.7047];
 	_this setVectorDirAndUp [[-0.569252,-0.814737,-0.110251],[-0.0822168,-0.0770146,0.993634]];
 	[_this, 0] remoteExec ['setFeatureType', 0, _this];
@@ -140,21 +136,13 @@ if (_layerRoot) then
 };
 
 
-isNil 
-{
-	if !(isnull _agent2) then 
-	{
-		this = _agent2;
-		[this, ["driving"]] call RPG_fnc_registerSkillTeacher;;
-	};
-};
-
-private _agent3 = objNull;
-if (_layerRoot) then 
-{
-	_agent3 = createAgent ['C_Man_smart_casual_2_F', [2885.17,6100.11,0.186], [], 0, 'CAN_COLLIDE'];
-	_agents pushBack _agent3;
-	_this = _agent3;
+private _item7 = objNull;
+if (_layerRoot) then {
+	_item7 = createAgent ['C_Man_smart_casual_2_F', [2885.17,6100.11,0.186], [], 0, 'CAN_COLLIDE'];
+	_agents pushBack _item7;
+	_this = _item7;
+	_objects pushback _this;
+	_objectIDs pushback 7;
 	_this setPosWorld [2885.17,6100.16,2.91451];
 	_this setVectorDirAndUp [[-0.0527543,-0.998608,6.35328e-05],[0.00120432,0,0.999999]];
 	[_this, 0] remoteExec ['setFeatureType', 0, _this];
@@ -189,21 +177,13 @@ if (_layerRoot) then
 };
 
 
-isNil 
-{
-	if !(isnull _agent3) then 
-	{
-		this = _agent3;
-		[this, ["gear_attachments", "gear_optics", "gear_utility"], "Utility Shop"] call RPG_fnc_registerMerchant;;
-	};
-};
-
-private _agent4 = objNull;
-if (_layerRoot) then 
-{
-	_agent4 = createAgent ['C_Marshal_F', [2783.26,5736.6,-0.096], [], 0, 'CAN_COLLIDE'];
-	_agents pushBack _agent4;
-	_this = _agent4;
+private _item9 = objNull;
+if (_layerRoot) then {
+	_item9 = createAgent ['C_Marshal_F', [2783.26,5736.6,-0.096], [], 0, 'CAN_COLLIDE'];
+	_agents pushBack _item9;
+	_this = _item9;
+	_objects pushback _this;
+	_objectIDs pushback 9;
 	_this setPosWorld [2783.26,5736.65,3.59978];
 	_this setVectorDirAndUp [[0.535532,-0.844515,0],[0,0,1]];
 	[_this, 0] remoteExec ['setFeatureType', 0, _this];
@@ -238,21 +218,13 @@ if (_layerRoot) then
 };
 
 
-isNil 
-{
-	if !(isnull _agent4) then 
-	{
-		this = _agent4;
-		[this, ["weapons", "explosives", "airStrike", "supplyDrop"]] call RPG_fnc_registerSkillTeacher;;
-	};
-};
-
-private _agent5 = objNull;
-if (_layerRoot) then 
-{
-	_agent5 = createAgent ['C_man_sport_3_F', [2858.46,6010.46,0], [], 0, 'CAN_COLLIDE'];
-	_agents pushBack _agent5;
-	_this = _agent5;
+private _item11 = objNull;
+if (_layerRoot) then {
+	_item11 = createAgent ['C_man_sport_3_F', [2858.46,6010.46,0], [], 0, 'CAN_COLLIDE'];
+	_agents pushBack _item11;
+	_this = _item11;
+	_objects pushback _this;
+	_objectIDs pushback 11;
 	_this setPosWorld [2858.46,6010.51,3.30144];
 	_this setVectorDirAndUp [[0.847407,0.530944,-0.000789921],[0.00249607,-0.00249606,0.999994]];
 	[_this, 0] remoteExec ['setFeatureType', 0, _this];
@@ -287,21 +259,13 @@ if (_layerRoot) then
 };
 
 
-isNil 
-{
-	if !(isnull _agent5) then 
-	{
-		this = _agent5;
-		[this, ["stamina", "strength"]] call RPG_fnc_registerSkillTeacher;;
-	};
-};
-
-private _agent6 = objNull;
-if (_layerRoot) then 
-{
-	_agent6 = createAgent ['C_Man_Paramedic_01_F', [2951.44,6018.26,0.366], [], 0, 'CAN_COLLIDE'];
-	_agents pushBack _agent6;
-	_this = _agent6;
+private _item13 = objNull;
+if (_layerRoot) then {
+	_item13 = createAgent ['C_Man_Paramedic_01_F', [2951.44,6018.26,0.366], [], 0, 'CAN_COLLIDE'];
+	_agents pushBack _item13;
+	_this = _item13;
+	_objects pushback _this;
+	_objectIDs pushback 13;
 	_this setPosWorld [2951.44,6018.31,3.71744];
 	_this setVectorDirAndUp [[-0.996092,0.0883204,0],[0,0,1]];
 	[_this, 0] remoteExec ['setFeatureType', 0, _this];
@@ -335,21 +299,13 @@ if (_layerRoot) then
 };
 
 
-isNil 
-{
-	if !(isnull _agent6) then 
-	{
-		this = _agent6;
-		[this, ["medical"]] call RPG_fnc_registerSkillTeacher;;
-	};
-};
-
-private _agent7 = objNull;
-if (_layerRoot) then 
-{
-	_agent7 = createAgent ['C_Man_casual_7_F_euro', [1973.58,2824.07,0], [], 0, 'CAN_COLLIDE'];
-	_agents pushBack _agent7;
-	_this = _agent7;
+private _item15 = objNull;
+if (_layerRoot) then {
+	_item15 = createAgent ['C_Man_casual_7_F_euro', [1973.58,2824.07,0], [], 0, 'CAN_COLLIDE'];
+	_agents pushBack _item15;
+	_this = _item15;
+	_objects pushback _this;
+	_objectIDs pushback 15;
 	_this setPosWorld [1973.58,2824.12,24.7293];
 	_this setVectorDirAndUp [[-0.997882,0.0650552,0],[0,0,1]];
 	RPG_lu_npc_victor = _this;
@@ -385,21 +341,13 @@ if (_layerRoot) then
 };
 
 
-isNil 
-{
-	if !(isnull _agent7) then 
-	{
-		this = _agent7;
-		[this, ["gear_handgun"], "Victor"] call RPG_fnc_registerMerchant; [this, ["scavenger"]] call RPG_fnc_registerSkillTeacher;;
-	};
-};
-
-private _agent8 = objNull;
-if (_layerRoot) then 
-{
-	_agent8 = createAgent ['C_Farmer_01_enoch_F', [2053.07,2788.5,0], [], 0, 'CAN_COLLIDE'];
-	_agents pushBack _agent8;
-	_this = _agent8;
+private _item17 = objNull;
+if (_layerRoot) then {
+	_item17 = createAgent ['C_Farmer_01_enoch_F', [2053.07,2788.5,0], [], 0, 'CAN_COLLIDE'];
+	_agents pushBack _item17;
+	_this = _item17;
+	_objects pushback _this;
+	_objectIDs pushback 17;
 	_this setPosWorld [2053.07,2788.55,6.13041];
 	_this setVectorDirAndUp [[0.512597,-0.857686,-0.0402444],[0.0324748,-0.0274711,0.999095]];
 	RPG_lu_npc_Carlo = _this;
@@ -436,13 +384,43 @@ if (_layerRoot) then
 };
 
 
-isNil 
-{
-	if !(isnull _agent8) then 
-	{
-		this = _agent8;
+///////////////////////////////////////////////////////////////////////////////////////////
+// Inits (executed only once all entities exist; isNil used to ensure non-scheduled environment)
+isNil {
+	if !(isnull _item1) then {
+		this = _item1;
+		[this, ["gear_uniform", "gear_vest", "gear_headgear", "gear_backpack"], "Clothing Supplies"] call RPG_fnc_registerMerchant;;
+	};
+	if !(isnull _item3) then {
+		this = _item3;
+		[this, ["vehicle_civilian", "vehicle_light"], "Car Dealer"] call RPG_fnc_registerMerchant;;
+	};
+	if !(isnull _item5) then {
+		this = _item5;
+		[this, ["driving"]] call RPG_fnc_registerSkillTeacher;;
+	};
+	if !(isnull _item7) then {
+		this = _item7;
+		[this, ["gear_attachments", "gear_optics", "gear_utility"], "Utility Shop"] call RPG_fnc_registerMerchant;;
+	};
+	if !(isnull _item9) then {
+		this = _item9;
+		[this, ["weapons", "explosives", "airStrike", "supplyDrop"]] call RPG_fnc_registerSkillTeacher; [this, ["gear_smg", "gear_rifle"], "Weapon Dealer"] call RPG_fnc_registerMerchant;;
+	};
+	if !(isnull _item11) then {
+		this = _item11;
+		[this, ["stamina", "strength"]] call RPG_fnc_registerSkillTeacher;;
+	};
+	if !(isnull _item13) then {
+		this = _item13;
+		[this, ["medical"]] call RPG_fnc_registerSkillTeacher;;
+	};
+	if !(isnull _item15) then {
+		this = _item15;
+		[this, ["gear_handgun", "gear_smg"], "Victor"] call RPG_fnc_registerMerchant; [this, ["scavenger"]] call RPG_fnc_registerSkillTeacher;;
+	};
+	if !(isnull _item17) then {
+		this = _item17;
 		[this, ["vehicle_civilian"], "Carlo"] call RPG_fnc_registerMerchant; [this, ["driving"]] call RPG_fnc_registerSkillTeacher;;
 	};
 };
-
-_agents;

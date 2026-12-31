@@ -117,7 +117,7 @@ if (_unit getVariable ["RPG_isDowned", false]) then {
 if !(_unit getVariable ["RPG_selfReviveHoldActionAdded", false]) then {
     _unit setVariable ["RPG_selfReviveHoldActionAdded", true];
     private _medicalRank = ["medical"] call RPG_fnc_getSkillRank;
-    private _reviveDuration = (RPG_reviveBaseSeconds * (0.5 ^ _medicalRank)) max RPG_reviveMinimumSeconds;
+    private _reviveDuration = RPG_reviveSeconds select _medicalRank;
     private _holdActionId = [
         _unit,
         "<t color='#C5D79B'>Self-revive</t>",
@@ -162,7 +162,7 @@ if (isNil "RPG_medicalActionScanStarted") then {
                         {(_x getVariable ["RPG_teammateReviveUnit", objNull]) isNotEqualTo _x}
                     ) then {
                         private _medicalRank = ["medical"] call RPG_fnc_getSkillRank;
-                        private _reviveDuration = (RPG_reviveBaseSeconds * (0.5 ^ _medicalRank)) max RPG_reviveMinimumSeconds;
+                        private _reviveDuration = RPG_reviveSeconds select _medicalRank;
                         private _holdActionId = [
                             _x,
                             "<t color='#C5D79B'>Revive teammate</t>",

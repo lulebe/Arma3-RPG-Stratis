@@ -177,7 +177,7 @@ variable name, put it in a bootstrap layer with an empty `trigger`, so that it e
 
 - **Spawns** when the trigger activates. Nothing else brings it into the world.
 - **Is removed**, except [kept objects](#kept-objects), when the trigger is no longer active and every player is more than
-  `RPG_worldDespawnMargin` (300 m) outside its area and away from its living enemies, unless
+  `RPG_worldDespawnMargin` (100 m) outside its area and away from its living enemies, unless
   the quest is active. Whoever was killed stays dead when the layer spawns again; survivors are
   back at their Eden positions. Vehicles that players drove away stay with them.
 - **Is cleared** when all its enemies are dead (units of a side hostile to Independent). This is

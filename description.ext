@@ -190,6 +190,18 @@ class RscTitles
     #include "rpg\ui\hud.hpp"
 };
 
+class CfgSounds
+{
+    sounds[] = {};
+    // Played by RPG_fnc_refreshHud. The second value of sound[] is the volume.
+    class RPG_levelUp
+    {
+        name = "Level up";
+        sound[] = {"audio\ui\level_up.ogg", 0.6, 1};
+        titles[] = {};
+    };
+};
+
 class CfgFunctions
 {
     class RPG
@@ -314,9 +326,13 @@ class CfgFunctions
             class markSearchableBody {};
             class findSearchableBody {};
             class addSearchAction {};
+            class findRepairVehicle {};
+            class addRepairAction {};
             class requestBodySearch {};
             class bodySearchResult {};
             class scavengeAmmo {};
+            class initLootBlock {};
+            class denyLooting {};
             class getQuestMoney {};
             class registerSkillTeacher {};
             class skillPurchaseResult {};
@@ -328,6 +344,7 @@ class CfgFunctions
             class requestMerchantPurchase {};
             class merchantPurchaseResult {};
             class getMerchantPrice {};
+            class getWeaponFits {};
             class registerHome {};
             class registerHomeTerminal {};
             class findHomeMarkerAtCursor {};

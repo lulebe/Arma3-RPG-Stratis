@@ -1,10 +1,10 @@
 // Client: gives the player ammunition for one of their weapons, found on a dead enemy. If some of its
 // magazines are not full, it fills all of them. Otherwise it adds new ones, up to a limit.
-// Returns what the player got as text for the notice, or "" if they needed nothing.
+// Returns true if the player got any, false if they needed nothing or had no room.
 //   _limit : no new magazines once the player has this many for the weapon, with the loaded one.
 params [["_weapon", ""], ["_limit", 0]];
 
-if (_weapon isEqualTo "") exitWith {""};
+if (_weapon isEqualTo "") exitWith {false};
 
 // "this" is the main muzzle, so grenades for an underbarrel launcher do not count.
 private _fitting = (compatibleMagazines [_weapon, "this"]) apply {toLower _x};
@@ -49,12 +49,10 @@ private _isRefilled = false;
     };
 } forEach ([uniformContainer player, vestContainer player, backpackContainer player] select {!isNull _x});
 
-if (_isRefilled) exitWith {
-    format ["rounds to fill up your %1 magazines", getText (configFile >> "CfgWeapons" >> _weapon >> "displayName")]
-};
+if (_isRefilled) exitWith {true};
 
 private _newCount = RPG_scavengerMagazines min (_limit - _count);
 private _magazine = [player, _weapon] call RPG_fnc_getWeaponMagazine;
-if (_newCount < 1 || {_magazine isEqualTo ""} || {!(player canAdd [_magazine, _newCount])}) exitWith {""};
+if (_newCount < 1 || {_magazine isEqualTo ""} || {!(player canAdd [_magazine, _newCount])}) exitWith {false};
 [[[_magazine, _newCount]]] call RPG_fnc_stowInventory;
-format ["%1 x %2", _newCount, getText (configFile >> "CfgMagazines" >> _magazine >> "displayName")]
+true

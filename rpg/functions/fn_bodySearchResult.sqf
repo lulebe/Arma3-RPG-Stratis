@@ -9,11 +9,11 @@ if (!hasInterface) exitWith {};
 private _found = [format ["%1 CR", _money]];
 if (_hasAmmo) then {
     RPG_scavengerMagazineLimits params ["_primaryLimit", "_handgunLimit"];
-    _found pushBack ([primaryWeapon player, _primaryLimit] call RPG_fnc_scavengeAmmo);
-    _found pushBack ([handgunWeapon player, _handgunLimit] call RPG_fnc_scavengeAmmo);
-    _found = _found - [""];
+    private _hasPrimaryAmmo = [primaryWeapon player, _primaryLimit] call RPG_fnc_scavengeAmmo;
+    private _hasHandgunAmmo = [handgunWeapon player, _handgunLimit] call RPG_fnc_scavengeAmmo;
+    if (_hasPrimaryAmmo || _hasHandgunAmmo) then {_found pushBack "ammo"};
 };
-["BODY SEARCHED", format ["You found %1.", _found joinString ", "], RPG_skillIcons get "scavenger"] call RPG_fnc_showNotice;
+["BODY SEARCHED", _found joinString ", ", RPG_skillIcons get "scavenger"] call RPG_fnc_showNotice;
 
 if (_unlockedName isNotEqualTo "") then {
     [

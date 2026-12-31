@@ -126,8 +126,10 @@ switch (_category) do {
             case "explosives": {"Rank 1: grenades and underbarrel grenade launchers. Rank 2: explosive charges and mines. Rank 3: launchers, mortars and static missile launchers."};
             case "airStrike": {
                 format [
-                    "A jet bombs the spot you look at, up to %1 m away. Each rank makes a bigger blast. %2",
+                    "A jet bombs the spot you look at, up to %1 m away. Rank 1: impact after %2 s. Rank 2: after %3 s, and ready again sooner. Rank 3: bigger blast. %4",
                     RPG_airStrikeRange,
+                    RPG_airStrikeDelaySeconds select 0,
+                    RPG_airStrikeDelaySeconds select 1,
                     [RPG_airStrikeKey] call _keyHint
                 ]
             };

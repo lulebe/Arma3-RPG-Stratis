@@ -7,7 +7,7 @@ private _characterId = [_unit] call RPG_fnc_getCharacterId;
 private _medicalRank = if (_characterId isEqualTo "") then {0} else {
     ["medical"] call RPG_fnc_getSkillRank
 };
-private _reviveDuration = (RPG_reviveBaseSeconds * (0.5 ^ _medicalRank)) max RPG_reviveMinimumSeconds;
+private _reviveDuration = RPG_reviveSeconds select _medicalRank;
 
 private _selfId = _unit getVariable ["RPG_selfReviveHoldActionId", -1];
 if (_selfId >= 0) then {

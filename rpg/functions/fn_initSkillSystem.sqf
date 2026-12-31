@@ -91,18 +91,6 @@ if !(missionNamespace getVariable ["RPG_skillMonitorStarted", false]) then {
                     [_unit] call RPG_fnc_enforceWeaponAccess;
                     [_unit] call RPG_fnc_enforceDroneAccess;
 
-                    private _canRepairVehicles =
-                        (["driving"] call RPG_fnc_getSkillRank) >= 3 ||
-                        {(["piloting"] call RPG_fnc_getSkillRank) >= 3};
-                    private _appliedRepairTrait = _unit getVariable [
-                        "RPG_skillRepairTraitApplied",
-                        -1
-                    ];
-                    if (_appliedRepairTrait isNotEqualTo _canRepairVehicles) then {
-                        _unit setUnitTrait ["engineer", _canRepairVehicles];
-                        _unit setVariable ["RPG_skillRepairTraitApplied", _canRepairVehicles];
-                    };
-
                     private _fatigue = getFatigue _unit;
                     if (_sameUnit && {_fatigue > _previousFatigue}) then {
                         private _reduction =

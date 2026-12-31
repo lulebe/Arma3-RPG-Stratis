@@ -1,18 +1,19 @@
 // Server, scheduled: a jet flies over the target, and a charge explodes there when it passes. The jet
 // is only for show: it has no ammunition, nobody shoots at it, and it is moved along a straight line.
 //   _target : position ASL.
-//   _rank   : Air Strike rank of the player, picks the charge from RPG_airStrikeCharges.
+//   _rank   : Air Strike rank of the player, picks the charge and the delay from the settings.
 //   _player : who called it. Kills by the blast count as theirs.
 params [["_target", [0, 0, 0]], ["_rank", 1], ["_player", objNull]];
 
 if (!isServer) exitWith {};
 
-// It comes from behind the player, so it appears out of their sight and passes over their head.
-private _heading = _player getDir _target;
+private _delay = RPG_airStrikeDelaySeconds select (_rank - 1);
+// It comes from a random side and is right above the target when the charge explodes.
+private _heading = random 360;
 private _direction = [sin _heading, cos _heading, 0];
 private _velocity = _direction vectorMultiply RPG_airStrikeJetSpeed;
-private _duration = RPG_airStrikeDelaySeconds + RPG_airStrikeJetExitSeconds;
-private _start = _target vectorDiff (_velocity vectorMultiply RPG_airStrikeDelaySeconds);
+private _duration = _delay + RPG_airStrikeJetExitSeconds;
+private _start = _target vectorDiff (_velocity vectorMultiply _delay);
 private _end = _start vectorAdd (_velocity vectorMultiply _duration);
 
 // High enough for the highest hill on the way.
@@ -46,7 +47,7 @@ waitUntil {
         _start, _end, _velocity, _velocity, _direction, _direction, [0, 0, 1], [0, 0, 1],
         (_elapsed / _duration) min 1
     ];
-    if (!_hasExploded && {_elapsed >= RPG_airStrikeDelaySeconds}) then {
+    if (!_hasExploded && {_elapsed >= _delay}) then {
         _hasExploded = true;
         private _charge = createVehicle [RPG_airStrikeCharges select (_rank - 1), ASLToAGL _target, [], 0, "CAN_COLLIDE"];
         _charge setPosASL _target;

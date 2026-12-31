@@ -1,4 +1,5 @@
-// Server, scheduled: offers one random runtime civilian quest to a player.
+// Server, scheduled: offers a civilian's one runtime quest to a player. The kind is picked at
+// random the first time and stays the same when players ask again.
 params [["_civilian", objNull], ["_player", objNull]];
 
 if (!isServer || {isNull _civilian} || {isNull _player}) exitWith {};
@@ -8,7 +9,11 @@ if (_civilian getVariable ["RPG_civilianQuestActive", false]) exitWith {
     [_player] call RPG_fnc_endDialogue;
 };
 RPG_civilianQuestSerial = RPG_civilianQuestSerial + 1;
-private _type = selectRandom RPG_civilianQuestTypes;
+private _type = _civilian getVariable ["RPG_civilianQuestType", ""];
+if (_type isEqualTo "") then {
+    _type = selectRandom RPG_civilianQuestTypes;
+    _civilian setVariable ["RPG_civilianQuestType", _type];
+};
 private _questId = format ["civilian_%1_%2", _type, RPG_civilianQuestSerial];
 private _name = switch (_type) do {
     case "donate": {"A Local Need"};
@@ -54,6 +59,10 @@ private _result = [_questId, _civilian, _player, _type] call RPG_fnc_startCivili
 if !(_result select 0) then {
     // Setup failures are voice line IDs, anything else is plain text.
     private _reason = _result select 1;
+    // Without a place or person for this kind of quest, the next try picks again.
+    if (_reason in ["fail_location", "fail_person"]) then {
+        _civilian setVariable ["RPG_civilianQuestType", ""];
+    };
     if (_reason in RPG_civilianVoiceLines) then {
         [_civilian, _reason] call RPG_fnc_civilianSay;
     } else {

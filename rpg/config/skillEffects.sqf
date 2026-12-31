@@ -1,7 +1,7 @@
 // Skill effects: what the ranks of a skill do. Loaded by rpg\config.sqf.
 // Names, ranks and training prices of the skills are in teachers.sqf.
 
-// Seconds between two checks of fatigue and of the weapon in hand, connected drone and repair ability.
+// Seconds between two checks of fatigue and of the weapon in hand and the connected drone.
 RPG_skillEffectInterval = 0.5;
 
 // --- Endurance ---
@@ -20,6 +20,13 @@ RPG_healthRegenIncreasePerStrengthRank = 0.05;
 // Seconds that each Strength rank adds to RPG_downedDurationSeconds.
 RPG_downedDurationIncreasePerStrengthRank = 20;
 
+// --- Driving and Pilot ---
+
+// Rank 3: how close to a vehicle, in metres from its outside, a player must be to repair it, and how many
+// seconds that takes.
+RPG_repairDistance = 2;
+RPG_repairSeconds = 10;
+
 // --- Weapons and drones ---
 
 // Skill and rank a weapon needs when the automatic detection gets it wrong, mostly for mod weapons.
@@ -34,14 +41,15 @@ RPG_smallDroneClasses = ["UAV_01_base_F", "UAV_06_base_F"];
 // Key that calls the strike: "User1" to "User20" are "Use Action 1" to "Use Action 20" under
 // Custom Controls in Arma's controls menu.
 RPG_airStrikeKey = "User2";
-// What explodes at each rank (CfgAmmo class). The blast reaches about 20 m, 50 m and 120 m.
-RPG_airStrikeCharges = ["SatchelCharge_Remote_Ammo", "Bo_GBU12_LGB", "ammo_Missile_Cruise_01"];
+// The lists below have one value per rank.
+// What explodes (CfgAmmo class). The blast reaches about 20 m, 20 m and 50 m.
+RPG_airStrikeCharges = ["SatchelCharge_Remote_Ammo", "SatchelCharge_Remote_Ammo", "Bo_GBU12_LGB"];
+// Seconds from the key press to the explosion.
+RPG_airStrikeDelaySeconds = [15, 8, 8];
+// Seconds until the same player can call the next strike.
+RPG_airStrikeCooldownSeconds = [180, 90, 90];
 // Farthest target in metres, at most 5000.
 RPG_airStrikeRange = 2000;
-// Seconds from the key press to the explosion.
-RPG_airStrikeDelaySeconds = 8;
-// Seconds until the same player can call the next strike.
-RPG_airStrikeCooldownSeconds = 180;
 // The jet that flies over. It is only for show.
 RPG_airStrikeJetClass = "B_Plane_Fighter_01_F";
 // Speed of the jet in metres per second.

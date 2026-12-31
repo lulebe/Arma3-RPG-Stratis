@@ -53,7 +53,7 @@ switch (_state) do {
             _unit setCaptive false;
         };
         _unit setUnconscious false;
-        _unit setDamage 0.95;
+        _unit setDamage RPG_reviveDamage;
         _unit setVariable ["RPG_lastDamageAt", time];
         _unit setVariable ["RPG_nextRegenAt", time + RPG_healthRegenDelaySeconds];
     };

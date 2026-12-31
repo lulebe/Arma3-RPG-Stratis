@@ -22,6 +22,13 @@ private _rows = [["All offered", "", "rpg\ui\images\page_overview_ca.paa", _ambe
     _x params ["_categoryId", "_label", "", "_icon"];
     if (_categoryId in _categories) then {
         _rows pushBack [_label, _categoryId, _icon, _amber];
+        // One more row for each equipped weapon, with only the attachments that fit it.
+        if (_categoryId isEqualTo "gear_attachments") then {
+            {
+                _x params ["_weapon", "_weaponName"];
+                _rows pushBack [format ["For your %1", _weaponName], "fits:" + _weapon, _icon, _amber];
+            } forEach ([] call RPG_fnc_getWeaponFits);
+        };
     };
 } forEach RPG_merchantCategoryDefinitions;
 [_display displayCtrl 9482, _rows] call RPG_fnc_fillShopList;

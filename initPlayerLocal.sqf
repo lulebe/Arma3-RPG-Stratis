@@ -34,7 +34,9 @@ addMissionEventHandler ["Loaded", {
     [player] call RPG_fnc_initMedicalUnit;
     [player] call RPG_fnc_initSkillSystem;
     call RPG_fnc_initSkillKeys;
+    call RPG_fnc_initLootBlock;
     [player] call RPG_fnc_addSearchAction;
+    [player] call RPG_fnc_addRepairAction;
     [] spawn RPG_fnc_initPlayerGear;
     call RPG_fnc_initHud;
     call RPG_fnc_initHomeClient;

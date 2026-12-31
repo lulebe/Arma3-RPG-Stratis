@@ -66,6 +66,7 @@ if !(isNil "RPG_clientCharacterId") then {
             format ["You are level %1: +%2 skill point%3.", _level, _gained, ["", "s"] select (_gained > 1)],
             "rpg\ui\images\points_ca.paa"
         ] call RPG_fnc_showNotice;
+        playSound "RPG_levelUp";
     };
 };
 

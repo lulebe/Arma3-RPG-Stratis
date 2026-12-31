@@ -95,10 +95,11 @@ if (_kind isEqualTo "glasses") exitWith {
     _message
 };
 
-// Items with their own slot. linkItem replaces the old one.
+// Items with their own slot. linkItem replaces the old one. ItemInfo type 621 is a UAV Terminal,
+// which goes in the GPS slot.
 if (toLower getText (_config >> "simulation") in [
     "nvgoggles", "itemmap", "itemgps", "itemcompass", "itemwatch", "itemradio"
-]) exitWith {
+] || {getNumber (_config >> "ItemInfo" >> "type") isEqualTo 621}) exitWith {
     player linkItem _className;
     _message
 };

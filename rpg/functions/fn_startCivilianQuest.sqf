@@ -11,6 +11,8 @@ if !(_result select 0) exitWith {_result};
 [_giver] call RPG_fnc_persistCivilian;
 _giver setVariable ["RPG_civilianQuestActive", true];
 _giver setVariable ["RPG_civilianQuestActiveId", _questId];
+// Each civilian gives only one quest.
+_giver setVariable ["RPG_civilianOffersQuest", false, true];
 [_giver, "civilianquest:work"] call RPG_fnc_removeDialogueTopic;
 
 private _definitionIndex = RPG_questDefinitions findIf {(_x select 0) isEqualTo _questId};
@@ -270,6 +272,8 @@ switch (_type) do {
 RPG_runtimeQuestAssets set [_stateKey, [_objects, [], _triggers, [], [], []]];
 [] call RPG_fnc_markCampaignDirty;
 if (_setupFailed) then {
+    // Nothing was started, so players can ask again.
+    _giver setVariable ["RPG_civilianOffersQuest", true, true];
     [false, _setupMessage]
 } else {
     [true, _name]

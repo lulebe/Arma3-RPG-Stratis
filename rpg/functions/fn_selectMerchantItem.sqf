@@ -55,6 +55,17 @@ if (_kind isEqualTo "weapon" && {_categoryId isNotEqualTo "gear_attachments"}) t
         _lines append [text format ["Needs %1 rank %2.", RPG_skillNames getOrDefault [_skill, _skill], _requiredRank], lineBreak];
     };
 };
+if (_categoryId isEqualTo "gear_attachments") then {
+    private _weaponFits = [] call RPG_fnc_getWeaponFits;
+    private _weaponNames = (_weaponFits select {toLower _className in (_x select 2)}) apply {_x select 1};
+    private _fitText = text (if (_weaponNames isEqualTo []) then {
+        "Does not fit your equipped weapons."
+    } else {
+        format ["Fits your %1.", _weaponNames joinString " and "]
+    });
+    _fitText setAttributes ["color", ["#85D680", "#A8B0AA"] select (_weaponNames isEqualTo [])];
+    _lines append [_fitText, lineBreak];
+};
 _lines pushBack text "Once unlocked, it is free at the terminals of your homes.";
 (_display displayCtrl 9485) ctrlSetStructuredText composeText _lines;
 (_display displayCtrl 9486) ctrlEnable (!_unlocked && _canPay);

@@ -42,7 +42,8 @@ skills only for themselves.
 
 **Merchant categories**
 
-- Vehicles: `vehicle_civilian`, `vehicle_light`, `vehicle_support`, `vehicle_armor`, `vehicle_air`
+- Vehicles: `vehicle_civilian`, `vehicle_light`, `vehicle_armor`, `vehicle_air`,
+  `vehicle_drone`
 - Weapons: `gear_handgun`, `gear_smg`, `gear_rifle`, `gear_marksman`, `gear_sniper`,
   `gear_machinegun`, `gear_launcherdumb`, `gear_launcherlock`
 - Equipment: `gear_attachments`, `gear_optics`, `gear_uniform`, `gear_vest`, `gear_headgear`,
@@ -121,7 +122,7 @@ setting explains it.
 | Skill prices | `RPG_skillCostDefault`, `RPG_skillCosts` | [`teachers.sqf`](../rpg/config/teachers.sqf) | [Skill teachers](runtime-api.md#skill-teacher-npcs) |
 | Greetings of merchants and teachers, and who has which voice | `RPG_greetingLines`, `RPG_greetingVoices`, `RPG_greetingVoiceCount` | [`general.sqf`](../rpg/config/general.sqf) | [Dialogue system](runtime-api.md#dialogue-system) |
 | Skill needed for a mod weapon or small drone | `RPG_weaponSkillOverrides`, `RPG_smallDroneClasses` | [`skillEffects.sqf`](../rpg/config/skillEffects.sqf) | [Skill effects](runtime-api.md#skill-effects) |
-| Air strikes, supply drops, searching bodies, better prices | `RPG_airStrike*`, `RPG_supplyDrop*`, `RPG_scavenger*`, `RPG_negotiator*` | [`skillEffects.sqf`](../rpg/config/skillEffects.sqf) | [Skill effects](runtime-api.md#skill-effects) |
+| Vehicle repairs, air strikes, supply drops, searching bodies, better prices | `RPG_repair*`, `RPG_airStrike*`, `RPG_supplyDrop*`, `RPG_scavenger*`, `RPG_negotiator*` | [`skillEffects.sqf`](../rpg/config/skillEffects.sqf) | [Skill effects](runtime-api.md#skill-effects) |
 | Time a notice stays on screen | `RPG_noticeSeconds` | [`general.sqf`](../rpg/config/general.sqf) | [Notices](runtime-api.md#windows-status-bar-and-notices) |
 | Levels | `RPG_xpPerLevel` | [`general.sqf`](../rpg/config/general.sqf) | [Character records](runtime-api.md#stable-character-records) |
 | Damage, downed time, revive, healing | `RPG_*Damage*`, `RPG_downed*`, `RPG_revive*`, `RPG_healthRegen*` | [`medical.sqf`](../rpg/config/medical.sqf) | [Medical](runtime-api.md#vanilla-medical-baseline) |

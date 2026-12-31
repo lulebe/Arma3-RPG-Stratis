@@ -19,12 +19,12 @@ RPG_explosiveDamageIncrementCap = 0.6;
 RPG_downedDamageThreshold = 0.9;
 // Seconds a downed player has before they die. Strength adds more.
 RPG_downedDurationSeconds = 40;
-// Seconds a revive takes without the Medic skill. Every Medic rank halves it.
-RPG_reviveBaseSeconds = 10;
-// A revive never takes fewer seconds than this.
-RPG_reviveMinimumSeconds = 2;
+// Seconds a revive takes: [without the Medic skill, at Medic rank 1, rank 2, rank 3].
+RPG_reviveSeconds = [10, 7, 4, 2];
 // How close, in metres, a player must be to revive a teammate.
 RPG_reviveDistance = 3;
+// Damage a player has right after a revive. 0.5 is 50% health.
+RPG_reviveDamage = 0.5;
 
 // --- Healing over time ---
 

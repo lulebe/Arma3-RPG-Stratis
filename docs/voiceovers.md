@@ -4,3 +4,4 @@
 |-----------|-------|
 | Victor | Jack  |
 | Pastor | Jonas |
+| Radio Station Operator | Rex Dalton |

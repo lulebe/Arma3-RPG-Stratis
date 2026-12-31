@@ -58,9 +58,22 @@ RPG_skillIcons = createHashMapFromArray [
     ["negotiator", "rpg\ui\images\page_money_ca.paa"]
 ];
 
+// Prices are at civilian reputation 0. A better reputation lowers the money part, a worse one raises it,
+// see RPG_civilianDiscountMax in merchants.sqf.
+
 // Price of every skill rank that is not listed in RPG_skillCosts: [skillPoints, money].
+// Endurance, Strength and Medic use it, because each of their ranks only adds more of the same.
 RPG_skillCostDefault = [1, 1000];
-// Special prices for single ranks.
-// Records: [skillId, rank, skillPoints, money], e.g. ["driving", 2, 1, 250].
-RPG_skillCosts = [
+// Prices of skills whose ranks unlock different things.
+// Records: [skillId, [[skillPoints, money] of rank 1, of rank 2, ...]].
+RPG_skillCosts = createHashMapFromArray [
+    ["driving", [[1, 1000], [1, 1500], [1, 2000]]],
+    ["piloting", [[1, 3000], [1, 4000], [1, 5000]]],
+    ["drones", [[1, 1500], [1, 2500], [1, 4000]]],
+    ["weapons", [[1, 1000], [1, 1500], [1, 2000]]],
+    ["explosives", [[1, 1000], [1, 1500], [1, 2500]]],
+    ["airStrike", [[1, 3000], [1, 4500], [1, 6000]]],
+    ["supplyDrop", [[1, 1500], [1, 2000], [1, 3000]]],
+    ["scavenger", [[1, 1000], [1, 1500], [1, 2000]]],
+    ["negotiator", [[1, 1500], [1, 2000], [1, 2500]]]
 ];

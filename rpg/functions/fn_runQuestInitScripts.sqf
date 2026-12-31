@@ -1,14 +1,12 @@
+// Server, internal: runs the init.sqf of every quest at mission start, before any steps.sqf. Each one runs
+// to its end before the next, so they are unscheduled: a script that waits must do so in a spawn.
 if (!isServer) exitWith {};
 
 {
-    private _initPath = _x param [11, ""];
+    private _questId = _x select 0;
+    private _initPath = _x select 11;
     if (_initPath isNotEqualTo "") then {
-        private _questId = _x select 0;
         private _initCode = compile (preprocessFileLineNumbers _initPath);
-        // Each script runs in its own scheduled thread so it may use sleep/waitUntil.
-        [_questId, _initCode] spawn {
-            params ["_questId", "_initCode"];
-            [_questId] call _initCode;
-        };
+        isNil {[_questId] call _initCode};
     };
 } forEach RPG_questDefinitions;

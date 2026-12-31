@@ -77,33 +77,40 @@ if (!isServer || {_players isEqualTo []}) exitWith {};
         };
     } forEach _worldSets;
 
-    // "completeOnClear": the place counts as done once all its world layers are cleared, with or
-    // without an accepted quest. startQuest refuses while prerequisites are missing; the
-    // quest then completes as soon as they are met.
+    // "completeOnClear": the quest starts by itself when a trigger of its world layers is active, and
+    // completes once all of them are cleared, also from outside the area. startQuest refuses while
+    // prerequisites are missing; a cleared quest then completes as soon as they are met.
     if !(_definition param [14, false]) then {continue};
     private _status = [_questId] call RPG_fnc_getQuestStatus;
     if !(_status in ["available", "active"]) then {continue};
 
     private _isDone = (_worldSets findIf {!([_questId, _x select 0] call RPG_fnc_isQuestSetCleared)}) < 0;
-    if (_isDone && {_status isEqualTo "available"} && {!(([_questId] call RPG_fnc_startQuest) select 0)}) then {continue};
+    if (_status isEqualTo "available") then {
+        private _isEntered = (_worldSets findIf {
+            triggerActivated (RPG_worldTriggers get (format ["%1:%2", _questId, _x select 0]))
+        }) >= 0;
+        if (_isDone || _isEntered) then {
+            [_questId] call RPG_fnc_startQuest;
+            _status = [_questId] call RPG_fnc_getQuestStatus;
+        };
+    };
+    if (_status isNotEqualTo "active") then {continue};
 
     // Without steps.sqf nothing else shows the players an objective.
-    if (_isDone || {_status isEqualTo "active"}) then {
-        if (
-            (_definition param [13, ""]) isEqualTo "" &&
-            {([_questId, "clear"] call RPG_fnc_getQuestTaskState) isEqualTo ""}
-        ) then {
-            [
-                format ["task:%1:clear", _questId],
-                _definition select 1,
-                _definition param [10, ""],
-                ["assigned", "succeeded"] select _isDone,
-                ((_worldSets select 0) select 3) select 0,
-                "campaign",
-                "",
-                "attack"
-            ] call RPG_fnc_setTask;
-        };
+    if (
+        (_definition param [13, ""]) isEqualTo "" &&
+        {([_questId, "clear"] call RPG_fnc_getQuestTaskState) isEqualTo ""}
+    ) then {
+        [
+            format ["task:%1:clear", _questId],
+            _definition select 1,
+            _definition param [10, ""],
+            ["assigned", "succeeded"] select _isDone,
+            ((_worldSets select 0) select 3) select 0,
+            "campaign",
+            "",
+            "attack"
+        ] call RPG_fnc_setTask;
     };
     if (_isDone) then {[_questId, "completed"] call RPG_fnc_setQuestStatus};
 } forEach +RPG_questDefinitions;

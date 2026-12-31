@@ -35,26 +35,12 @@ if !("victor" in _doneTasks) then {
     [_questId, "victor"] call RPG_fnc_waitForQuestTask;
 };
 
-// Reward: home_b belongs to all players without payment, like a bought home.
+// Reward: home_b, unless the players bought it before they talked to Victor.
 if !(RPG_ownedHomes getOrDefault ["home_b", false]) then {
-    RPG_ownedHomes set ["home_b", true];
-    private _home = RPG_homeLogicObjects getOrDefault ["home_b", objNull];
-    if (!isNull _home) then {
-        [_home] remoteExecCall ["RPG_fnc_removeHomeScrollAction", 0, true];
-        private _rgb = RPG_homeOwnedSphereColor;
-        (_home getVariable ["RPG_homeSphere", objNull]) setObjectTextureGlobal [
-            0,
-            format ["#(argb,8,8,3)color(%1,%2,%3,1,co)", _rgb select 0, _rgb select 1, _rgb select 2]
-        ];
-    };
-    ["home_b"] call RPG_fnc_refreshHomeMarkers;
-    [] call RPG_fnc_refreshHomeTerminals;
-    [] call RPG_fnc_markCampaignDirty;
-
-    private _homeName = (RPG_homes getOrDefault ["home_b", []]) param [1, "A home"];
+    ["home_b"] call RPG_fnc_giveHome;
     [
         "NEW HOME",
-        format ["%1 is yours. It is marked on your map.", _homeName],
+        format ["%1 is yours. It is marked on your map.", (RPG_homes get "home_b") select 1],
         "rpg\ui\images\home_ca.paa",
         [0.52, 0.84, 0.5, 1],
         "TaskSucceeded"

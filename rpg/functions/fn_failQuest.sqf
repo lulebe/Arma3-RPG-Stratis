@@ -9,7 +9,8 @@ if ((RPG_questStates getOrDefault [_questId, "available"]) isNotEqualTo "active"
 };
 
 [_questId] call RPG_fnc_stopQuestSteps;
-[_questId] call RPG_fnc_cleanupQuest;
+[_questId] call RPG_fnc_cleanupEndedQuest;
+[_questId] call RPG_fnc_removeQuestTopics;
 RPG_questCheckpoints deleteAt _questId;
 RPG_questParticipants set [_questId, []];
 if ((_questId find "civilian_") isEqualTo 0) then {

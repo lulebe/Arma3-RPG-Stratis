@@ -47,7 +47,7 @@ folders in and rebuild to assemble their own campaign.
 ## Layout
 
 ```text
-build.ps1 / build.cmd        The compiler. Validates quests, copies them, generates the registry.
+build.ps1 / build.cmd        The compiler. Validates quests and generates the registry.
 description.ext              CfgFunctions (every runtime function), CfgRemoteExec allowlist, UI classes.
 initServer.sqf               Server start: loads config + registry, inits quest system, civilians, L_ambiDrive.
 agents.sqf                   Paste target for the Eden Agency export: merchants, teachers and other NPCs as agents. Run by RPG_fnc_createNpcs.
@@ -59,7 +59,7 @@ rpg\config.sqf               Loads the settings files below with #include. Holds
 rpg\config\*.sqf             All tuning constants: general, medical, enemies, skillEffects, teachers (RPG_skillDefinitions, prices), civilians, homes, weather, merchants.
 rpg\functions\fn_*.sqf       Runtime functions, called as RPG_fnc_<name>.
 rpg\ui\                      All windows, included by description.ext: shared look (base.hpp), Campaign Hub (hub.hpp), merchant and home terminals (shop.hpp), smaller windows (windows.hpp), status bar, notices and subtitles (hud.hpp), pictures (images\*.paa).
-rpg\generated\               BUILD OUTPUT (questRegistry.sqf and copied quests). Never edit.
+rpg\generated\               BUILD OUTPUT (questRegistry.sqf). Never edit.
 quests\<id>\                 Authored quests: quest.json, quest.sqf, optional init.sqf, steps.sqf, resume.sqf, audio\ (voice files).
 quest-template\              Starting files for a new quest.
 L_ambiDrive\                 Third-party ambient road traffic by LAxemann (github.com/LAxemann/L_ambiDrive); config in L_ambiDrive\config.sqf. Its code is changed here, see docs\systems-overview.md; do not replace it with a fresh copy.
@@ -88,7 +88,9 @@ suite and no SQF linter. After edits, do static checks:
 
 **Quest pipeline.** `quests\<id>\quest.json` is the manifest (id, name,
 briefing, requires, minProgress, progressReward, xpReward, moneyReward,
-spawnSets). `quest.sqf` is the Eden export. The builder emits
+spawnSets). `quest.sqf` is the Eden export. The mission runs all quest files, voice files included, straight from
+`quests\<id>\`; nothing is copied. `RPG_fnc_spawnQuestSet` deletes exported groups that have no units (agents
+leave them behind). The builder checks the quests and emits
 `rpg\generated\questRegistry.sqf`, an array of positional records:
 `[id, name, requires, minProgress, progressReward, xp, money, scriptPath,
 spawnSets, resumePath, briefing, initPath, allowCancel, stepsPath, completeOnClear]`. A spawn set is
@@ -104,10 +106,11 @@ Eden **layer name string** from the export whitelist check (e.g. `"bootstrap"`,
 `"[def] main"`). An empty `trigger`
 spawns when the quest starts; a named trigger (placed in the bootstrap layer)
 spawns that set when a player enters it; `"manual"`
-sets spawn only through `RPG_fnc_spawnQuestSet` (`RPG_fnc_waitForQuestSet` waits for any set). The export is called with a named
+sets spawn only through `RPG_fnc_spawnQuestSet` (`RPG_fnc_waitForQuestSet` waits for any set). That function works
+while the quest is available or active, so `init.sqf` uses it for what is needed before the start; the end of the quest removes it, `RPG_questCleanupDelay` later. The export is called with a named
 layer whitelist, which is how the runtime spawns one Eden layer at a time. A set with `"world": true`
 exists without an active quest: `RPG_fnc_updateWorldSets` spawns it through a copy of its Eden trigger, removes it when players have left,
-and marks it `"cleared"` when its enemies are dead; `cleanupQuest` leaves it alone. Objects with `RPG_keepAfterQuest` outlive their layer (`RPG_keptQuestObjects`, `RPG_fnc_restoreKeptObjects`). Do not put
+and marks it `"cleared"` when its enemies are dead; `cleanupQuest` leaves it alone. The same function starts a `completeOnClear` quest when that trigger is active, so such a quest needs no bootstrap layer, `init.sqf` or trigger code. Objects and people with `RPG_keepAfterQuest` outlive their layer (`RPG_keptQuestObjects`, `RPG_fnc_restoreKeptObjects`). Do not put
 player units in a quest export (`selectPlayer` is rejected).
 
 **Quest lifecycle.** States: `available`, `active`, `completed`, `failed`,
@@ -122,18 +125,19 @@ compares them. Quests are offered by explicitly attached object topics
 (`RPG_fnc_registerQuestGiver` or `RPG_fnc_addQuestOfferTopic` -> `dialogueQuestOffer`
 -> `startQuest`) or may be started by quest author code in `init.sqf`. In-progress
 and final quest dialogue use `RPG_fnc_addQuestDialogueTopic`; quest code adds and
-removes that topic, and the automatic quest sphere follows topic registration.
+removes that topic (`RPG_fnc_removeQuestTopics` removes all of them when a quest is canceled or fails), and the automatic quest sphere follows topic registration.
 Rewards always go to all online players with a character ID (no reward policy).
 
 **Start order.** One thread in `RPG_fnc_initQuestSystem` starts all quest code: `RPG_fnc_createNpcs` runs
-`agents.sqf` and waits for it, then saved active quests and kept objects are restored, then `RPG_questsReady` is set, then
-`init.sqf` files and world layers run. Quests rely on this order and must not wait for campaign NPCs. Before
-`RPG_questsReady`, `startQuest` refuses and `setQuestStatus` delays a start.
+`agents.sqf` and waits for it, then the kept objects of ended quests are restored, then every `init.sqf` runs to its end, then
+saved active quests (layers, triggers, `steps.sqf`) and the other kept objects are restored, then `RPG_questsReady` is set, then world layers run. Before `RPG_questsReady`, `startQuest`
+refuses and `setQuestStatus` delays a start. So the order is always `init.sqf`, layers, `steps.sqf`, for new and restored
+quests. Quests rely on it and must not wait or check for campaign NPCs or for what their `init.sqf` creates. Keep
+"Order of execution" in `docs\quest-authoring.md` in sync.
 
-**init.sqf (optional, per quest).** Runs on the server at every mission start,
-after saved active quests are restored, in its own scheduled thread with
-`params ["_questId"]`. It attaches quest-offer topics to NPCs, creates a trigger, or waits on other
-quests. It must be idempotent (check `RPG_questStates`).
+**init.sqf (optional, per quest).** Runs on the server at every mission start, before any `steps.sqf`, with
+`params ["_questId"]`. It spawns layers that are needed before the quest starts, attaches quest-offer topics to NPCs or creates a trigger. It runs
+unscheduled, so code that waits (for another quest, for example) goes in a `spawn`.
 
 **steps.sqf (optional, per quest).** The running quest's logic. `RPG_fnc_runQuestSteps` spawns it with
 `[_questId, _doneTasks]` when the quest starts (`[]`) and when a mission start restores it (IDs of
@@ -191,7 +195,7 @@ are protected and held in place during a conversation (`protectDialogueUnit`), a
 player in `setDir` steps (`faceDialoguePlayer`). `animateTalking` moves lips and plays talking animations or gestures during every line. There is no
 Esc/force-cancel or distance watchdog, so offer `RPG_fnc_dialogueEndOption` in option lists. Skill teaching and
 quest offers are prebuilt handlers; skill prices are `RPG_skillCosts` in `rpg\config\teachers.sqf`
-(definitions are `[id, maxRank]`). All client->server dialogue
+(definitions are `[id, maxRank]`) and follow civilian reputation. All client->server dialogue
 input goes through `RPG_fnc_dialogueChoose`, which revalidates against the
 session's current options. Ambient dialogue has no session: `RPG_fnc_ambientSay` shows one line in the chat
 log of nearby players, and one server loop (`RPG_fnc_initAmbientDialogue`) plays the lines of
@@ -255,6 +259,33 @@ shot at by one leaves its post and hunts that player with one `doMove` per soldi
 groups, so nearby outposts stay out. Settings are in `rpg\config\enemies.sqf`. `RPG_noHunt` on a group or one of its
 units is the exception. Do not fix passive enemies in quest files.
 
+## Keep code simple
+
+Write the code for the mission as it is, not for every way it could be broken. The author knows what is in
+their quests, and a script error in the RPT log that names the missing thing is better than code that hides it.
+
+- **Do not check for things that are always there.** An object with an Eden variable name exists once its layer has
+  spawned, `agents.sqf` NPCs exist before any quest code, and `init.sqf` has finished before `steps.sqf` starts. Use the
+  variable directly: no `missionNamespace getVariable [..., objNull]`, no `isNull` or `isNil` guard, no search for a
+  substitute, no log message for the case that the author deleted it.
+- **Do check for what really happens in play:** the player cancels the quest, a unit dies, a player leaves, a saved quest continues
+  halfway. If such a check is not obvious, say in a comment which situation it is for.
+- **Do not work around the framework in a quest file.** If a quest needs a ready flag, a wait for another script, or
+  an index into `RPG_questDefinitions`, then a function is missing or the start order is wrong. Fix it there, so that the quest needs one call.
+- **Do not repeat what is already done:** settings from the Eden export, a condition that an earlier check covers, a loop
+  that sets the same value again.
+
+```sqf
+// Wrong: the operator is in the layer that was spawned one line earlier.
+private _operator = missionNamespace getVariable ["my_quest_operator", objNull];
+if (isNull _operator) then { /* search the layer for a person */ };
+if (isNull _operator) exitWith {diag_log "The layer needs the operator."};
+_operator disableAI "MOVE";
+
+// Right:
+my_quest_operator disableAI "MOVE";
+```
+
 ## Conventions
 
 - SQF style: `params` entries use a name plus a default only, never a third
@@ -290,7 +321,7 @@ slot needs its own `RPG_characterId`. Slots without a player stay empty, never A
 Needs in-game validation: `HandleDamage` blocking lethal hits (incl. vehicle
 explosions and moving downed players out of vehicles), revive in hosted MP, respawn, player slots (empty in single player and with fewer than four players, joining later, body removed when a player leaves), seat/weapon gating, saved gear (new character, continued campaign, rejoin, respawn, removal of the old body), JIP actions, money RPCs, sending money (Money page, amount field, notification), civilian
 agent `moveTo` behaviour and marker attachment, the dialogue window/subtitles,
-the Campaign Hub and status bar layout and pictures, home terminals (dialog, gear swaps, kept and removed ammunition, attachments on the held weapon, vehicle spawning), gradual weather changes, savegame loading (`Loaded` handler, map handlers, task links, bleedout), steps.sqf restore and termination, kept quest objects (after the quest, a savegame and a mission start; simple objects), dynamic simulation on all groups, hunting enemies (start by sight and by shots, shooting between runs, search, giving up, return, `targetKnowledge` times), world layers (trigger copies, spawning, removal, taken vehicles, sleeping triggers, clearing before and after accepting), quest tasks (logbook, marker moves, notifications, respawn), beds (sleep screen, time skip and weather sync, fog density), vehicle spawn points, notices, the merchant, conversation, interaction, home purchase and sleep windows (layout, pictures, text on the right of list rows), air strikes (key after a savegame, jet flight and sound, blast sizes, kill credit, icon), supply drops (landing spot, parachute, crate content, vehicle menu, vehicles on slopes), searching bodies (hold action, dead units' side and weapon, unlocks), negotiator prices,
+the Campaign Hub and status bar layout and pictures, home terminals (dialog, gear swaps, kept and removed ammunition, attachments on the held weapon, vehicle spawning), gradual weather changes, savegame loading (`Loaded` handler, map handlers, task links, bleedout), start order (`init.sqf` unscheduled, before `steps.sqf`), layers spawned before the quest starts, kept people, steps.sqf restore and termination, kept quest objects (after the quest, a savegame and a mission start; simple objects), dynamic simulation on all groups, hunting enemies (start by sight and by shots, shooting between runs, search, giving up, return, `targetKnowledge` times), world layers (trigger copies, spawning, removal, taken vehicles, sleeping triggers, clearing before and after accepting, `completeOnClear` quests starting on entry), quest tasks (logbook, marker moves, notifications, respawn), beds (sleep screen, time skip and weather sync, fog density), vehicle spawn points, notices, the merchant, conversation, interaction, home purchase and sleep windows (layout, pictures, text on the right of list rows), air strikes (key after a savegame, jet flight and sound, blast sizes, kill credit, icon), supply drops (landing spot, parachute, crate content, vehicle menu, vehicles on slopes), searching bodies (hold action, dead units' side and weapon, unlocks), negotiator prices,
 `disableAI`/`allowDamage` on dialogue NPCs (incl. agents), talking animations, gestures and lips (agents, clients, smooth start and stop, stopping with the line, while turning, walking off afterwards), NPCs turning to the player and back (agents, grouped units, units with disabled simulation, seen from a client), `playSound3D` of
 mission files, ambient dialogue and speeches (range, chat lines, voices stopping on death), and `CfgRemoteExec` target 0 on a hosted server.
 

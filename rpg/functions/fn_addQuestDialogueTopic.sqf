@@ -1,6 +1,7 @@
 // Server: attaches quest-specific dialogue to an NPC or other object.
 // The sphere appears automatically while this topic is registered. Quest code
-// must add/remove it when the offer or dialogue stage is appropriate.
+// must add/remove it when the offer or dialogue stage is appropriate. Canceled and failed quests lose
+// all their topics automatically.
 //   [_source, _questId, _topicId, _label, _handler, _args, _condition]
 //       call RPG_fnc_addQuestDialogueTopic
 // _handler is code or a list of nodes (see RPG_fnc_dialogueTree). _condition is optional

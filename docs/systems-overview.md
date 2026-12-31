@@ -7,7 +7,7 @@ in-game validation.
 ## Goals and authority model
 
 The campaign is one continuous Arma mission. Eden-authored quests are content
-packages copied into the main mission by `build.ps1`; they are not sub-missions
+packages that the main mission runs from `quests\<id>\`; they are not sub-missions
 loaded at runtime. The server is authoritative for campaign quest state,
 character records, tasks, journal entries, faction reputation, and transactions.
 Clients receive snapshots for presentation.
@@ -59,8 +59,7 @@ Quest state is campaign-global: `available`, `active`, `completed`, `failed`,
 or `canceled`. For authored quests the last three are final: they are saved and
 the quest can never be offered or started again. Declining an offer or canceling
 an active quest from the Campaign Hub both record `canceled`, without failure UI.
-A declined offer needs no cleanup because Eden assets spawn only after start; the exception,
-world layers, stays in the world.
+A declined offer removes the layers that `init.sqf` spawned for it; world layers and kept objects stay in the world.
 Start requests check prerequisites, campaign progress and the current state. Completion applies the configured progress reward and
 awards configured XP and money to every online player with a stable character
 ID. This is fixed behavior and cannot be changed per quest.
@@ -69,7 +68,8 @@ Quest-author-created NPCs or objects can be attached to one or more specific
 quests with `RPG_fnc_registerQuestGiver`, `RPG_fnc_addQuestOfferTopic` or
 `RPG_fnc_addQuestDialogueTopic`. These are explicit helpers: they do not search
 for or offer every available quest. The quest author chooses the source and
-quest ID and adds/removes the topic from quest code.
+quest ID and adds/removes the topic from quest code. When a quest is canceled or fails, `RPG_fnc_removeQuestTopics`
+removes all its topics.
 
 The sphere is automatic for quest-specific dialogue. It appears while at least one
 offer or in-progress/final quest topic is registered and removes it as soon as
@@ -86,14 +86,21 @@ World layers (spawn sets with `"world": true`) exist without an active quest. On
 (`RPG_fnc_updateWorldSets`, every `RPG_worldTickSeconds`) spawns them when a copy of their Eden
 trigger is active, removes them after everyone has left, and records in `RPG_questSpawnSetStates` when all enemies are dead
 (`"cleared"`, saved with the campaign). They use the same set keys as other layers, so a quest
-that starts later takes over what is already there. `completeOnClear` quests complete from this
-loop, also without having been accepted. Killed units and taken vehicles are remembered per layer
+that starts later takes over what is already there. `completeOnClear` quests start from this loop when
+the trigger copy of one of their world layers is active, and complete from it when all are cleared. Killed units and taken vehicles are remembered per layer
 in `RPG_worldSetLosses`, which is not part of the campaign save. See "World layers" in
 `quest-authoring.md`.
 
+`RPG_fnc_spawnQuestSet` works while a quest is available or active, so `init.sqf` can spawn what is needed before the start,
+at every mission start. The end of the quest removes it. See "Before the quest starts" in `quest-authoring.md`.
+
+When a quest ends, `RPG_fnc_cleanupEndedQuest` waits `RPG_questCleanupDelay` (30 seconds) before it removes the layers, so
+that nothing vanishes in front of the players at that moment.
+
 Objects with `RPG_keepAfterQuest` in their init field stay when their layer is removed. `RPG_fnc_spawnQuestSet`
 records them in `RPG_keptQuestObjects`, `RPG_fnc_cleanupQuest` skips them, and the campaign save stores their
-Eden IDs. At a mission start `RPG_fnc_restoreKeptObjects` spawns their layers and removes the rest at once.
+Eden IDs. At a mission start `RPG_fnc_restoreKeptObjects` spawns their layers and removes the rest at once, for ended
+quests before `init.sqf` and for all others after the running quests are back.
 When a layer spawns again, its new objects replace the kept ones. See "Kept objects" in `quest-authoring.md`.
 
 The same loop turns on Arma's dynamic simulation for every AI group
@@ -154,7 +161,7 @@ the change, broadcast the updated state, and queue persistence.
 
 The skill page displays skill ranks but does not spend skill points. Configured
 teacher NPCs offer a "learn a skill" dialogue topic listing only the next learnable
-rank of each skill, with skill-point and money prices (`RPG_skillCosts`); the server
+rank of each skill, with skill-point and money prices (`RPG_skillCosts`, changed by civilian goodwill); the server
 checks the character, points and money before training.
 Driving (land vehicles) and piloting (aircraft) rank 1 gate driver seats. Anyone can drive a boat;
 rank 2 gates turret/gunner/commander seats, and rank 3 in either line grants vehicle-repair capability
@@ -256,9 +263,9 @@ Campaign Hub shows it after the first change.
 
 Quest code can set the value with `RPG_fnc_setFactionReputation`.
 
-Its only effect is on the prices of civilian merchants: up to 25% lower at 100 and up to 25%
-higher at -100 (`RPG_civilianMerchantDiscountMax`). It does not change the
-prices of homes, home ammunition and skill training. A merchant counts as civilian by the fourth argument of
+Its only effect is on the prices of civilian merchants and of skill training: up to 25% lower at 100 and up to 25%
+higher at -100 (`RPG_civilianDiscountMax`). It does not change the
+prices of homes and home ammunition. Training follows it at every teacher. A merchant counts as civilian by the fourth argument of
 `RPG_fnc_registerMerchant`, or else by its side or class.
 
 A killed unit counts as civilian when it is an ambient civilian or its group is on the civilian
@@ -354,7 +361,7 @@ There is no general cleanup. Each source of vehicles has its own rule:
 | --- | --- |
 | Vehicle spawn points | by the loop above, when empty, far from players, and destroyed or away from their spot |
 | Home terminals | when the same home spawns another vehicle and they stand on its spot, empty or destroyed; anywhere else they stay |
-| Quest layers | when the quest ends, wherever they are |
+| Quest layers | 30 seconds after the quest ends, wherever they are |
 | Quest and world layers, with `RPG_keepAfterQuest` | never, see [Kept objects](quest-authoring.md#kept-objects) |
 | World layers | with the layer, after the players have left; one driven more than 100 m away, without AI crew, stays |
 | Ambient traffic | when stuck, left by the driver, destroyed, or far from all players |
@@ -383,7 +390,7 @@ Server state per conversation is a session hashmap stored on the NPC and player
 (`RPG_dialogueSession`, server-local); the server broadcasts UI events
 (`RPG_fnc_dialogueClientEvent`): the initiating player gets the `RPG_DialogueMenu`
 dialog (idd 8470), everyone else gets a subtitle on the HUD (text idc 9120) and
-hears voice lines (`playSound3D` of files copied to `rpg\generated\audio\<quest>\`).
+hears voice lines (`playSound3D` of files in `quests\<quest>\audio\`).
 Player and NPC are made invincible/captive and the NPC frozen
 (`RPG_fnc_protectDialogueUnit`, locality-aware, restores the prior state). The NPC turns to the player with
 `RPG_fnc_faceDialoguePlayer`, and back when the player has walked away; a
@@ -529,7 +536,7 @@ rules, APIs, checkpoint/resume contract, and current limitations. See
 medical function signatures. In brief:
 
 - Keep all quest units AI-only; do not use Player or Playable units.
-- Use a bootstrap layer for the quest-area trigger. Optional independent pickup
+- Use a bootstrap layer for the quest-area trigger, except for world layers. Optional independent pickup
   assets can use their own immediate or trigger-bound layer.
 - Prefix trigger variables with `RPG_quest_<questId>_`.
 - Keep quest state transitions and reward logic on the server.

@@ -26,7 +26,8 @@ if ((_questId find "civilian_") isEqualTo 0) then {
 };
 
 [_questId] call RPG_fnc_stopQuestSteps;
-[_questId] call RPG_fnc_cleanupQuest;
+[_questId] call RPG_fnc_cleanupEndedQuest;
+[_questId] call RPG_fnc_removeQuestTopics;
 RPG_questCheckpoints deleteAt _questId;
 RPG_questParticipants set [_questId, []];
 RPG_completedQuestIds deleteAt _questId;

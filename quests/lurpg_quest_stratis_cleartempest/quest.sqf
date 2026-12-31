@@ -6,7 +6,6 @@ params [["_layerWhiteList",[],[[]]],["_layerBlacklist",[],[[]]],["_posCenter",[0
 private _allWhitelisted = _layerWhiteList isEqualTo [];
 private _layerRoot = (_allWhitelisted || {true in _layerWhiteList}) && {!(true in _layerBlackList)};
 private _layer2 = (_allWhitelisted || {"main" in _layerWhiteList}) && {!("main" in _layerBlackList)};
-private _layer0 = (_allWhitelisted || {"bootstrap" in _layerWhiteList}) && {!("bootstrap" in _layerBlackList)};
 
 
 ///////////////////////////////////////////////////////////////////////////////////////////
@@ -423,7 +422,7 @@ private _triggers = [];
 private _triggerIDs = [];
 
 private _item1 = objNull;
-if (_layer0) then {
+if (_layer2) then {
 	_item1 = createTrigger ["EmptyDetectorAreaR250",[1984.55,3521.34,0],true];
 	_this = _item1;
 	_triggers pushback _this;
@@ -526,8 +525,7 @@ private _logicIDs = [];
 
 ///////////////////////////////////////////////////////////////////////////////////////////
 // Layers
-if (_layer2) then {missionNamespace setVariable ["RPG_quest_lurpg_quest_stratis_cleartempest_main",[[_item4,_item5,_item6,_item7,_item13,_item14,_item16,_item17,_item18,_item19],[]]];};
-if (_layer0) then {missionNamespace setVariable ["RPG_quest_lurpg_quest_stratis_cleartempest_bootstrap",[[_item1],[]]];};
+if (_layer2) then {missionNamespace setVariable ["RPG_quest_lurpg_quest_stratis_cleartempest_main",[[_item4,_item5,_item6,_item7,_item13,_item14,_item16,_item17,_item18,_item19,_item1],[]]];};
 
 
 ///////////////////////////////////////////////////////////////////////////////////////////

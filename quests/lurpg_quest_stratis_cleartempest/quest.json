@@ -10,7 +10,6 @@
   "allowCancel": false,
   "completeOnClear": true,
   "spawnSets": [
-    { "id": "bootstrap", "layer": "bootstrap", "trigger": "" },
     {
       "id": "main",
       "layer": "main",

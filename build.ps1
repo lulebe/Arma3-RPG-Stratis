@@ -6,7 +6,7 @@ $ErrorActionPreference = "Stop"
 
 $questSourceDirectory = Join-Path $MissionDirectory "quests"
 $generatedDirectory = Join-Path $MissionDirectory "rpg\generated"
-$generatedQuestDirectory = Join-Path $generatedDirectory "quests"
+$utf8WithoutBom = New-Object System.Text.UTF8Encoding -ArgumentList $false
 
 function ConvertTo-SqfString {
     param([string]$Value)
@@ -138,6 +138,8 @@ if (Test-Path -LiteralPath $questSourceDirectory) {
         }
 
         $spawnSets = @()
+        # The export without the triggers of world layers, to find other content that never spawns.
+        $spawnedScript = $questScript
         if ($properties -contains "spawnSets") {
             if ($manifest.spawnSets -isnot [System.Array] -or $manifest.spawnSets.Count -eq 0) {
                 throw "$manifestPath`: 'spawnSets' must be a non-empty JSON array."
@@ -207,6 +209,9 @@ if (Test-Path -LiteralPath $questSourceDirectory) {
                             throw "$manifestPath`: world layer '$layerName' needs a named trigger, which says when it appears."
                         }
                         $worldTrigger = Get-WorldTrigger $questScript $triggerName $manifestPath
+                        $triggerBlock = '(?m)^if \(_layer\w+\) then \{\r?\n\s*_item\d+ = createTrigger\b(?:(?!^\};)[\s\S])*?^\s*' +
+                            [regex]::Escape($triggerName) + '\s*=\s*_this\s*;(?:(?!^\};)[\s\S])*^\};'
+                        $spawnedScript = $spawnedScript -replace $triggerBlock, ""
                     }
                 }
 
@@ -218,15 +223,16 @@ if (Test-Path -LiteralPath $questSourceDirectory) {
                 }
             }
 
-            # Anything outside the declared layers never spawns, which is easy to miss in Eden.
-            $exportedLayers = [regex]::Matches($questScript, '"([^"]+)"\s+in\s+_layerWhiteList\b', 'IgnoreCase') |
-                ForEach-Object { $_.Groups[1].Value } | Sort-Object -Unique
+            # Anything outside the declared layers never spawns, which is easy to miss in Eden. Triggers
+            # of world layers do not need to: the runtime uses its own copy of them.
+            $exportedLayers = [regex]::Matches($questScript, '(_layer\d+)\s*=[^\r\n]*?"([^"]+)"\s+in\s+_layerWhiteList\b', 'IgnoreCase')
             foreach ($exportedLayer in $exportedLayers) {
-                if ($spawnLayerNames -notcontains $exportedLayer) {
-                    Write-Warning "$manifestPath`: Eden layer '$exportedLayer' has no spawn set and will never spawn."
+                $layerContent = '(?m)^if \(' + $exportedLayer.Groups[1].Value + '\) then \{\s*$'
+                if ($spawnLayerNames -notcontains $exportedLayer.Groups[2].Value -and $spawnedScript -match $layerContent) {
+                    Write-Warning "$manifestPath`: Eden layer '$($exportedLayer.Groups[2].Value)' has no spawn set and will never spawn."
                 }
             }
-            if ($questScript -match 'if\s*\(_layerRoot\)') {
+            if ($spawnedScript -match 'if\s*\(_layerRoot\)') {
                 Write-Warning "$scriptPath`: some Eden objects are not in any layer and will never spawn."
             }
         }
@@ -239,7 +245,8 @@ if (Test-Path -LiteralPath $questSourceDirectory) {
             }
         }
 
-        if (@($spawnSets | Where-Object { $_.Trigger -notin @("", "manual") }).Count -gt 0 -and
+        # World layers use a copy of their trigger, so only other layers need it to be spawned.
+        if (@($spawnSets | Where-Object { $_.Trigger -notin @("", "manual") -and $_.WorldTrigger -eq "[]" }).Count -gt 0 -and
             @($spawnSets | Where-Object { $_.Trigger -eq "" }).Count -eq 0) {
             throw "$manifestPath`: trigger-bound spawn sets require at least one start-layer spawn set containing their trigger."
         }
@@ -283,32 +290,14 @@ if (Test-Path -LiteralPath $questSourceDirectory) {
             }
         }
         $initScriptPath = Join-Path $directory.FullName "init.sqf"
-        $initScriptToBuild = ""
-        if (Test-Path -LiteralPath $initScriptPath -PathType Leaf) {
-            if ((Get-Content -LiteralPath $initScriptPath -Raw) -match 'selectPlayer') {
-                throw "$initScriptPath`: remove player units from the init export; it contains 'selectPlayer'."
-            }
-            $initScriptToBuild = $initScriptPath
-        }
         $stepsScriptPath = Join-Path $directory.FullName "steps.sqf"
-        $stepsScriptToBuild = ""
-        if (Test-Path -LiteralPath $stepsScriptPath -PathType Leaf) {
-            $stepsScriptToBuild = $stepsScriptPath
-        }
-        $resumeScriptToBuild = ""
-        if (Test-Path -LiteralPath $resumeScriptPath -PathType Leaf) {
-            $resumeScriptToBuild = $resumeScriptPath
-        }
-
-        $audioDirectory = Join-Path $directory.FullName "audio"
-        $audioToBuild = ""
-        if (Test-Path -LiteralPath $audioDirectory -PathType Container) {
-            $audioToBuild = $audioDirectory
+        $hasInitScript = Test-Path -LiteralPath $initScriptPath -PathType Leaf
+        if ($hasInitScript -and (Get-Content -LiteralPath $initScriptPath -Raw) -match 'selectPlayer') {
+            throw "$initScriptPath`: remove player units from the init export; it contains 'selectPlayer'."
         }
 
         $quests += [pscustomobject]@{
             Id             = $id
-            AudioDirectory = $audioToBuild
             Name           = [string]$manifest.name
             Requires       = $requirements
             MinProgress    = ConvertTo-SqfInteger $manifest.minProgress "minProgress" $manifestPath
@@ -319,10 +308,9 @@ if (Test-Path -LiteralPath $questSourceDirectory) {
             AllowCancel    = $allowCancel
             CompleteOnClear = $completeOnClear
             SpawnSets      = $spawnSets
-            ScriptPath     = $scriptPath
-            ResumeScriptPath = $resumeScriptToBuild
-            InitScriptPath = $initScriptToBuild
-            StepsScriptPath = $stepsScriptToBuild
+            HasResumeScript = Test-Path -LiteralPath $resumeScriptPath -PathType Leaf
+            HasInitScript  = $hasInitScript
+            HasStepsScript = Test-Path -LiteralPath $stepsScriptPath -PathType Leaf
         }
     }
 }
@@ -371,30 +359,7 @@ foreach ($quest in $quests) {
     Visit-Quest -Id $quest.Id -Visiting $visiting -Visited $visited
 }
 
-New-Item -ItemType Directory -Force -Path $generatedQuestDirectory | Out-Null
-$generatedAudioDirectory = Join-Path $generatedDirectory "audio"
-if (Test-Path -LiteralPath $generatedAudioDirectory) {
-    Remove-Item -LiteralPath $generatedAudioDirectory -Recurse -Force
-}
-foreach ($quest in $quests) {
-    $questOutputDirectory = Join-Path $generatedQuestDirectory $quest.Id
-    New-Item -ItemType Directory -Force -Path $questOutputDirectory | Out-Null
-    if ($quest.AudioDirectory -ne "") {
-        $audioOutputDirectory = Join-Path $generatedAudioDirectory $quest.Id
-        New-Item -ItemType Directory -Force -Path $audioOutputDirectory | Out-Null
-        Copy-Item -Path (Join-Path $quest.AudioDirectory "*") -Destination $audioOutputDirectory -Recurse -Force
-    }
-    Copy-Item -LiteralPath $quest.ScriptPath -Destination (Join-Path $questOutputDirectory "quest.sqf") -Force
-    if ($quest.ResumeScriptPath -ne "") {
-        Copy-Item -LiteralPath $quest.ResumeScriptPath -Destination (Join-Path $questOutputDirectory "resume.sqf") -Force
-    }
-    if ($quest.StepsScriptPath -ne "") {
-        Copy-Item -LiteralPath $quest.StepsScriptPath -Destination (Join-Path $questOutputDirectory "steps.sqf") -Force
-    }
-            if ($quest.InitScriptPath -ne "") {
-                Copy-Item -LiteralPath $quest.InitScriptPath -Destination (Join-Path $questOutputDirectory "init.sqf") -Force
-            }
-}
+New-Item -ItemType Directory -Force -Path $generatedDirectory | Out-Null
 
 $registryLines = @(
     "// Generated by build.ps1. Edit quest manifests, not this file."
@@ -415,16 +380,16 @@ for ($index = 0; $index -lt $quests.Count; $index++) {
             $_.WorldTrigger
     }) -join ", ")
     $resumePath = ""
-    if ($quest.ResumeScriptPath -ne "") {
-        $resumePath = "rpg\generated\quests\$($quest.Id)\resume.sqf"
+    if ($quest.HasResumeScript) {
+        $resumePath = "quests\$($quest.Id)\resume.sqf"
     }
     $initPath = ""
-    if ($quest.InitScriptPath -ne "") {
-        $initPath = "rpg\generated\quests\$($quest.Id)\init.sqf"
+    if ($quest.HasInitScript) {
+        $initPath = "quests\$($quest.Id)\init.sqf"
     }
     $stepsPath = ""
-    if ($quest.StepsScriptPath -ne "") {
-        $stepsPath = "rpg\generated\quests\$($quest.Id)\steps.sqf"
+    if ($quest.HasStepsScript) {
+        $stepsPath = "quests\$($quest.Id)\steps.sqf"
     }
     $allowCancelLiteral = "false"
     if ($quest.AllowCancel) {
@@ -442,7 +407,7 @@ for ($index = 0; $index -lt $quests.Count; $index++) {
         $quest.ProgressReward, `
         $quest.XpReward, `
         $quest.MoneyReward, `
-        (ConvertTo-SqfString "rpg\generated\quests\$($quest.Id)\quest.sqf"), `
+        (ConvertTo-SqfString "quests\$($quest.Id)\quest.sqf"), `
         $sqfSpawnSets, `
         (ConvertTo-SqfString $resumePath), `
         (ConvertTo-SqfString $quest.Briefing), `
@@ -459,6 +424,5 @@ for ($index = 0; $index -lt $quests.Count; $index++) {
 $registryLines += "];"
 
 $registryPath = Join-Path $generatedDirectory "questRegistry.sqf"
-$utf8WithoutBom = New-Object System.Text.UTF8Encoding -ArgumentList $false
 [System.IO.File]::WriteAllLines($registryPath, [string[]]$registryLines, $utf8WithoutBom)
 Write-Host "Built $($quests.Count) quest(s). Registry: $registryPath"

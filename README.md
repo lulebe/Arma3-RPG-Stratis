@@ -1,8 +1,8 @@
 # RPG Stratis
 
 An Arma 3 mission scaffold for a continuous open-world RPG campaign. Quest
-packages are authored in Eden, exported as SQF, and assembled into the main
-mission with the dependency-free Windows PowerShell builder.
+packages are authored in Eden, exported as SQF, and run from the `quests` folder.
+A dependency-free Windows PowerShell builder checks them and generates their registry.
 
 ## Mods
 
@@ -25,7 +25,7 @@ Recommended for editing the mission or quests in Eden, not needed to play:
    units. Use a quest-prefixed variable name for each trigger, such as
    `RPG_quest_rescue_contact_area`.
 4. Export the quest scenario with **Export as SQF**, replacing `quest.sqf`.
-   Keep the entry trigger in a bootstrap layer, quest-area assets in deferred
+   Keep the entry trigger in a bootstrap layer (not needed for world layers), quest-area assets in deferred
    layers, and optional pickups in immediate or independently triggered layers.
 5. From this mission folder, run `build.cmd`, then open the combined mission in
    Eden/Arma. Rebuild whenever a manifest or export changes.
@@ -49,7 +49,7 @@ Stable per-character persistence requires a unique `RPG_characterId` or Eden
 Variable Name on each playable unit. The current persistence is local to the
 host/server profile, not a shared database. Skills gate vehicle seats and weapons
 and affect fatigue, downed time and revive time. Civilian reputation changes
-civilian merchant prices; other faction effects are not implemented.
+civilian merchant and skill training prices; other faction effects are not implemented.
 
 Merchants sell unlocks to each player separately, and homes can be bought for everyone. Home terminals equip
 unlocked gear, sell ammunition and spawn unlocked vehicles. Home beds skip time for all players. Each

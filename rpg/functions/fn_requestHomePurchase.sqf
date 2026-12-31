@@ -25,22 +25,5 @@ if (_balance < _price) exitWith {
 };
 
 [_characterId, -_price] call RPG_fnc_adjustMoney;
-RPG_ownedHomes set [_homeId, true];
-
-private _logic = RPG_homeLogicObjects getOrDefault [_homeId, objNull];
-if (!isNull _logic) then {
-    [_logic] remoteExecCall ["RPG_fnc_removeHomeScrollAction", 0, true];
-    private _sphere = _logic getVariable ["RPG_homeSphere", objNull];
-    if (!isNull _sphere) then {
-        private _rgb = RPG_homeOwnedSphereColor;
-        _sphere setObjectTextureGlobal [
-            0,
-            format ["#(argb,8,8,3)color(%1,%2,%3,1,co)", _rgb select 0, _rgb select 1, _rgb select 2]
-        ];
-    };
-};
-
-[_homeId] call RPG_fnc_refreshHomeMarkers;
-[] call RPG_fnc_refreshHomeTerminals;
-[] call RPG_fnc_markCampaignDirty;
+[_homeId] call RPG_fnc_giveHome;
 [true, format ["Purchased %1.", _record select 1]] remoteExecCall ["RPG_fnc_homePurchaseResult", _player];

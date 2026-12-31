@@ -128,7 +128,7 @@ bleedout timer continues while a teammate is holding the revive action.
   `RPG_negotiatorMerchantDiscount`, on top of civilian goodwill. Rank 2 raises the money from civilian errands by
   `RPG_negotiatorErrandBonus`. Rank 3 lowers home prices by `RPG_negotiatorHomeDiscount` and multiplies the
   goodwill lost for killing a civilian by `RPG_negotiatorPenaltyFactor`. Each player gets only their own bonus.
-  Skill training and ammunition at homes keep their price.
+  It does not change the price of skill training or of ammunition at homes.
 
 A new skill with its own key: add the key to `RPG_fnc_initSkillKeys` and start its function with
 `["skillId", _range] call RPG_fnc_prepareSkillCall`. This checks training and cooldown and returns the spot the player
@@ -193,9 +193,12 @@ Pass an empty list to remove the topic:
 [_teacher, []] call RPG_fnc_registerSkillTeacher;
 ```
 
-Prices are set in `rpg\config\teachers.sqf`: `RPG_skillCostDefault = [skillPoints, money]`
-(default `[1, 1000]`) applies to every skill rank, and `RPG_skillCosts` lists
-overrides as `[skillId, rank, skillPoints, money]`, e.g. `["driving", 2, 1, 250]`.
+Prices are set in `rpg\config\teachers.sqf`: `RPG_skillCosts` holds a `[skillPoints, money]` pair per rank,
+e.g. `["weapons", [[1, 1000], [1, 1500], [1, 2000]]]`. Ranks that are not listed cost
+`RPG_skillCostDefault` (`[1, 1000]`). Skills that only add more of the same with each rank use the default,
+the others get more expensive with every rank. Civilian reputation changes the money part at every teacher
+by the same share as at [civilian merchants](#merchant-npcs-and-equipment-unlocks).
+`[_skillId, _rank] call RPG_fnc_getSkillCost` returns the final `[skillPoints, money]`.
 Skill display names are in `RPG_skillNames`. Skill definitions are
 `[skillId, maxRank]`. `RPG_skillRankNames` optionally says what each rank teaches; the teacher's list
 shows it, e.g. "Weapons, rank 2 (machine guns)".
@@ -245,7 +248,7 @@ one category at a time.
 Civilian merchants apply civilian faction reputation to base catalog prices:
 `basePrice * (1 - (civilianReputation / 100 * 0.25))`, rounded to whole credits. Reputation
 is clamped to `-100..100`, so civilian prices range from 25% below to 25% above base. The 0.25
-is `RPG_civilianMerchantDiscountMax` in `rpg\config\merchants.sqf`. The Negotiator skill lowers the price of every
+is `RPG_civilianDiscountMax` in `rpg\config\merchants.sqf`. The Negotiator skill lowers the price of every
 merchant, see [Skill effects](#skill-effects). Prices the player sees and pays come from
 `[_merchant, _basePrice, _characterId] call RPG_fnc_getMerchantPrice`.
 
@@ -339,6 +342,12 @@ An object with several interaction options can set the public variable
 Purchasable homes show a `Sign_Sphere200cm_F` blue sphere and 3D name/price label. The
 scroll-wheel action, available within `RPG_homePurchaseRadius` (12 m, height ignored), opens a window
 with the price before buying the shared home. The server does not check the distance again. The buyer pays, and all players can use the home.
+To give a home to the players without payment, for example as a quest reward, call this on the server:
+
+```sqf
+["home_alpha"] call RPG_fnc_giveHome;
+```
+
 Purchased homes get a green sphere and a map marker. Clicking near that marker on the open map
 fast travels there at once and for free. Fast travel is refused while the player is downed or in
 any vehicle.
@@ -580,8 +589,7 @@ starts a quest through accept/decline.
   "close the dialogue and do something" (NPC flees, quest starts, skill bought).
   Without it the player returns to the topic menu.
 - **`RPG_fnc_questAudio [questId, "file.ogg"]`**: mission path of a voice file.
-  Put audio (`.ogg`, `.wav`, `.wss`) in `quests\<id>\audio\`; the build copies it
-  to `rpg\generated\audio\<id>\`. The build wipes and recreates that folder.
+  Put audio (`.ogg`, `.wav`, `.wss`) in `quests\<id>\audio\`; it is played from there.
 
 Who sees what: the player who used "Interact" gets the dialogue window and makes
 the choices. Every other player sees speaker lines and the chosen answers as
@@ -663,8 +671,7 @@ fields do that by themselves). Set `duration` to the length of the voice file.
 
 Voice files of a quest go into its `audio\` folder and are named with `RPG_fnc_questAudio`. In an init
 field of a quest layer, write the quest ID out: `["my_quest", "boat.ogg"] call RPG_fnc_questAudio`.
-Files for the main mission can be anywhere in the mission folder except `rpg\generated`, which the
-build overwrites. Create a folder such as `audio` and give the path from the mission folder, as above.
+Files for the main mission can be anywhere in the mission folder. Create a folder such as `audio` and give the path from the mission folder, as above.
 
 The voice stays where the line began, even if the speaker walks on.
 
@@ -736,8 +743,8 @@ one explicit quest-offer or quest-dialogue topic registered on that object and
 is removed when no quest-specific dialogue remains registered. Quest
 Passing `_allowDecline` as `false` shows only the accept choice. A declined
 offer calls `RPG_fnc_cancelQuestOffer`, persists `"canceled"` for good, removes the
-offer topic, and closes the dialogue without failure UI. Because cancellation
-happens before `RPG_fnc_startQuest`, there is nothing to clean; world layers stay.
+offer topic, and closes the dialogue without failure UI. Layers that
+`init.sqf` spawned for the offer are removed; world layers and kept objects stay.
 
 ## Factions
 
@@ -747,7 +754,7 @@ happens before `RPG_fnc_startQuest`, there is nothing to clean; world layers sta
 
 Reputation is campaign-wide and clamped to `-100..100`. The function sets the value; it does not
 add to it. This currently records and synchronizes a value; the `"civilians"` value changes
-civilian merchant prices. Civilian quests and civilian kills change that value by themselves, see
+civilian merchant and skill training prices. Civilian quests and civilian kills change that value by themselves, see
 [Civilian goodwill](systems-overview.md#civilian-goodwill).
 Reputation does not yet alter hostility, patrols, or dialogue.
 

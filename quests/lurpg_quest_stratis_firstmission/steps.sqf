@@ -40,8 +40,8 @@ if !("report" in _doneTasks) then {
 
     [RPG_lu_npc_victor, _questId, "report", "The outpost is cleared", [
         ["start", [
-            ["You actually did it! I knew you had it in you. Those bastards won't be pushing anyone around anymore.", [_questId, "firstmissionchat3.ogg"] call RPG_fnc_questAudio, 6.6],
-            ["But don't get too comfortable. There are three more of their outposts around here, one east, one north and one south. Come talk to me about whichever one you want to hit.", [_questId, "firstmissionchat4.ogg"] call RPG_fnc_questAudio, 11.1]
+            ["You actually did it! I knew you had it in you. Those bastards won't be pushing anyone around anymore.", [_questId, "firstmissionchat3.ogg"] call RPG_fnc_questAudio, 7.5],
+            ["But don't get too comfortable. There are three more of their outposts around here, one east, one north and one south. Come talk to me about whichever one you want to hit.", [_questId, "firstmissionchat4.ogg"] call RPG_fnc_questAudio, 11.4]
         ], [], {
             params ["_npc"];
             [_npc, "lurpg_quest_stratis_firstmission", "report"] call RPG_fnc_removeQuestDialogueTopic;

@@ -12,7 +12,7 @@ class EditorData
 	};
 	class ItemIDProvider
 	{
-		nextID=242;
+		nextID=248;
 	};
 	class MarkerIDProvider
 	{
@@ -20,14 +20,14 @@ class EditorData
 	};
 	class LayerIndexProvider
 	{
-		nextID=7;
+		nextID=9;
 	};
 	class Camera
 	{
-		pos[]={1921.8954,64.747437,2635.3459};
-		dir[]={0.53376281,-0.46119788,0.70879745};
-		up[]={0.27743834,0.88729733,0.36841756};
-		aside[]={0.79882753,1.4901161e-08,-0.60156029};
+		pos[]={1948.0488,25.558853,2688.0217};
+		dir[]={0.51191223,-0.3044771,0.80331457};
+		up[]={0.16363607,0.95251423,0.25678408};
+		aside[]={0.84335065,-1.1385418e-07,-0.53742284};
 	};
 };
 binarizationWanted=0;
@@ -38,6 +38,7 @@ addons[]=
 	"A3_Weapons_F",
 	"A3_Characters_F_Exp",
 	"A3_Weapons_F_Items",
+	"A3_Characters_F_AoW",
 	"A3_Modules_F",
 	"A3_Ui_F",
 	"A3_Structures_F_EPC_Civ_Accessories",
@@ -50,7 +51,6 @@ addons[]=
 	"A3_Structures_F_Households_Slum",
 	"A3_Structures_F_Furniture",
 	"A3_Structures_F_EPB_Furniture",
-	"A3_Characters_F_AoW",
 	"A3_Weapons_F_Ammoboxes",
 	"A3_Structures_F_EPB_Items_Documents",
 	"A3_Structures_F_Civ_Camping",
@@ -94,92 +94,92 @@ class AddonsMetaData
 		};
 		class Item3
 		{
+			className="A3_Characters_F_AoW";
+			name="Arma 3 Art of War - Characters and Clothing";
+			author="Bohemia Interactive";
+			url="https://www.arma3.com";
+		};
+		class Item4
+		{
 			className="A3_Modules_F";
 			name="Arma 3 Alpha - Scripted Modules";
 			author="Bohemia Interactive";
 			url="https://www.arma3.com";
 		};
-		class Item4
+		class Item5
 		{
 			className="A3_Ui_F";
 			name="Arma 3 - User Interface";
 			author="Bohemia Interactive";
 			url="https://www.arma3.com";
 		};
-		class Item5
+		class Item6
 		{
 			className="A3_Structures_F_EPC";
 			name="Arma 3 Win Episode - Buildings and Structures";
 			author="Bohemia Interactive";
 			url="https://www.arma3.com";
 		};
-		class Item6
+		class Item7
 		{
 			className="A3_Missions_F_Oldman";
 			name="Arma 3 Old Man - Playable Content";
 			author="Bohemia Interactive";
 			url="https://www.arma3.com";
 		};
-		class Item7
+		class Item8
 		{
 			className="A3_Structures_F_EPA";
 			name="Arma 3 Survive Episode - Buildings and Structures";
 			author="Bohemia Interactive";
 			url="https://www.arma3.com";
 		};
-		class Item8
+		class Item9
 		{
 			className="A3_Soft_F";
 			name="Arma 3 Alpha - Unarmored Land Vehicles";
 			author="Bohemia Interactive";
 			url="https://www.arma3.com";
 		};
-		class Item9
+		class Item10
 		{
 			className="A3_Soft_F_Orange";
 			name="Arma 3 Orange - Unarmored Land Vehicles";
 			author="Bohemia Interactive";
 			url="https://www.arma3.com";
 		};
-		class Item10
+		class Item11
 		{
 			className="A3_Soft_F_Exp";
 			name="Arma 3 Apex - Unarmored Land Vehicles";
 			author="Bohemia Interactive";
 			url="https://www.arma3.com";
 		};
-		class Item11
+		class Item12
 		{
 			className="A3_Soft_F_Gamma";
 			name="Arma 3 - Unarmored Land Vehicles";
 			author="Bohemia Interactive";
 			url="https://www.arma3.com";
 		};
-		class Item12
+		class Item13
 		{
 			className="A3_Structures_F_Households";
 			name="Arma 3 - Houses";
 			author="Bohemia Interactive";
 			url="https://www.arma3.com";
 		};
-		class Item13
+		class Item14
 		{
 			className="A3_Structures_F";
 			name="Arma 3 - Buildings and Structures";
 			author="Bohemia Interactive";
 			url="https://www.arma3.com";
 		};
-		class Item14
+		class Item15
 		{
 			className="A3_Structures_F_EPB";
 			name="Arma 3 Adapt Episode - Buildings and Structures";
-			author="Bohemia Interactive";
-			url="https://www.arma3.com";
-		};
-		class Item15
-		{
-			className="A3_Characters_F_AoW";
-			name="Arma 3 Art of War - Characters and Clothing";
 			author="Bohemia Interactive";
 			url="https://www.arma3.com";
 		};
@@ -230,8 +230,8 @@ class AddonsMetaData
 dlcs[]=
 {
 	"Expansion",
-	"Orange",
 	"Enoch",
+	"Orange",
 	"Heli",
 	"Mark"
 };
@@ -276,7 +276,7 @@ class Mission
 					dataType="Object";
 					class PositionInfo
 					{
-						position[]={1994.3938,3.625699,2745.249};
+						position[]={1966.0089,1.2429006,2709.125};
 						angles[]={0,5.5841713,0};
 					};
 					side="Independent";
@@ -290,7 +290,7 @@ class Mission
 						{
 							class uniform
 							{
-								typeName="U_C_Man_casual_3_F";
+								typeName="U_C_Man_casual_2_F";
 								isBackpack=0;
 								class ItemCargo
 								{
@@ -304,7 +304,7 @@ class Mission
 							};
 							class backpack
 							{
-								typeName="B_Messenger_Gray_F";
+								typeName="B_CivilianBackpack_01_Sport_Green_F";
 								isBackpack=1;
 							};
 							map="ItemMap";
@@ -322,7 +322,7 @@ class Mission
 					dataType="Object";
 					class PositionInfo
 					{
-						position[]={1995.7843,3.625699,2745.8130};
+						position[]={1967.3994,1.4148753,2709.689};
 						angles[]={0,5.5841713,0};
 					};
 					side="Independent";
@@ -335,7 +335,7 @@ class Mission
 						{
 							class uniform
 							{
-								typeName="U_C_Man_casual_3_F";
+								typeName="U_C_ArtTShirt_01_v6_F";
 								isBackpack=0;
 								class ItemCargo
 								{
@@ -349,7 +349,7 @@ class Mission
 							};
 							class backpack
 							{
-								typeName="B_Messenger_Gray_F";
+								typeName="B_CivilianBackpack_01_Sport_Green_F";
 								isBackpack=1;
 							};
 							map="ItemMap";
@@ -360,13 +360,14 @@ class Mission
 					};
 					id=239;
 					type="I_L_Looter_Pistol_F";
+					atlOffset=1.1920929e-07;
 				};
 				class Item2
 				{
 					dataType="Object";
 					class PositionInfo
 					{
-						position[]={1993.0033,3.625699,2744.6850};
+						position[]={1964.6184,0.99039209,2708.561};
 						angles[]={0,5.5841713,0};
 					};
 					side="Independent";
@@ -393,7 +394,7 @@ class Mission
 							};
 							class backpack
 							{
-								typeName="B_Messenger_Gray_F";
+								typeName="B_CivilianBackpack_01_Sport_Blue_F";
 								isBackpack=1;
 							};
 							map="ItemMap";
@@ -410,7 +411,7 @@ class Mission
 					dataType="Object";
 					class PositionInfo
 					{
-						position[]={1997.1748,3.625699,2746.3770};
+						position[]={1968.7899,1.5158807,2710.2529};
 						angles[]={0,5.5841713,0};
 					};
 					side="Independent";
@@ -423,7 +424,7 @@ class Mission
 						{
 							class uniform
 							{
-								typeName="U_C_Man_casual_3_F";
+								typeName="U_I_C_Soldier_Bandit_2_F";
 								isBackpack=0;
 								class ItemCargo
 								{
@@ -437,7 +438,7 @@ class Mission
 							};
 							class backpack
 							{
-								typeName="B_Messenger_Gray_F";
+								typeName="B_CivilianBackpack_01_Sport_Blue_F";
 								isBackpack=1;
 							};
 							map="ItemMap";
@@ -4165,7 +4166,7 @@ class Mission
 				};
 			};
 			id=222;
-			atlOffset=38.410446;
+			atlOffset=1.1178684;
 		};
 	};
 };

@@ -57,7 +57,7 @@ private _spawnStateKeys = [];
         {
             private _group = _x;
             if (!isNull _group) then {
-                {deleteVehicle _x} forEach units _group;
+                {deleteVehicle _x} forEach (units _group select {!(_x getVariable ["RPG_keepAfterQuest", false])});
                 deleteGroup _group;
             };
         } forEach _groups;

@@ -29,15 +29,16 @@ RPG_campaignSaveQueued = false;
 call RPG_fnc_loadCampaignState;
 RPG_questStatesLoaded = true;
 
-// All quest code starts from this thread, so the order here is what quests rely on: first the NPCs of
-// agents.sqf, then restored quests and kept objects, then init.sqf files, new quests and world layers.
+// All quest code starts from this thread, so the order here is what quests rely on. It is documented under
+// "Order of execution" in docs\quest-authoring.md.
 [] spawn {
     call RPG_fnc_createNpcs;
     waitUntil {time > 0};
-    call RPG_fnc_resumeActiveQuests;
-    call RPG_fnc_restoreKeptObjects;
-    RPG_questsReady = true; // RPG_fnc_startQuest refuses until now
+    [["completed", "failed", "canceled"]] call RPG_fnc_restoreKeptObjects;
     call RPG_fnc_runQuestInitScripts;
+    call RPG_fnc_resumeActiveQuests; // layers, triggers and steps.sqf of running quests
+    [["available", "active"]] call RPG_fnc_restoreKeptObjects;
+    RPG_questsReady = true; // RPG_fnc_startQuest refuses until now
     enableDynamicSimulationSystem true;
     while {true} do {
         call RPG_fnc_updateWorldSets;

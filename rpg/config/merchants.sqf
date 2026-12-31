@@ -1,9 +1,9 @@
 // Merchants: what they sell and for how much. Loaded by rpg\config.sqf.
 // Which NPC sells which categories is set on the NPC with RPG_fnc_registerMerchant.
 
-// Largest discount of civilian merchants, reached at civilian reputation 100. At -100 their
-// prices are higher by the same share. 0.25 means 25%.
-RPG_civilianMerchantDiscountMax = 0.25;
+// Largest discount of civilian merchants and of skill teachers, reached at civilian reputation 100.
+// At -100 their prices are higher by the same share. 0.25 means 25%.
+RPG_civilianDiscountMax = 0.25;
 
 // Categories a merchant can offer. The menus show them in the order of this list.
 // Records: [categoryId, label, "vehicle" or "gear", icon].

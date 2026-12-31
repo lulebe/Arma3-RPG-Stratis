@@ -64,6 +64,7 @@ All parts of a home share its ID, here `home_a`.
 | Ammo terminal | `[this, "home_a", "ammo"] call RPG_fnc_registerHomeTerminal;` | Init field of any object | [Homes](runtime-api.md#homes) |
 | Bed to skip time | `[this, "home_a", "bed"] call RPG_fnc_registerHomeTerminal;` | Init field of any object | [Beds](runtime-api.md#beds) |
 | Spot and direction for vehicles from the terminal | `home_a_vehiclespawn` | Name of an "Empty" marker | [Homes](runtime-api.md#homes) |
+| Give a home to the players for free | `["home_a"] call RPG_fnc_giveHome;` | `steps.sqf` or other server code | [Homes](runtime-api.md#homes) |
 
 ## Vehicles
 
@@ -105,7 +106,7 @@ from their `quest.json`.
 | Take money; does nothing if the player has too little | `[_id, 75] call RPG_fnc_removeMoney;` | [Economy](runtime-api.md#progression-and-economy) |
 | Move money between two online players | `[_fromId, _toId, 50] call RPG_fnc_transferMoney;` | [Economy](runtime-api.md#progression-and-economy) |
 | Give XP | `[_id, 100] call RPG_fnc_awardExperience;` | [Economy](runtime-api.md#progression-and-economy) |
-| Teach the next skill rank at its normal price | `[_id, "medical"] call RPG_fnc_purchaseSkill;` | [Economy](runtime-api.md#progression-and-economy) |
+| Teach the next skill rank at its current price | `[_id, "medical"] call RPG_fnc_purchaseSkill;` | [Economy](runtime-api.md#progression-and-economy) |
 | Set a reputation to a value from -100 to 100 (does not add) | `["civilians", 25] call RPG_fnc_setFactionReputation;` | [Factions](runtime-api.md#factions) |
 | Open the Campaign Hub, on the player's machine | `[] call RPG_fnc_openRpgMenu;` | [Campaign Hub](runtime-api.md#campaign-hub) |
 
@@ -116,7 +117,7 @@ setting explains it.
 
 | Purpose | Settings | File | Details |
 | --- | --- | --- | --- |
-| Goods and prices | `RPG_merchantCatalog`, `RPG_merchantCategoryDefinitions`, `RPG_civilianMerchantDiscountMax` | [`merchants.sqf`](../rpg/config/merchants.sqf) | [Merchants](runtime-api.md#merchant-npcs-and-equipment-unlocks) |
+| Goods and prices | `RPG_merchantCatalog`, `RPG_merchantCategoryDefinitions`, `RPG_civilianDiscountMax` | [`merchants.sqf`](../rpg/config/merchants.sqf) | [Merchants](runtime-api.md#merchant-npcs-and-equipment-unlocks) |
 | Skill prices | `RPG_skillCostDefault`, `RPG_skillCosts` | [`teachers.sqf`](../rpg/config/teachers.sqf) | [Skill teachers](runtime-api.md#skill-teacher-npcs) |
 | Greetings of merchants and teachers, and who has which voice | `RPG_greetingLines`, `RPG_greetingVoices`, `RPG_greetingVoiceCount` | [`general.sqf`](../rpg/config/general.sqf) | [Dialogue system](runtime-api.md#dialogue-system) |
 | Skill needed for a mod weapon or small drone | `RPG_weaponSkillOverrides`, `RPG_smallDroneClasses` | [`skillEffects.sqf`](../rpg/config/skillEffects.sqf) | [Skill effects](runtime-api.md#skill-effects) |
@@ -131,6 +132,7 @@ setting explains it.
 | Vehicle spawn points | `RPG_vehicle*` | [`general.sqf`](../rpg/config/general.sqf) | [Vehicle spawn points](systems-overview.md#vehicle-spawn-points) |
 | Ambient civilians | `RPG_civilian*` | [`civilians.sqf`](../rpg/config/civilians.sqf) | [Ambient civilians](systems-overview.md#ambient-civilians-and-interaction-markers) |
 | Civilian quests | `RPG_civilianQuest*` | [`civilians.sqf`](../rpg/config/civilians.sqf) | [Civilian quests](runtime-api.md#runtime-civilian-quests) |
+| Time between the end of a quest and the removal of its layers | `RPG_questCleanupDelay` | [`general.sqf`](../rpg/config/general.sqf) | [Failure and cleanup](quest-authoring.md#failure-and-cleanup) |
 | Distance at which world layers disappear | `RPG_worldDespawnMargin` | [`general.sqf`](../rpg/config/general.sqf) | [World layers](quest-authoring.md#world-layers) |
 | Interaction distance and hold time | `RPG_interactDistance`, `RPG_interactHoldSeconds` | [`general.sqf`](../rpg/config/general.sqf) | [Interactions](runtime-api.md#interaction-system) |
 | Dialogue speed and "Goodbye" text | `RPG_dialogue*` | [`general.sqf`](../rpg/config/general.sqf) | [Dialogue system](runtime-api.md#dialogue-system) |
@@ -151,7 +153,7 @@ Each quest is a folder `quests\<questId>`. Run `build.cmd` after every change.
 | --- | --- | --- | --- |
 | `quest.json` | Settings | | [Package layout](quest-authoring.md#package-layout) |
 | `quest.sqf` | Eden export | | [Eden authoring](quest-authoring.md#eden-authoring) |
-| `init.sqf` | Runs at every mission start; offers the quest | `params ["_questId"];` | [Init script](quest-authoring.md#init-script) |
+| `init.sqf` | Runs at every mission start, before `steps.sqf`; offers the quest | `params ["_questId"];` | [Init script](quest-authoring.md#init-script) |
 | `steps.sqf` | Runs while the quest is active | `params ["_questId", "_doneTasks"];` | [Steps and loading](quest-authoring.md#steps-and-loading) |
 | `resume.sqf` | Rarely needed: controls which layers return after a restart | `params ["_questId", "_checkpoint", "_savedSpawnSetIds"];` | [Resume script](quest-authoring.md#resume-script) |
 | `audio\` | Voice files | | [Package layout](quest-authoring.md#package-layout) |
@@ -172,7 +174,7 @@ All of these are explained under [Package layout](quest-authoring.md#package-lay
 | `"moneyReward": 250` | no | Money for every online player |
 | `"briefing": "Find the contact."` | no | Text of the offer, up to 120 characters |
 | `"allowCancel": true` | no | Shows a cancel button in the Campaign Hub |
-| `"completeOnClear": true` | no | Completes the quest when all its world layers are cleared, even if nobody accepted it |
+| `"completeOnClear": true` | no | Starts the quest when players enter the area of a world layer, and completes it when all its world layers are cleared |
 | `"spawnSets": [ ... ]` | no | When each Eden layer spawns; without it, everything spawns at the start |
 
 ## Layers
@@ -194,10 +196,11 @@ Layers in scripts:
 | Purpose | Snippet | Details |
 | --- | --- | --- |
 | Spawn a layer | `[_questId, "reinforcements"] call RPG_fnc_spawnQuestSet;` | [Spawning layers](quest-authoring.md#spawning-layers) |
+| Spawn a layer before the quest starts | the same line in `init.sqf` | [Before the quest starts](quest-authoring.md#before-the-quest-starts) |
 | Wait until a layer exists | `[_questId, "main"] call RPG_fnc_waitForQuestSet;` | [Spawning layers](quest-authoring.md#spawning-layers) |
 | Wait until all enemies of a layer are dead | `waitUntil {sleep 2; [_questId, "main"] call RPG_fnc_isQuestSetCleared};` | [World layers](quest-authoring.md#world-layers) |
 | Wait until a player is in a trigger area | `waitUntil {sleep 1; (allPlayers findIf {_x inArea RPG_quest_rescue_contact_area}) >= 0};` | [World layers](quest-authoring.md#world-layers) |
-| Keep an object in the world when its layer disappears; for objects and vehicles, not people | `this setVariable ["RPG_keepAfterQuest", true];` in its init field | [Kept objects](quest-authoring.md#kept-objects) |
+| Keep an object, vehicle or person in the world when the layer disappears | `this setVariable ["RPG_keepAfterQuest", true];` in its init field | [Kept objects](quest-authoring.md#kept-objects) |
 | Delete the quest's layers early, except world layers and kept objects | `[_questId] call RPG_fnc_cleanupQuest;` | [Failure and cleanup](quest-authoring.md#failure-and-cleanup) |
 
 ## Offering and starting
@@ -211,7 +214,7 @@ Use these in `init.sqf`, or with `this` in the init field of an NPC or object.
 | Offer with your own menu text, only in `init.sqf` (add `false` for no decline) | `[_npc, _questId, "Ask about the courier"] call RPG_fnc_addQuestOfferTopic;` | [Quest offers](runtime-api.md#quest-offers) |
 | Take an offer back | `[_npc, "quest:rescue_contact"] call RPG_fnc_removeDialogueTopic;` | [Quest offers](runtime-api.md#quest-offers) |
 | Start without an offer, for example from a trigger | `if (isServer) then {["rescue_contact", "active"] call RPG_fnc_setQuestStatus};` | [Runtime API](quest-authoring.md#runtime-api) |
-| Wait for another quest | `waitUntil {sleep 5; (["other_quest"] call RPG_fnc_getQuestStatus) isEqualTo "completed"};` | [Init script](quest-authoring.md#init-script) |
+| Wait for another quest; in `init.sqf` only inside a `spawn` | `waitUntil {sleep 5; (["other_quest"] call RPG_fnc_getQuestStatus) isEqualTo "completed"};` | [Init script](quest-authoring.md#init-script) |
 
 ## Status and progress
 

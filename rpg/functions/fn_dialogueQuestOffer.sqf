@@ -17,7 +17,6 @@ if (_allowDecline) then {_options pushBack ["decline", "Decline for good."]};
 private _picked = [_player, _options, "Will you take this on?"] call RPG_fnc_dialogueAsk;
 if (_picked isEqualTo "decline") exitWith {
     [_questId, _player] call RPG_fnc_cancelQuestOffer;
-    [_source, format ["quest:%1", _questId]] call RPG_fnc_removeDialogueTopic;
     [_player] call RPG_fnc_endDialogue;
 };
 if (_picked isNotEqualTo "accept") exitWith {};

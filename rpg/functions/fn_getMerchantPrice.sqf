@@ -9,7 +9,7 @@ private _multiplier = 1;
 if (_merchant getVariable ["RPG_merchantCivilian", false]) then {
     private _reputations = if (isServer) then {RPG_factionReputation} else {RPG_clientFactionReputation};
     private _reputation = ((_reputations getOrDefault ["civilians", 0]) max -100) min 100;
-    _multiplier = 1 - ((_reputation / 100) * RPG_civilianMerchantDiscountMax);
+    _multiplier = 1 - ((_reputation / 100) * RPG_civilianDiscountMax);
 };
 if ((["negotiator", _characterId] call RPG_fnc_getSkillRank) >= 1) then {
     _multiplier = _multiplier * (1 - RPG_negotiatorMerchantDiscount);

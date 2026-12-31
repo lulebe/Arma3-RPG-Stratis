@@ -183,7 +183,7 @@ switch (_category) do {
             "Everyone in the campaign shares this reputation.",
             [
                 "It has no effect yet.",
-                "The better it is, the less civilian merchants charge."
+                "The better it is, the less civilian merchants and skill teachers charge."
             ] select (_key isEqualTo "civilians")
         ]] call _setLines;
     };

@@ -215,6 +215,7 @@ class CfgFunctions
             class addQuestOfferTopic {};
             class addQuestDialogueTopic {};
             class removeQuestDialogueTopic {};
+            class removeQuestTopics {};
             class registerQuestGiver {};
             class questStartResult {};
             class spawnQuestSet {};
@@ -233,6 +234,7 @@ class CfgFunctions
             class stopQuestSteps {};
             class waitForQuestTask {};
             class cleanupQuest {};
+            class cleanupEndedQuest {};
             class activateQuestTrigger {};
             class bindQuestTriggers {};
             class resumeActiveQuests {};
@@ -331,6 +333,7 @@ class CfgFunctions
             class findHomeMarkerAtCursor {};
             class refreshHomeTerminals {};
             class requestHomePurchase {};
+            class giveHome {};
             class refreshHomeMarkers {};
             class requestHomeFastTravel {};
             class initHomeClient {};

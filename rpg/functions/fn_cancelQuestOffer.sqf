@@ -1,6 +1,5 @@
 // Server: records a player cancelling an offered quest.
-// This is final campaign state, not a failure. It runs before quest start, so there is
-// nothing to clean up; world layers stay in the world.
+// This is final campaign state, not a failure. Layers that init.sqf spawned for the offer are removed.
 //   [_questId, _player] call RPG_fnc_cancelQuestOffer
 params [["_questId", ""], ["_player", objNull]];
 
@@ -17,6 +16,8 @@ if ((_questId find "civilian_") isEqualTo 0) then {
 } else {
     RPG_questStates set [_questId, "canceled"];
 };
+[_questId] call RPG_fnc_cleanupEndedQuest;
+[_questId] call RPG_fnc_removeQuestTopics;
 RPG_questCheckpoints deleteAt _questId;
 RPG_questParticipants set [_questId, []];
 RPG_completedQuestIds deleteAt _questId;

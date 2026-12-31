@@ -1,7 +1,7 @@
 # Quest Authoring
 
-This guide covers the current quest package and runtime contract. The builder
-copies quest SQF into the campaign; it does not load an Eden `mission.sqm` as a
+This guide covers the current quest package and runtime contract. The mission
+runs quest SQF straight from the quest folder; it does not load an Eden `mission.sqm` as a
 sub-mission.
 
 ## Package layout
@@ -20,14 +20,16 @@ quests\
     audio\              (optional voice files for dialogue, .ogg/.wav/.wss)
 ```
 
-Voice files are copied by the build and played from dialogue with
+Voice files are played from dialogue with
 `[questId, "file.ogg"] call RPG_fnc_questAudio` (see the Dialogue system in
 `runtime-api.md`). Conversations, documents and other interactions are set up
 from `init.sqf` with `RPG_fnc_addDialogueTopic` / `RPG_fnc_addInteractionOption`.
 Copy the templates from `quest-template`, edit the manifest, and replace
 `quest.sqf` with Eden's **Export as SQF** output. Run `build.cmd` before opening
-the combined mission. Generated files under `rpg\generated` are build output;
-do not edit them directly.
+the combined mission. It checks every quest and writes `rpg\generated\questRegistry.sqf`, which is
+build output; do not edit it directly. Run it again after a change to `quest.json` or `quest.sqf`, and
+after adding or removing `init.sqf`, `steps.sqf` or `resume.sqf`. Changes inside those three scripts and
+in `audio\` need no build.
 
 Example manifest:
 
@@ -74,7 +76,8 @@ See [Mods](../README.md#mods) for links.
 1. Do not place a Player or Playable unit in the quest scenario. Keep all units
    on AI control; otherwise Eden can add `selectPlayer` to the export.
 2. Put the entry-area trigger in a bootstrap layer. Its variable name must be
-   unique and follow `RPG_quest_<questId>_<suffix>`.
+   unique and follow `RPG_quest_<questId>_<suffix>`. The trigger of a [world layer](#world-layers) can be in any
+   layer, so a quest with only world layers needs no bootstrap layer.
 3. Put trigger-bound NPCs, groups, and props in separate layers. Keep each AI
    group and its waypoints together in its spawn layer. A spawned group faces the way its
    leader faces in Eden.
@@ -88,14 +91,16 @@ See [Mods](../README.md#mods) for links.
    spawned only when quest code asks for it (see [Spawning layers](#spawning-layers)).
    Put every object in a layer: the build warns about layers without a spawn set and
    objects outside any layer, because they never spawn. Leave out `spawnSets` entirely
-   to spawn the whole export at the start.
+   to spawn the whole export at the start. A layer that is needed before the quest starts is
+   spawned from `init.sqf` (see [Before the quest starts](#before-the-quest-starts)).
 6. Configure trigger activation and conditions in Eden. The runtime preserves
    the trigger's original condition/activation statements and appends the RPG
    spawn callback. The trigger must activate on the server (use a multiplayer
    trigger mode such as Any Player).
 7. Export as SQF. The builder rejects `selectPlayer` and checks declared layer
    IDs and trigger names, but it does not prove that arbitrary SQF is safe or
-   that the export behaves correctly.
+   that the export behaves correctly. Characters exported as agents with Eden Agency leave
+   their empty Eden groups in the export; the runtime deletes every group without units when the layer spawns.
 
 The bootstrap layer is not an implicit free-standing "area definition": it is
 spawned at quest start. Keep only the trigger and truly immediate bootstrap
@@ -117,10 +122,10 @@ Spawn a manual layer from any server code, using the spawn set's `id` (not the l
 ["rescue_contact", "reinforcements"] call RPG_fnc_spawnQuestSet;
 ```
 
-The quest must be active. Calling it twice is safe; the layer spawns once. When the call
-returns, the Eden variable names of that layer can be used. Spawned layers are recorded in
-the save, come back after loading, and are removed when the quest ends, except
-[kept objects](#kept-objects). In an Eden trigger,
+This works while the quest is `available` or `active`, and does nothing once it has ended. Calling it twice is
+safe; the layer spawns once. When the call returns, the Eden variable names of that layer can be used. Spawned layers are recorded in
+the save, come back after loading, and are removed 30 seconds after the quest ends
+(`RPG_questCleanupDelay`), except [kept objects](#kept-objects). In an Eden trigger,
 put the call in "On Activation" and tick "Server Only".
 
 `steps.sqf` can wait for any layer, whichever way it is spawned:
@@ -133,6 +138,22 @@ put the call in "On Activation" and tick "Server Only".
 If you write a `resume.sqf`, it must recreate layers with `RPG_fnc_spawnQuestSet`, or this
 wait never ends.
 
+### Before the quest starts
+
+A layer that is needed before anyone accepts the quest, such as the quest giver and their house or a trigger that
+starts the quest, is spawned at the top of `init.sqf`:
+
+```sqf
+[_questId, "station"] call RPG_fnc_spawnQuestSet;
+```
+
+`init.sqf` runs at every mission start, so the layer comes back each time. Once the quest has ended the call does
+nothing and the layer is gone. Give everything that should stay for good, also people, the init line for
+[kept objects](#kept-objects).
+
+Eden triggers in such a layer work at once, not only when the quest starts. A trigger named in `spawnSets` is connected to
+its layer only when the quest starts, so do not spawn that trigger earlier unless its layer is a [world layer](#world-layers).
+
 ## World layers
 
 A layer normally exists only while its quest is active. Add `"world": true` to a spawn set to put
@@ -142,17 +163,17 @@ it before anyone asked them to:
 ```json
 "completeOnClear": true,
 "spawnSets": [
-  { "id": "bootstrap", "layer": "bootstrap", "trigger": "" },
   { "id": "main", "layer": "main", "trigger": "RPG_quest_rescue_contact_area", "world": true }
 ]
 ```
 
 The set needs a named trigger, and that trigger alone decides when the layer appears: its area,
 activation, condition and timeout from Eden all count, with or without an active quest. The build
-copies them from the export, so the trigger can stay in the bootstrap layer, which still spawns
-only with the quest. The copy is always repeatable and does not run the trigger's "On Activation"
+copies them from the export, so it does not matter which layer the trigger is in, or whether that layer has a
+spawn set. The copy is always repeatable and does not run the trigger's "On Activation"
 code. A condition must also work before the quest has started, so use no variables of the quest.
-The Eden trigger itself never spawns a world layer; only the copy does.
+The Eden trigger itself never spawns a world layer; only the copy does. If `steps.sqf` uses the trigger by its
+variable name, put it in a bootstrap layer with an empty `trigger`, so that it exists while the quest runs.
 
 - **Spawns** when the trigger activates. Nothing else brings it into the world.
 - **Is removed**, except [kept objects](#kept-objects), when the trigger is no longer active and every player is more than
@@ -168,11 +189,20 @@ The Eden trigger itself never spawns a world layer; only the copy does.
   returns; after `canceled` it stays part of the world.
 - **Eden triggers inside the layer** sleep until the quest starts.
 
-Set the quest's `completeOnClear` to `true` when clearing the place is all there is to do. The
-quest then completes with its rewards as soon as all its world layers are cleared, even when
-nobody accepted it. If prerequisites are missing, it completes once they are met. A quest without
-`steps.sqf` also gets a task with a map marker while it is active. A quest that was declined or
-canceled gives no rewards.
+Set the quest's `completeOnClear` to `true` when clearing the place is all there is to do. The quest then runs
+without any script:
+
+- It starts by itself when players enter the area, which is when the trigger of one of its world layers activates.
+- It shows a task with a map marker while it is active, unless it has a `steps.sqf`.
+- It completes with its rewards as soon as all its world layers are cleared, also when the enemies were shot
+  from outside the area.
+
+While prerequisites are missing it does not start. If the place was cleared by then, it completes once they are
+met. A quest that was declined or canceled does not start and gives no rewards. An NPC can still offer the quest
+to players who have not been there yet.
+
+Such a quest needs only the `quest.json` above and an export with the enemies and the trigger in one layer. Leave
+the trigger's "On Activation" empty.
 
 For anything more, leave `completeOnClear` out and check in `steps.sqf`:
 
@@ -201,10 +231,11 @@ Objects of a layer disappear with it. To keep one in the world for good, put thi
 this setVariable ["RPG_keepAfterQuest", true];
 ```
 
-It works for props, buildings, vehicles and objects with "Simple Object" ticked, in world layers and normal
-layers, but not for people. The object appears when its layer first spawns and then stays, however the quest
+It works for props, buildings, vehicles, people and objects with "Simple Object" ticked, in world layers and normal
+layers. The object appears when its layer first spawns and then stays, however the quest
 ends. It comes back after loading an Arma savegame and after a new mission start, there as it is in Eden:
-its init field runs again, and damage and movement are forgotten. Destroyed objects do not come back.
+its init field runs again, and damage and movement are forgotten. Destroyed objects and dead people do not come back.
+After the quest has ended, `init.sqf` can still use its kept objects by their Eden variable names.
 
 With "Simple Object" ticked, check that the line is in the exported `quest.sqf`; if not, untick it. Whether Arma
 savegames restore simple objects is untested.
@@ -308,6 +339,9 @@ Remove a topic that should not be repeated:
 [_npc, "rescue_contact", "talk"] call RPG_fnc_removeQuestDialogueTopic;
 ```
 
+When a quest is canceled or fails, all its topics disappear by themselves, from everyone. After `completed` they stay,
+so remove the ones that no longer fit.
+
 Topics are not saved. Add them inside their step in `steps.sqf`, so they return after a
 restart, and use `RPG_fnc_setQuestCheckpoint` to remember choices. For anything
 nodes cannot express, pass a code block instead of the list and use `RPG_fnc_dialogueSay` and
@@ -356,7 +390,7 @@ if ((["rescue_contact"] call RPG_fnc_getQuestStatus) isEqualTo "active") then { 
 ```
 
 Quests offered by an NPC become `active` by themselves when a player accepts. Ending a quest
-removes its spawned layers and closes its open tasks. Changes that are not allowed do nothing
+closes its open tasks at once and removes its spawned layers 30 seconds later. Changes that are not allowed do nothing
 and are written to the RPT log. `allowCancel` only controls the Hub button, not quest code.
 
 ## Tasks
@@ -408,6 +442,36 @@ marker back.
 
 Players follow one task at a time. When it is done, the game switches to an open one; they can
 pick another in the logbook.
+
+## Order of execution
+
+All quest code runs on the server, always in the same order: `init.sqf`, then the start layers, then
+`steps.sqf`. This is true for a new quest and for one that comes back from a save, so `steps.sqf` can use
+everything that `init.sqf` created without checking for it.
+
+At every mission start, with a new or a saved campaign:
+
+1. The campaign NPCs of `agents.sqf` are created.
+2. The [kept objects](#kept-objects) of ended quests come back.
+3. The `init.sqf` of **every** quest runs, each to its end. The saved quest statuses can already be read.
+4. Every quest that was active in the save comes back: its layers (or `resume.sqf`), its triggers, then its
+   `steps.sqf`.
+5. The kept objects of all other quests come back.
+6. Quests can start. A start that `init.sqf` or a trigger asked for earlier happens now.
+7. [World layers](#world-layers) begin to appear.
+
+When a quest starts, at step 6 or later in the game:
+
+1. The status becomes `active`.
+2. Layers with an empty `trigger` spawn.
+3. The Eden triggers for the other layers are connected.
+4. `steps.sqf` runs.
+
+Loading an Arma savegame starts none of this again; running scripts continue where they were.
+
+Because step 3 waits for each `init.sqf`, code there cannot use `sleep` or `waitUntil`; Arma reports an error
+and skips the wait. Put code that waits in a `spawn`, see [Init script](#init-script). Such a `spawn` runs
+beside everything else and has no place in this order. Do not rely on the order of quests among each other.
 
 ## Steps and loading
 
@@ -513,20 +577,19 @@ meaningful irreversible stage/choice changes.
 
 ### Init script
 
-An optional `init.sqf` is the quest's entry point into the campaign. The builder
-copies it to the generated quest folder and the server runs it once at every
-mission start, after saved active quests were restored. It runs even when the
-quest is not active, so it is the place to attach quest offers to NPCs, or to wait for
-conditions such as another quest finishing.
+An optional `init.sqf` is the quest's entry point into the campaign. The
+server runs it once at every
+mission start, before any `steps.sqf` (see [Order of execution](#order-of-execution)). It runs even when the
+quest is not active, so it is the place to spawn layers that are needed [before the quest starts](#before-the-quest-starts) and to
+attach quest offers to NPCs.
 
 ```sqf
-params ["_questId"];   // this quest's ID; runs on the server, scheduled
+params ["_questId"];   // this quest's ID; runs on the server, unscheduled
 ```
 
-Each quest's script runs in its own scheduled thread, so `sleep` and
-`waitUntil` are allowed and one quest's script cannot block another's. Because it
-runs on every start (including after loading a save), make it idempotent: check
-`RPG_questStates` before creating anything. States are `available`, `active`,
+It cannot wait, so put code with `sleep` or `waitUntil` in a `spawn`. It starts in a
+fresh world every time, so nothing it creates can exist already; only check the quest's status where the
+script should do different things for it. States are `available`, `active`,
 `completed`, `failed`, and `canceled`. Failed, completed and canceled quests
 cannot be started again (after a failure the players reload a savegame). Canceled
 means the offer was declined or the active quest was canceled from the Campaign Hub.
@@ -535,12 +598,16 @@ These states are saved, so scripts can wait for them.
 ```sqf
 params ["_questId"];
 
-// Reveal the giver only after another quest was completed.
-waitUntil { sleep 5; (["intro_quest"] call RPG_fnc_getQuestStatus) isEqualTo "completed" };
 if (([_questId] call RPG_fnc_getQuestStatus) isNotEqualTo "available") exitWith {};
 
-private _giver = createAgent ["C_man_1", [1234, 5678, 0], [], 0, "NONE"];
-[_giver, [_questId]] call RPG_fnc_registerQuestGiver;
+// Reveal the giver only after another quest was completed.
+[_questId] spawn {
+    params ["_questId"];
+    waitUntil { sleep 5; (["intro_quest"] call RPG_fnc_getQuestStatus) isEqualTo "completed" };
+
+    private _giver = createAgent ["C_man_1", [1234, 5678, 0], [], 0, "NONE"];
+    [_giver, [_questId]] call RPG_fnc_registerQuestGiver;
+};
 ```
 
 `registerQuestGiver` is a convenience wrapper that attaches the exact quest IDs
@@ -587,8 +654,7 @@ quest ID). See `quest-template\init.sqf`.
 
 Most quests need only `steps.sqf`. Use a resume script to control which layers come back.
 
-An optional `resume.sqf` is copied into the generated quest folder. On restore,
-the server executes it as:
+An optional `resume.sqf` controls the restore. The server executes it as:
 
 ```sqf
 [_questId, _checkpoint, _savedSpawnSetIds] call _resumeCode;
@@ -604,7 +670,7 @@ spawned trigger sets, which may reset their world state.
 
 ## Failure and cleanup
 
-Ending a quest with any status cleans up the assets returned
+`RPG_questCleanupDelay` (30 seconds) after a quest ends with any status, the server cleans up the assets returned
 by the Eden export for every spawn set tracked by the framework, except [world layers](#world-layers),
 which stay until the players have left, and [kept objects](#kept-objects). A failed quest
 also clears its checkpoint and stays `failed`: it cannot be restarted, players
@@ -615,6 +681,8 @@ logic may call:
 ```sqf
 ["rescue_contact"] call RPG_fnc_cleanupQuest;
 ```
+
+That call works at once, without the delay.
 
 Cleanup only knows about assets returned and tracked by the exported spawn
 script. Assets created by custom code outside that export need their own cleanup

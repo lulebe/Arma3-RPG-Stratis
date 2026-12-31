@@ -1,4 +1,4 @@
-// General settings: interactions, dialogue, saving, levels, world layers and vehicle spawn points.
+// General settings: interactions, dialogue, saving, levels, quest and world layers and vehicle spawn points.
 // Loaded by rpg\config.sqf. Distances are in metres, times in seconds.
 
 // --- Interactions ---
@@ -85,6 +85,11 @@ RPG_xpPerLevel = 1000;
 
 // How long a notice above the status bar stays on screen, like a level-up or a new objective.
 RPG_noticeSeconds = 5;
+
+// --- Quest layers (server) ---
+
+// Time between the end of a quest and the removal of its layers.
+RPG_questCleanupDelay = 30;
 
 // --- World layers of quests (server) ---
 

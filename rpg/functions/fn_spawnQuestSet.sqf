@@ -1,8 +1,9 @@
-// Server: spawns one spawn set (Eden layer) of an active quest. The framework calls this for
-// start and trigger sets; quest code calls it for sets with "trigger": "manual". World layers
-// ("world": true) also spawn without an active quest, see RPG_fnc_updateWorldSets.
+// Server: spawns one spawn set (Eden layer) of a quest that is available or active. The framework calls
+// this for start and trigger sets; quest code calls it for everything else, for example in init.sqf for a
+// quest giver. The set is removed when the quest ends, except objects with RPG_keepAfterQuest.
 //   [_questId, "reinforcements"] call RPG_fnc_spawnQuestSet
-// Does nothing when the set already exists. Returns [success, message].
+// Does nothing when the set already exists or the quest has ended. Returns [success, message].
+// World layers ("world": true) also spawn after a quest was failed or canceled, see RPG_fnc_updateWorldSets.
 // The third argument is internal: RPG_fnc_restoreKeptObjects spawns sets of quests that have ended.
 params [["_questId", ""], ["_spawnSetId", ""], ["_isRestore", false]];
 
@@ -34,9 +35,9 @@ if (_spawnSetIndex < 0) exitWith {
 private _spawnSet = _spawnSets select _spawnSetIndex;
 private _isWorldSet = (_spawnSet param [3, []]) isNotEqualTo [];
 private _questStatus = RPG_questStates getOrDefault [_questId, "available"];
-if (!_isRestore && {_questStatus isNotEqualTo "active"} && {!_isWorldSet || {_questStatus isEqualTo "completed"}}) exitWith {
-    diag_log format ["[RPG] Cannot spawn set '%1': quest '%2' is not active.", _spawnSetId, _questId];
-    [false, format ["Quest '%1' is not active.", _questId]]
+private _hasEnded = _questStatus in ["completed", "failed", "canceled"];
+if (!_isRestore && {_hasEnded} && {!_isWorldSet || {_questStatus isEqualTo "completed"}}) exitWith {
+    [false, format ["Quest '%1' has ended.", _questId]]
 };
 
 private _stateKey = format ["%1:%2", _questId, _spawnSetId];
@@ -71,6 +72,11 @@ if (_exportResult isEqualType [] && {count _exportResult > 0}) then {
     private _objectIds = (_exportResult param [1, []]) param [0, []];
     RPG_runtimeQuestAssets set [_stateKey, (_exportResult select 0) + [_objectIds]];
 
+    // Characters exported as agents leave their Eden groups behind without units.
+    {
+        if (units _x isEqualTo []) then {deleteGroup _x};
+    } forEach ((_exportResult select 0) select 1);
+
     // Leave out what the players already killed, destroyed or took on an earlier visit.
     private _enemies = [];
     private _keptObjects = [];
@@ -82,7 +88,7 @@ if (_exportResult isEqualType [] && {count _exportResult > 0}) then {
             } else {
                 if (_isEnemy) then {_enemies pushBack _x};
                 if (_isWorldSet) then {_x setVariable ["RPG_worldPosition", getPosWorld _x]};
-                if (_x getVariable ["RPG_keepAfterQuest", false] && {!(_x isKindOf "CAManBase")}) then {
+                if (_x getVariable ["RPG_keepAfterQuest", false]) then {
                     _keptObjects pushBack [_objectIds param [_forEachIndex, -1], _x];
                 };
             };

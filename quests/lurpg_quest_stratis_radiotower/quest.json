@@ -1,0 +1,18 @@
+{
+  "id": "lurpg_quest_stratis_radiotower",
+  "name": "Dead air",
+  "briefing": "Get building supplies from the enemy camp so Giorgos can rebuild his radio tower.",
+  "requires": [],
+  "minProgress": 0,
+  "progressReward": 1,
+  "xpReward": 500,
+  "moneyReward": 750,
+  "allowCancel": true,
+  "spawnSets": [
+    {
+      "id": "station",
+      "layer": "main",
+      "trigger": "manual"
+    }
+  ]
+}

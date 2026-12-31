@@ -64,5 +64,6 @@ if (_uniqueSkillIds isEqualTo []) then {
         _uniqueSkillIds
     ] call RPG_fnc_addDialogueTopic;
 };
+[_teacher] call RPG_fnc_updateNpcMarker;
 
 [true, count _uniqueSkillIds]

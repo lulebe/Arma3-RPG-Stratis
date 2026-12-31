@@ -37,6 +37,7 @@ skills only for themselves.
 | Merchant | `[this, ["vehicle_civilian", "gear_rifle"], "Car Dealer"] call RPG_fnc_registerMerchant;` | [Merchants](runtime-api.md#merchant-npcs-and-equipment-unlocks) |
 | Merchant with prices that follow civilian reputation (`false` for fixed prices) | `[this, ["gear_utility"], "Utility Shop", true] call RPG_fnc_registerMerchant;` | [Merchants](runtime-api.md#merchant-npcs-and-equipment-unlocks) |
 | Skill teacher | `[this, ["driving", "medical"]] call RPG_fnc_registerSkillTeacher;` | [Skill teachers](runtime-api.md#skill-teacher-npcs) |
+| Text of the map marker, instead of the shop name or "Teacher" | `[this, "Driving School"] call RPG_fnc_npcMarkerTitle;` | [Map markers](runtime-api.md#map-markers-of-merchants-and-teachers) |
 | Name shown in dialogue | `this setVariable ["RPG_dialogueName", "Carlo", true];` | [NPCs as agents](runtime-api.md#npcs-as-agents) |
 | NPC in a fixed pose who must not turn to the player in dialogue | `this setVariable ["RPG_noDialogueTurn", true, true];` | [Dialogue](runtime-api.md#dialogue-system) |
 
@@ -121,6 +122,7 @@ setting explains it.
 | Goods and prices | `RPG_merchantCatalog`, `RPG_merchantCategoryDefinitions`, `RPG_civilianDiscountMax` | [`merchants.sqf`](../rpg/config/merchants.sqf) | [Merchants](runtime-api.md#merchant-npcs-and-equipment-unlocks) |
 | Skill prices | `RPG_skillCostDefault`, `RPG_skillCosts` | [`teachers.sqf`](../rpg/config/teachers.sqf) | [Skill teachers](runtime-api.md#skill-teacher-npcs) |
 | Greetings of merchants and teachers, and who has which voice | `RPG_greetingLines`, `RPG_greetingVoices`, `RPG_greetingVoiceCount` | [`general.sqf`](../rpg/config/general.sqf) | [Dialogue system](runtime-api.md#dialogue-system) |
+| Look of the map markers of merchants and teachers | `RPG_npcMarkerType`, `RPG_npcMarkerColor` | [`general.sqf`](../rpg/config/general.sqf) | [Map markers](runtime-api.md#map-markers-of-merchants-and-teachers) |
 | Skill needed for a mod weapon or small drone | `RPG_weaponSkillOverrides`, `RPG_smallDroneClasses` | [`skillEffects.sqf`](../rpg/config/skillEffects.sqf) | [Skill effects](runtime-api.md#skill-effects) |
 | Vehicle repairs, air strikes, supply drops, searching bodies, better prices | `RPG_repair*`, `RPG_airStrike*`, `RPG_supplyDrop*`, `RPG_scavenger*`, `RPG_negotiator*` | [`skillEffects.sqf`](../rpg/config/skillEffects.sqf) | [Skill effects](runtime-api.md#skill-effects) |
 | Time a notice stays on screen | `RPG_noticeSeconds` | [`general.sqf`](../rpg/config/general.sqf) | [Notices](runtime-api.md#windows-status-bar-and-notices) |

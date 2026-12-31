@@ -7,7 +7,7 @@ if (!isServer) exitWith {[false, "Merchants can only be registered by the server
 if (
     isNil "RPG_merchantCategoryDefinitions" ||
     {isNil "RPG_merchantUnlocks"} ||
-    {isNil "RPG_questStates"}
+    {isNil "RPG_questStatesLoaded"}
 ) exitWith {
     [_merchant, _categories, _label, _civilian] spawn {
         params ["_merchant", "_categories", "_label", "_civilian"];
@@ -18,7 +18,7 @@ if (
             {
                 !isNil "RPG_merchantCategoryDefinitions" &&
                 {!isNil "RPG_merchantUnlocks"} &&
-                {!isNil "RPG_questStates"}
+                {!isNil "RPG_questStatesLoaded"}
             } ||
             {diag_tickTime >= _deadline}
         };
@@ -26,7 +26,7 @@ if (
         if (
             isNil "RPG_merchantCategoryDefinitions" ||
             {isNil "RPG_merchantUnlocks"} ||
-            {isNil "RPG_questStates"}
+            {isNil "RPG_questStatesLoaded"}
         ) exitWith {
             diag_log "[RPG] Merchant registration timed out waiting for merchant systems.";
         };
@@ -52,6 +52,7 @@ private _uniqueCategories = [];
 if (_uniqueCategories isEqualTo []) exitWith {
     [_merchant, "merchant:vehicles"] call RPG_fnc_removeDialogueTopic;
     [_merchant, "merchant:gear"] call RPG_fnc_removeDialogueTopic;
+    [_merchant] call RPG_fnc_updateNpcMarker;
     [false, "No valid merchant categories."]
 };
 
@@ -111,5 +112,6 @@ if (_gearCategories isNotEqualTo []) then {
         [_merchant, _gearCategories]
     ] call RPG_fnc_addDialogueTopic;
 };
+[_merchant] call RPG_fnc_updateNpcMarker;
 
 [true, count _uniqueCategories]

@@ -32,6 +32,7 @@ if (!isNull group _npc) then {
     _npc doWatch _player;
 };
 ["open", [_player, [_npc] call RPG_fnc_getDialogueName]] call RPG_fnc_dialogueBroadcast;
+[_npc, true] call RPG_fnc_updateNpcMarker;
 
 private _thread = [_npc, _player, _session] spawn {
     params ["_npc", "_player", "_session"];

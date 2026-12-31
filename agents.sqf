@@ -389,7 +389,7 @@ if (_layerRoot) then {
 isNil {
 	if !(isnull _item1) then {
 		this = _item1;
-		[this, ["gear_uniform", "gear_vest", "gear_headgear", "gear_backpack"], "Clothing Supplies"] call RPG_fnc_registerMerchant;;
+		[this, ["gear_uniform", "gear_vest", "gear_headgear", "gear_backpack"], "Clothing Supplies"] call RPG_fnc_registerMerchant; [this, "Clothing Store"] call RPG_fnc_npcMarkerTitle;;
 	};
 	if !(isnull _item3) then {
 		this = _item3;
@@ -397,7 +397,7 @@ isNil {
 	};
 	if !(isnull _item5) then {
 		this = _item5;
-		[this, ["driving"]] call RPG_fnc_registerSkillTeacher;;
+		[this, ["driving"]] call RPG_fnc_registerSkillTeacher; [this, "Driving School"] call RPG_fnc_npcMarkerTitle;;
 	};
 	if !(isnull _item7) then {
 		this = _item7;
@@ -405,15 +405,15 @@ isNil {
 	};
 	if !(isnull _item9) then {
 		this = _item9;
-		[this, ["weapons", "explosives", "airStrike", "supplyDrop"]] call RPG_fnc_registerSkillTeacher; [this, ["gear_smg", "gear_rifle"], "Weapon Dealer"] call RPG_fnc_registerMerchant;;
+		[this, ["weapons", "explosives", "airStrike", "supplyDrop"]] call RPG_fnc_registerSkillTeacher; [this, ["gear_smg", "gear_rifle"], "Weapon Dealer"] call RPG_fnc_registerMerchant; [this, "Shooting Range"] call RPG_fnc_npcMarkerTitle;;
 	};
 	if !(isnull _item11) then {
 		this = _item11;
-		[this, ["stamina", "strength"]] call RPG_fnc_registerSkillTeacher;;
+		[this, ["stamina", "strength"]] call RPG_fnc_registerSkillTeacher; [this, "Sports Ground"] call RPG_fnc_npcMarkerTitle;;
 	};
 	if !(isnull _item13) then {
 		this = _item13;
-		[this, ["medical"]] call RPG_fnc_registerSkillTeacher;;
+		[this, ["medical"]] call RPG_fnc_registerSkillTeacher; [this, "Ambulance"] call RPG_fnc_npcMarkerTitle;;
 	};
 	if !(isnull _item15) then {
 		this = _item15;

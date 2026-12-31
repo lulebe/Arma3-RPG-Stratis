@@ -204,6 +204,19 @@ Skill display names are in `RPG_skillNames`. Skill definitions are
 `[skillId, maxRank]`. `RPG_skillRankNames` optionally says what each rank teaches; the teacher's list
 shows it, e.g. "Weapons, rank 2 (machine guns)".
 
+### Map markers of merchants and teachers
+
+The first conversation of any player with a merchant or teacher puts a marker at the NPC's position on
+the map of all players. `RPG_fnc_updateNpcMarker` does this for every NPC registered with the two functions
+above and below, so do not place Eden markers for them. The campaign save keeps the dialogue names of these
+NPCs (`RPG_metNpcs`), so each one needs a name of its own that stays the same.
+
+The marker shows the shop name, or "Teacher". For another text, add this to the NPC's init field:
+
+```sqf
+[this, "Driving School"] call RPG_fnc_npcMarkerTitle;
+```
+
 ## Merchant NPCs and equipment unlocks
 
 Register a placed unit or agent in its Eden init field:

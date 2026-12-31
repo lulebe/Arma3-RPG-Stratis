@@ -65,11 +65,19 @@ RPG_greetingVoices = createHashMapFromArray [
     ["Harvey Johnson", 4]
 ];
 
+// --- Map markers of merchants and teachers ---
+
+// A merchant or teacher appears on the map of all players after the first talk with any player.
+// The text is set on the NPC with RPG_fnc_npcMarkerTitle.
+// Marker type and colour (class names of CfgMarkers and CfgMarkerColors).
+RPG_npcMarkerType = "mil_dot";
+RPG_npcMarkerColor = "ColorWhite";
+
 // --- Saving ---
 
 // Version of the save format. A save with another version is not loaded, so raise this only when
 // the saved data itself changes.
-RPG_stateSchemaVersion = 9;
+RPG_stateSchemaVersion = 10;
 // Wait between a change and the save, so that several quick changes are saved together.
 RPG_saveDebounceSeconds = 2;
 // Time between two checks of what each player carries. Changed gear is saved with the campaign. A quit,

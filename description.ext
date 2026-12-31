@@ -337,6 +337,8 @@ class CfgFunctions
             class registerSkillTeacher {};
             class skillPurchaseResult {};
             class registerMerchant {};
+            class updateNpcMarker {};
+            class npcMarkerTitle {};
             class openMerchantMenu {};
             class refreshMerchantMenu {};
             class selectMerchantItem {};

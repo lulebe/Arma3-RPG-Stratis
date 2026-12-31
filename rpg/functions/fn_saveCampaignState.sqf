@@ -24,7 +24,8 @@ private _snapshot = [
     [RPG_merchantUnlocks] call RPG_fnc_mapToPairs,
     [RPG_homes] call RPG_fnc_mapToPairs,
     [RPG_ownedHomes] call RPG_fnc_mapToPairs,
-    _keptObjectIds
+    _keptObjectIds,
+    +RPG_metNpcs
 ];
 
 missionProfileNamespace setVariable ["RPG_campaignSnapshot", _snapshot];

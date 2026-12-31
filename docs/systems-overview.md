@@ -108,6 +108,8 @@ See [Vanilla medical baseline](runtime-api.md#vanilla-medical-baseline).
 
 ## Merchants and equipment unlocks
 
+- Merchants and teachers are not on the map at first. Once any player has talked to one, a marker shows the place to all
+  players, for the rest of the campaign.
 - Buying an item unlocks it for that player, for good. Unlocked gear and vehicles are then free at the terminals of owned
   [homes](#homes). Map, compass, watch and radio are unlocked from the start.
 - The merchant window sorts by category and price, and lists attachments that fit an equipped weapon first.

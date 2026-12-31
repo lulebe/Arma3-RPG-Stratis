@@ -21,6 +21,7 @@ RPG_ownedHomes = createHashMap;
 RPG_homeLogicObjects = createHashMap;
 RPG_homeTerminals = [];
 RPG_merchantUnlocks = createHashMap; // character ID -> classes that player has unlocked
+RPG_metNpcs = []; // dialogue names of merchants and teachers that players have talked to
 RPG_questDialogueSources = [];
 RPG_civilianQuestSerial = 0;
 

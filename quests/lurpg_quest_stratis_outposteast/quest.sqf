@@ -79,7 +79,7 @@ if (_layer2) then {
 	_objects pushback _this;
 	_objectIDs pushback 9;
 	_this setPosWorld [2717.09,2488.97,113.832];
-	_this setVectorDirAndUp [[-0.183779,-0.982924,-0.00930715],[-0.116697,0.0124157,0.99309]];
+	_this setVectorDirAndUp [[-0.183779,-0.982924,-0.00930717],[-0.116697,0.0124157,0.99309]];
 	[_this, 0] remoteExec ['setFeatureType', 0, _this];
 	_this enableSimulation false;
 	_this allowdamage false;;
@@ -111,15 +111,14 @@ if (_layer2) then {
 	_objectIDs pushback 18;
 	_this setPosWorld [2714.7,2488.53,113.195];
 	_this setVectorDirAndUp [[-0.146394,0.989226,0],[0,0,1]];
-	selectPlayer _this;
 	_this setSkill 0.45;
 	_this setRank "CORPORAL";
 	[_this, 0] remoteExec ['setFeatureType', 0, _this];
 	if (!is3DEN && !isMultiplayer) then {_this setVariable ['ENH_SPR_Tickets', 0]};
 	_this setname "Sadat Ghafurzai";;
 	_this setface "PersianHead_A3_03";;
-	_this setspeaker "male03per";;
-	_this setpitch 1.00632;;
+	_this setspeaker "Male03PER";;
+	_this setpitch 1.01;;
 	if (0.5 != 0.5) then {[_this, ['aimingShake', 0.5]] remoteExec ['setSkill', _this]};
 	if (0.5 != 0.5) then {[_this, ['aimingSpeed', 0.5]] remoteExec ['setSkill', _this]};
 	if (0.5 != 0.5) then {[_this, ['aimingAccuracy', 0.5]] remoteExec ['setSkill', _this]};

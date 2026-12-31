@@ -8,7 +8,7 @@ if (_layerRoot) then
 	_agent0 = createAgent ['C_Man_formal_3_F', [2861.77,6103.73,0.341], [], 0, 'CAN_COLLIDE'];
 	_agents pushBack _agent0;
 	_this = _agent0;
-	_this setPosWorld [2861.77,6103.78,3.02949];
+	_this setPosWorld [2861.77,6103.78,3.02946];
 	_this setVectorDirAndUp [[0.487296,-0.873237,0],[0,0,1]];
 	[_this, 0] remoteExec ['setFeatureType', 0, _this];
 	_this allowdamage false;;
@@ -103,10 +103,10 @@ isNil
 private _agent2 = objNull;
 if (_layerRoot) then 
 {
-	_agent2 = createAgent ['C_Man_casual_2_F', [3071.97,5919.31,0], [], 0, 'CAN_COLLIDE'];
+	_agent2 = createAgent ['C_Man_casual_2_F', [3071.97,5919.3,0], [], 0, 'CAN_COLLIDE'];
 	_agents pushBack _agent2;
 	_this = _agent2;
-	_this setPosWorld [3071.97,5919.35,2.70519];
+	_this setPosWorld [3071.97,5919.35,2.7047];
 	_this setVectorDirAndUp [[-0.569252,-0.814737,-0.110251],[-0.0822168,-0.0770146,0.993634]];
 	[_this, 0] remoteExec ['setFeatureType', 0, _this];
 	_this allowdamage false;;
@@ -155,7 +155,7 @@ if (_layerRoot) then
 	_agent3 = createAgent ['C_Man_smart_casual_2_F', [2885.17,6100.11,0.186], [], 0, 'CAN_COLLIDE'];
 	_agents pushBack _agent3;
 	_this = _agent3;
-	_this setPosWorld [2885.17,6100.16,2.91452];
+	_this setPosWorld [2885.17,6100.16,2.91451];
 	_this setVectorDirAndUp [[-0.0527543,-0.998608,6.35328e-05],[0.00120432,0,0.999999]];
 	[_this, 0] remoteExec ['setFeatureType', 0, _this];
 	_this allowdamage false;;
@@ -201,10 +201,10 @@ isNil
 private _agent4 = objNull;
 if (_layerRoot) then 
 {
-	_agent4 = createAgent ['C_Marshal_F', [2770.65,5753.87,0], [], 0, 'CAN_COLLIDE'];
+	_agent4 = createAgent ['C_Marshal_F', [2783.26,5736.6,-0.096], [], 0, 'CAN_COLLIDE'];
 	_agents pushBack _agent4;
 	_this = _agent4;
-	_this setPosWorld [2783.264,5736.647,3.6];
+	_this setPosWorld [2783.26,5736.65,3.59978];
 	_this setVectorDirAndUp [[0.535532,-0.844515,0],[0,0,1]];
 	[_this, 0] remoteExec ['setFeatureType', 0, _this];
 	_this allowdamage false;;
@@ -253,7 +253,7 @@ if (_layerRoot) then
 	_agent5 = createAgent ['C_man_sport_3_F', [2858.46,6010.46,0], [], 0, 'CAN_COLLIDE'];
 	_agents pushBack _agent5;
 	_this = _agent5;
-	_this setPosWorld [2858.46,6010.51,3.30146];
+	_this setPosWorld [2858.46,6010.51,3.30144];
 	_this setVectorDirAndUp [[0.847407,0.530944,-0.000789921],[0.00249607,-0.00249606,0.999994]];
 	[_this, 0] remoteExec ['setFeatureType', 0, _this];
 	_this allowdamage false;;
@@ -344,14 +344,13 @@ isNil
 	};
 };
 
-
 private _agent7 = objNull;
 if (_layerRoot) then 
 {
 	_agent7 = createAgent ['C_Man_casual_7_F_euro', [1973.58,2824.07,0], [], 0, 'CAN_COLLIDE'];
 	_agents pushBack _agent7;
 	_this = _agent7;
-	_this setPosWorld [1973.58,2824.12,24.7297];
+	_this setPosWorld [1973.58,2824.12,24.7293];
 	_this setVectorDirAndUp [[-0.997882,0.0650552,0],[0,0,1]];
 	RPG_lu_npc_victor = _this;
 	_this setVehicleVarName "RPG_lu_npc_victor";
@@ -442,11 +441,8 @@ isNil
 	if !(isnull _agent8) then 
 	{
 		this = _agent8;
-		[this, ["vehicle_civilian"], "Carlo"] call RPG_fnc_registerMerchant; [this, ["driving", "negotiator"]] call RPG_fnc_registerSkillTeacher;;
+		[this, ["vehicle_civilian"], "Carlo"] call RPG_fnc_registerMerchant; [this, ["driving"]] call RPG_fnc_registerSkillTeacher;;
 	};
 };
-
-_agents;
-
 
 _agents;

@@ -34,6 +34,9 @@ for campaign state, money, rewards, or quest completion.
   `initPlayerServer.sqf` is not used, because the engine never runs it for joining
   players while `CfgRemoteExec` is a whitelist.
 - Supported modes are single player and player-hosted co-op with up to 4 players.
+  Slots without a player stay empty: `disabledAI` in `description.ext` does this in
+  multiplayer, and `initServer.sqf` deletes the other slots in single player. When a player
+  leaves, the server removes their body.
   In multiplayer, dead players respawn after 5 seconds at `respawn_guerrila`
   markers, or at their start position when there are none (`description.ext`).
 - Each player's gear is part of their character record: clothing, weapons with attachments and loaded

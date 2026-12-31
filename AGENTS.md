@@ -54,7 +54,7 @@ agents.sqf                   Paste target for the Eden Agency export: merchants,
 initPlayerLocal.sqf          Client start: client state vars, asks the server for character data, HUD, medical/skill init.
 initPlayerServer.sqf         Unused: the engine skips it for joining players while CfgRemoteExec is a whitelist.
 onPlayerRespawn.sqf          Multiplayer respawn: restores the gear, re-adds actions and restarts unit loops on the new body.
-mission.sqm                  Eden mission; one playable slot with RPG_characterId = stratis_operator_1.
+mission.sqm                  Eden mission; four playable slots in one group, with RPG_characterId = stratis_operator_1 to stratis_operator_4.
 rpg\config.sqf               Loads the settings files below with #include. Holds no settings itself.
 rpg\config\*.sqf             All tuning constants: general, medical, enemies, skillEffects, teachers (RPG_skillDefinitions, prices), civilians, homes, weather, merchants.
 rpg\functions\fn_*.sqf       Runtime functions, called as RPG_fnc_<name>.
@@ -283,11 +283,12 @@ homes with map markers, fast travel, gear, ammo and vehicle terminals, and beds 
 Not yet built: faction effects. Unlocked items are free to take from a home, with no cost per use; ammunition
 is paid per piece. Merchant, teacher and quest-giver NPCs are meant to be agents: they are
 authored in a separate scenario with registration calls in their init fields, exported with
-Eden Agency and pasted into `agents.sqf`. Do not overwrite a pasted export. Each additional playable
-slot needs its own `RPG_characterId`.
+Eden Agency and pasted into `agents.sqf`. Do not overwrite a pasted export. Each playable
+slot needs its own `RPG_characterId`. Slots without a player stay empty, never AI: `disabledAI` in
+`description.ext` for multiplayer, `initServer.sqf` for single player.
 
 Needs in-game validation: `HandleDamage` blocking lethal hits (incl. vehicle
-explosions and moving downed players out of vehicles), revive in hosted MP, respawn, seat/weapon gating, saved gear (new character, continued campaign, rejoin, respawn, removal of the old body), JIP actions, money RPCs, sending money (Money page, amount field, notification), civilian
+explosions and moving downed players out of vehicles), revive in hosted MP, respawn, player slots (empty in single player and with fewer than four players, joining later, body removed when a player leaves), seat/weapon gating, saved gear (new character, continued campaign, rejoin, respawn, removal of the old body), JIP actions, money RPCs, sending money (Money page, amount field, notification), civilian
 agent `moveTo` behaviour and marker attachment, the dialogue window/subtitles,
 the Campaign Hub and status bar layout and pictures, home terminals (dialog, gear swaps, kept and removed ammunition, attachments on the held weapon, vehicle spawning), gradual weather changes, savegame loading (`Loaded` handler, map handlers, task links, bleedout), steps.sqf restore and termination, kept quest objects (after the quest, a savegame and a mission start; simple objects), dynamic simulation on all groups, hunting enemies (start by sight and by shots, shooting between runs, search, giving up, return, `targetKnowledge` times), world layers (trigger copies, spawning, removal, taken vehicles, sleeping triggers, clearing before and after accepting), quest tasks (logbook, marker moves, notifications, respawn), beds (sleep screen, time skip and weather sync, fog density), vehicle spawn points, notices, the merchant, conversation, interaction, home purchase and sleep windows (layout, pictures, text on the right of list rows), air strikes (key after a savegame, jet flight and sound, blast sizes, kill credit, icon), supply drops (landing spot, parachute, crate content, vehicle menu, vehicles on slopes), searching bodies (hold action, dead units' side and weapon, unlocks), negotiator prices,
 `disableAI`/`allowDamage` on dialogue NPCs (incl. agents), talking animations, gestures and lips (agents, clients, smooth start and stop, stopping with the line, while turning, walking off afterwards), NPCs turning to the player and back (agents, grouped units, units with disabled simulation, seen from a client), `playSound3D` of

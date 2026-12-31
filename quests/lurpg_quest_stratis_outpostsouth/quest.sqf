@@ -72,7 +72,7 @@ if (_layer2) then {
 	_objects pushback _this;
 	_objectIDs pushback 9;
 	_this setPosWorld [2276.31,2186.64,56.0208];
-	_this setVectorDirAndUp [[-0.0231378,-0.99874,-0.044539],[0.0174993,-0.0449487,0.998836]];
+	_this setVectorDirAndUp [[-0.0231378,-0.99874,-0.0445391],[0.0174993,-0.0449488,0.998836]];
 	[_this, 0] remoteExec ['setFeatureType', 0, _this];
 	;
 };
@@ -84,7 +84,7 @@ if (_layer2) then {
 	_objects pushback _this;
 	_objectIDs pushback 10;
 	_this setPosWorld [2278.92,2186.6,55.9314];
-	_this setVectorDirAndUp [[-0.0193177,-0.999675,-0.0166268],[0.0449556,-0.0174816,0.998836]];
+	_this setVectorDirAndUp [[-0.0193177,-0.999675,-0.0166269],[0.0449557,-0.0174816,0.998836]];
 	[_this, 0] remoteExec ['setFeatureType', 0, _this];
 	;
 };
@@ -96,7 +96,7 @@ if (_layer2) then {
 	_objects pushback _this;
 	_objectIDs pushback 11;
 	_this setPosWorld [2274.05,2187.62,56.2582];
-	_this setVectorDirAndUp [[-0.707968,-0.705348,0.0355838],[0.0945745,-0.0447541,0.994511]];
+	_this setVectorDirAndUp [[-0.707968,-0.705348,0.0355837],[0.0945743,-0.0447542,0.994511]];
 	[_this, 0] remoteExec ['setFeatureType', 0, _this];
 	;
 };
@@ -108,7 +108,7 @@ if (_layer2) then {
 	_objects pushback _this;
 	_objectIDs pushback 12;
 	_this setPosWorld [2273.18,2189.9,56.5001];
-	_this setVectorDirAndUp [[-0.993823,0.0510978,0.098511],[0.0945745,-0.0744541,0.99273]];
+	_this setVectorDirAndUp [[-0.993823,0.0510978,0.0985108],[0.0945743,-0.0744538,0.99273]];
 	[_this, 0] remoteExec ['setFeatureType', 0, _this];
 	;
 };
@@ -120,7 +120,7 @@ if (_layer2) then {
 	_objects pushback _this;
 	_objectIDs pushback 13;
 	_this setPosWorld [2289.78,2186.1,56.5076];
-	_this setVectorDirAndUp [[-0.0244611,-0.999651,-0.010006],[-0.101966,-0.00746197,0.99476]];
+	_this setVectorDirAndUp [[-0.0244611,-0.999651,-0.0100058],[-0.101966,-0.00746178,0.99476]];
 	[_this, 0] remoteExec ['setFeatureType', 0, _this];
 	;
 };
@@ -132,7 +132,7 @@ if (_layer2) then {
 	_objects pushback _this;
 	_objectIDs pushback 14;
 	_this setPosWorld [2292.43,2186.06,56.7799];
-	_this setVectorDirAndUp [[-0.0205883,-0.999717,-0.0119543],[-0.0945738,-0.00995588,0.995468]];
+	_this setVectorDirAndUp [[-0.0205883,-0.999717,-0.011954],[-0.0945738,-0.00995554,0.995468]];
 	[_this, 0] remoteExec ['setFeatureType', 0, _this];
 	;
 };
@@ -144,7 +144,7 @@ if (_layer2) then {
 	_objects pushback _this;
 	_objectIDs pushback 15;
 	_this setPosWorld [2294.72,2186.92,56.9934];
-	_this setVectorDirAndUp [[0.655449,-0.753199,0.0554768],[-0.0871671,-0.00248028,0.996191]];
+	_this setVectorDirAndUp [[0.655449,-0.753199,0.0554771],[-0.0871671,-0.00247991,0.996191]];
 	[_this, 0] remoteExec ['setFeatureType', 0, _this];
 	;
 };
@@ -156,19 +156,19 @@ if (_layer2) then {
 	_objects pushback _this;
 	_objectIDs pushback 16;
 	_this setPosWorld [2295.73,2189.19,57.0942];
-	_this setVectorDirAndUp [[0.996302,-0.0151732,0.084574],[-0.0846944,-0.00747411,0.996379]];
+	_this setVectorDirAndUp [[0.996302,-0.0151732,0.084574],[-0.0846944,-0.00747393,0.996379]];
 	[_this, 0] remoteExec ['setFeatureType', 0, _this];
 	;
 };
 
 private _item17 = objNull;
 if (_layer2) then {
-	_item17 = createVehicle ["RoadBarrier_F",[2290.05,2184.24,0.0013504],[],0,"CAN_COLLIDE"];
+	_item17 = createVehicle ["RoadBarrier_F",[2290.05,2184.24,0.00135803],[],0,"CAN_COLLIDE"];
 	_this = _item17;
 	_objects pushback _this;
 	_objectIDs pushback 17;
 	_this setPosWorld [2290,2184.24,56.6872];
-	_this setVectorDirAndUp [[-0.0781888,-0.996818,-0.015492],[-0.101966,-0.00746197,0.99476]];
+	_this setVectorDirAndUp [[-0.0781888,-0.996818,-0.0154918],[-0.101966,-0.00746178,0.99476]];
 	[_this, 0] remoteExec ['setFeatureType', 0, _this];
 	;
 };
@@ -197,15 +197,14 @@ if (_layer2) then {
 	_objectIDs pushback 24;
 	_this setPosWorld [2279.45,2188.3,55.5652];
 	_this setVectorDirAndUp [[0.111729,-0.993739,0],[0,0,1]];
-	selectPlayer _this;
 	_this setSkill 0.45;
 	_this setRank "CORPORAL";
 	[_this, 0] remoteExec ['setFeatureType', 0, _this];
 	if (!is3DEN && !isMultiplayer) then {_this setVariable ['ENH_SPR_Tickets', 0]};
 	_this setname "Ismail Ghafurzai";;
 	_this setface "PersianHead_A3_03";;
-	_this setspeaker "male02per";;
-	_this setpitch 0.985829;;
+	_this setspeaker "Male02PER";;
+	_this setpitch 0.99;;
 	if (0.5 != 0.5) then {[_this, ['aimingShake', 0.5]] remoteExec ['setSkill', _this]};
 	if (0.5 != 0.5) then {[_this, ['aimingSpeed', 0.5]] remoteExec ['setSkill', _this]};
 	if (0.5 != 0.5) then {[_this, ['aimingAccuracy', 0.5]] remoteExec ['setSkill', _this]};

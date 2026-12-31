@@ -56,7 +56,7 @@ if (_uniqueSkillIds isEqualTo []) then {
     [
         _teacher,
         "train",
-        "I want to learn a skill.",
+        "I want to learn a skill",
         {
             params ["_npc", "_player", "_skillIds"];
             [_npc, _player, _skillIds] call RPG_fnc_dialogueSkillTraining;

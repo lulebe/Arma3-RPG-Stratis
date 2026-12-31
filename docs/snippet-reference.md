@@ -22,7 +22,7 @@ code do.
 
 | Purpose | Snippet | Where | Details |
 | --- | --- | --- | --- |
-| Save a player slot's progress; each slot needs its own ID | `this setVariable ["RPG_characterId", "stratis_operator_2", true];` | Init field of the playable unit | [Character records](runtime-api.md#stable-character-records) |
+| Save a player slot's progress; each slot needs its own ID | `this setVariable ["RPG_characterId", "stratis_operator_5", true];` | Init field of the playable unit | [Character records](runtime-api.md#stable-character-records) |
 | Multiplayer respawn point | `respawn_guerrila` | Marker name | [Persistence and joining](systems-overview.md#campaign-persistence-and-joining) |
 
 ## Merchants and teachers

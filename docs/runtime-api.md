@@ -11,7 +11,7 @@ validated on the server. Players send each other money on the Money page of the
 Set a stable `RPG_characterId` on each playable unit, or give the unit a stable
 Eden Variable Name. The ID is lowercased and follows the character slot across
 respawns. If no stable ID exists, character progression will not persist.
-The current playable Stratis operator uses `stratis_operator_1`; assign a
+The four playable slots use `stratis_operator_1` to `stratis_operator_4`; assign a
 different stable ID to every additional playable slot.
 
 Character records are named hashmaps in server/client runtime state. The named
@@ -185,7 +185,7 @@ Register a placed or server-spawned NPC with the skills it teaches:
 
 Registration is explicit; ordinary NPCs do not become teachers automatically.
 Put the call in the teacher's Eden init field (it waits for the config to load), or call it from server code
-after spawning the unit. It adds a "I want to learn a skill." dialogue topic that
+after spawning the unit. It adds a "I want to learn a skill" dialogue topic that
 runs the standard skill-learning path (see Dialogue system > Skill training).
 Pass an empty list to remove the topic:
 

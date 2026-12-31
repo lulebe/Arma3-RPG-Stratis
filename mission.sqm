@@ -12,7 +12,7 @@ class EditorData
 	};
 	class ItemIDProvider
 	{
-		nextID=239;
+		nextID=242;
 	};
 	class MarkerIDProvider
 	{
@@ -270,7 +270,7 @@ class Mission
 			side="Independent";
 			class Entities
 			{
-				items=1;
+				items=4;
 				class Item0
 				{
 					dataType="Object";
@@ -285,6 +285,7 @@ class Mission
 					{
 						init="this setVariable ['RPG_characterId','stratis_operator_1',true];";
 						isPlayer=1;
+						isPlayable=1;
 						class Inventory
 						{
 							class uniform
@@ -315,6 +316,138 @@ class Mission
 					id=1;
 					type="I_L_Looter_Pistol_F";
 					atlOffset=3.1709671e-05;
+				};
+				class Item1
+				{
+					dataType="Object";
+					class PositionInfo
+					{
+						position[]={1995.7843,3.625699,2745.8130};
+						angles[]={0,5.5841713,0};
+					};
+					side="Independent";
+					flags=5;
+					class Attributes
+					{
+						init="this setVariable ['RPG_characterId','stratis_operator_2',true];";
+						isPlayable=1;
+						class Inventory
+						{
+							class uniform
+							{
+								typeName="U_C_Man_casual_3_F";
+								isBackpack=0;
+								class ItemCargo
+								{
+									items=1;
+									class Item0
+									{
+										name="FirstAidKit";
+										count=1;
+									};
+								};
+							};
+							class backpack
+							{
+								typeName="B_Messenger_Gray_F";
+								isBackpack=1;
+							};
+							map="ItemMap";
+							compass="ItemCompass";
+							watch="ItemWatch";
+							radio="ItemRadio";
+						};
+					};
+					id=239;
+					type="I_L_Looter_Pistol_F";
+				};
+				class Item2
+				{
+					dataType="Object";
+					class PositionInfo
+					{
+						position[]={1993.0033,3.625699,2744.6850};
+						angles[]={0,5.5841713,0};
+					};
+					side="Independent";
+					flags=5;
+					class Attributes
+					{
+						init="this setVariable ['RPG_characterId','stratis_operator_3',true];";
+						isPlayable=1;
+						class Inventory
+						{
+							class uniform
+							{
+								typeName="U_C_Man_casual_3_F";
+								isBackpack=0;
+								class ItemCargo
+								{
+									items=1;
+									class Item0
+									{
+										name="FirstAidKit";
+										count=1;
+									};
+								};
+							};
+							class backpack
+							{
+								typeName="B_Messenger_Gray_F";
+								isBackpack=1;
+							};
+							map="ItemMap";
+							compass="ItemCompass";
+							watch="ItemWatch";
+							radio="ItemRadio";
+						};
+					};
+					id=240;
+					type="I_L_Looter_Pistol_F";
+				};
+				class Item3
+				{
+					dataType="Object";
+					class PositionInfo
+					{
+						position[]={1997.1748,3.625699,2746.3770};
+						angles[]={0,5.5841713,0};
+					};
+					side="Independent";
+					flags=5;
+					class Attributes
+					{
+						init="this setVariable ['RPG_characterId','stratis_operator_4',true];";
+						isPlayable=1;
+						class Inventory
+						{
+							class uniform
+							{
+								typeName="U_C_Man_casual_3_F";
+								isBackpack=0;
+								class ItemCargo
+								{
+									items=1;
+									class Item0
+									{
+										name="FirstAidKit";
+										count=1;
+									};
+								};
+							};
+							class backpack
+							{
+								typeName="B_Messenger_Gray_F";
+								isBackpack=1;
+							};
+							map="ItemMap";
+							compass="ItemCompass";
+							watch="ItemWatch";
+							radio="ItemRadio";
+						};
+					};
+					id=241;
+					type="I_L_Looter_Pistol_F";
 				};
 			};
 			class Attributes

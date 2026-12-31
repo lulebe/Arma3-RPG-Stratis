@@ -1,4 +1,4 @@
-// Return to Victor, then clear the small outpost near the village.
+// Return to Victor, clear the small outpost near the village, then report back to them.
 params ["_questId", "_doneTasks"];
 
 if !("victor" in _doneTasks) then {
@@ -32,6 +32,24 @@ if !("outpost" in _doneTasks) then {
     // True at once if the players cleared the outpost before Victor asked.
     waitUntil { sleep 2; [_questId, "main"] call RPG_fnc_isQuestSetCleared };
     [_questId, "outpost", "succeeded"] call RPG_fnc_setQuestTaskState;
+};
+
+if !("report" in _doneTasks) then {
+    [_questId, "report", "Report to Victor", "Tell Victor the outpost is cleared.", RPG_lu_npc_victor, "talk"]
+        call RPG_fnc_addQuestTask;
+
+    [RPG_lu_npc_victor, _questId, "report", "The outpost is cleared", [
+        ["start", [
+            ["You actually did it! I knew you had it in you. Those bastards won't be pushing anyone around anymore.", [_questId, "firstmissionchat3.ogg"] call RPG_fnc_questAudio, 6.6],
+            ["But don't get too comfortable. There are three more of their outposts around here, one east, one north and one south. Come talk to me about whichever one you want to hit.", [_questId, "firstmissionchat4.ogg"] call RPG_fnc_questAudio, 11.1]
+        ], [], {
+            params ["_npc"];
+            [_npc, "lurpg_quest_stratis_firstmission", "report"] call RPG_fnc_removeQuestDialogueTopic;
+            ["lurpg_quest_stratis_firstmission", "report", "succeeded"] call RPG_fnc_setQuestTaskState;
+        }]
+    ]] call RPG_fnc_addQuestDialogueTopic;
+
+    [_questId, "report"] call RPG_fnc_waitForQuestTask;
 };
 
 [_questId, "completed"] call RPG_fnc_setQuestStatus;

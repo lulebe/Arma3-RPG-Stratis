@@ -64,157 +64,136 @@ if (_layer437) then {
 
 private _item403 = objNull;
 if (_layer437) then {
-	_item403 = createVehicle ["Land_TentA_F",[1955.86,2987.74,0.00021553],[],0,"CAN_COLLIDE"];
+	_item403 = createVehicle ["Land_TentA_F",[1955.86,2987.74,0],[],0,"CAN_COLLIDE"];
 	_this = _item403;
 	_objects pushback _this;
 	_objectIDs pushback 403;
-	_this setPosWorld [1955.86,2987.74,3.53216];
-	_this setVectorDirAndUp [[-0.69803,-0.715274,-0.0337214],[-0.0149978,-0.0324783,0.99936]];
+	_this setPosWorld [1955.86,2987.74,3.53195];
+	_this setVectorDirAndUp [[-0.698025,-0.71528,-0.0337122],[-0.0149918,-0.0324712,0.99936]];
 	[_this, 0] remoteExec ['setFeatureType', 0, _this];
+	_this enableSimulation false;
+	_this allowdamage false;;
+	;
 	;
 };
 
 private _item404 = objNull;
 if (_layer437) then {
-	_item404 = createVehicle ["Land_TentA_F",[1959.03,2985.8,0.000331879],[],0,"CAN_COLLIDE"];
+	_item404 = createVehicle ["Land_TentA_F",[1959.03,2985.8,0],[],0,"CAN_COLLIDE"];
 	_this = _item404;
 	_objects pushback _this;
 	_objectIDs pushback 404;
-	_this setPosWorld [1959.03,2985.8,3.33234];
-	_this setVectorDirAndUp [[-0.250878,-0.967305,-0.0371561],[0.0349792,-0.0474173,0.998263]];
+	_this setPosWorld [1959.03,2985.8,3.33201];
+	_this setVectorDirAndUp [[-0.250885,-0.967303,-0.0371626],[0.0349868,-0.0474264,0.998262]];
 	[_this, 0] remoteExec ['setFeatureType', 0, _this];
+	_this enableSimulation false;
+	_this allowdamage false;;
+	;
 	;
 };
 
 private _item405 = objNull;
 if (_layer437) then {
-	_item405 = createVehicle ["Land_WoodPile_F",[1960.87,2996.61,0.000801325],[],0,"CAN_COLLIDE"];
+	_item405 = createVehicle ["Land_WoodPile_F",[1960.86,2996.61,0],[],0,"CAN_COLLIDE"];
 	_this = _item405;
 	_objects pushback _this;
 	_objectIDs pushback 405;
-	_this setPosWorld [1960.87,2996.61,2.88127];
-	_this setVectorDirAndUp [[0.668399,-0.743651,-0.0150386],[0.0224937,0,0.999747]];
+	_this setPosWorld [1960.86,2996.61,2.88047];
+	_this setVectorDirAndUp [[0.668404,-0.743647,-0.0150399],[0.0224956,0,0.999747]];
 	[_this, 0] remoteExec ['setFeatureType', 0, _this];
+	_this enableSimulation false;
+	_this allowdamage false;;
+	;
 	;
 };
 
 private _item406 = objNull;
 if (_layer437) then {
-	_item406 = createVehicle ["Land_WoodenLog_F",[1958.42,2992.99,-0.000255823],[],0,"CAN_COLLIDE"];
+	_item406 = createSimpleObject ["Land_WoodenLog_F",[1958.42,2993,2.74136]];
 	_this = _item406;
 	_objects pushback _this;
 	_objectIDs pushback 406;
-	_this setPosWorld [1958.42,2993,3.00428];
-	_this setVectorDirAndUp [[-0.560725,-0.827789,0.0187563],[0.0149977,0.0124949,0.999809]];
+	_this setPosWorld [1958.42,2993,3.00454];
+	_this setVectorDirAndUp [[-0.56072,-0.827793,0.018753],[0.014992,0.0124948,0.99981]];
+	    if (is3DEN) then    {        _this addEventHandler ['AttributesChanged3DEN',        {            params ['_object'];            _object setObjectScale ((_object get3DENAttribute 'ENH_objectScaling') # 0);        }];        _this addEventHandler ['Dragged3DEN',        {            params ['_object'];            _object setObjectScale ((_object get3DENAttribute 'ENH_objectScaling') # 0);        }];    };    if (!isMultiplayer && 1 != 1) then {[_this, 1] spawn {sleep 0.5; (_this select 0) setObjectScale (_this select 1)}};;
 	[_this, 0] remoteExec ['setFeatureType', 0, _this];
+	_this enableSimulation false;
+	_this allowdamage false;;
 	;
 };
 
 private _item407 = objNull;
 if (_layer437) then {
-	_item407 = createVehicle ["Land_Axe_F",[1960.33,2995.86,-0.00015831],[],0,"CAN_COLLIDE"];
+	_item407 = createSimpleObject ["Land_Axe_F",[1960.33,2995.87,2.63597]];
 	_this = _item407;
 	_objects pushback _this;
 	_objectIDs pushback 407;
-	_this setPosWorld [1960.33,2995.87,2.66296];
-	_this setVectorDirAndUp [[0.420325,0.906805,-0.0321292],[0.0224937,0.0249849,0.999435]];
+	_this setPosWorld [1960.33,2995.87,2.66312];
+	_this setVectorDirAndUp [[0.420328,0.906803,-0.0321294],[0.0224956,0.0249842,0.999435]];
+	    if (is3DEN) then    {        _this addEventHandler ['AttributesChanged3DEN',        {            params ['_object'];            _object setObjectScale ((_object get3DENAttribute 'ENH_objectScaling') # 0);        }];        _this addEventHandler ['Dragged3DEN',        {            params ['_object'];            _object setObjectScale ((_object get3DENAttribute 'ENH_objectScaling') # 0);        }];    };    if (!isMultiplayer && 1 != 1) then {[_this, 1] spawn {sleep 0.5; (_this select 0) setObjectScale (_this select 1)}};;
 	[_this, 0] remoteExec ['setFeatureType', 0, _this];
-	;
-};
-
-private _item409 = objNull;
-if (_layer437) then {
-	_item409 = createVehicle ["Land_CanisterFuel_F",[1959.58,2996.69,-0.00324297],[],0,"CAN_COLLIDE"];
-	_this = _item409;
-	_objects pushback _this;
-	_objectIDs pushback 409;
-	_this setPosWorld [1959.6,2996.69,2.94171];
-	_this setVectorDirAndUp [[0.127399,-0.991802,-0.00987339],[0.0772681,0,0.99701]];
-	[_this, 0] remoteExec ['setFeatureType', 0, _this];
-	;
-};
-
-private _item414 = objNull;
-if (_layer437) then {
-	_item414 = createVehicle ["Land_TinContainer_F",[1958.42,2992.47,-9.67979e-05],[],0,"CAN_COLLIDE"];
-	_this = _item414;
-	_objects pushback _this;
-	_objectIDs pushback 414;
-	_this setPosWorld [1958.42,2992.47,2.84712];
-	_this setVectorDirAndUp [[0.243998,0.969647,-0.0157781],[0.0149977,0.0124949,0.999809]];
-	[_this, 0] remoteExec ['setFeatureType', 0, _this];
+	_this enableSimulation false;
+	_this allowdamage false;;
 	;
 };
 
 private _item417 = objNull;
 if (_layer437) then {
-	_item417 = createVehicle ["Land_TentA_F",[1953.53,2990.88,0.00101423],[],0,"CAN_COLLIDE"];
+	_item417 = createVehicle ["Land_TentA_F",[1953.53,2990.88,0.000999928],[],0,"CAN_COLLIDE"];
 	_this = _item417;
 	_objects pushback _this;
 	_objectIDs pushback 417;
-	_this setPosWorld [1953.53,2990.88,3.37787];
-	_this setVectorDirAndUp [[-0.965949,-0.258666,-0.00592481],[-0.0174959,0.0424546,0.998945]];
+	_this setPosWorld [1953.53,2990.88,3.37786];
+	_this setVectorDirAndUp [[-0.965949,-0.258663,-0.00591472],[-0.0174873,0.042462,0.998945]];
 	[_this, 0] remoteExec ['setFeatureType', 0, _this];
+	_this enableSimulation false;
+	_this allowdamage false;;
 	;
-};
-
-private _item418 = objNull;
-if (_layer437) then {
-	_item418 = createVehicle ["Land_Camping_Light_F",[1958.41,2993.08,-0.000116587],[],0,"CAN_COLLIDE"];
-	_this = _item418;
-	_objects pushback _this;
-	_objectIDs pushback 418;
-	_this setPosWorld [1958.41,2993.09,2.85888];
-	_this setVectorDirAndUp [[-0.547149,-0.836827,0.0186656],[0.0149977,0.0124949,0.999809]];
-	[_this, 0] remoteExec ['setFeatureType', 0, _this];
 	;
 };
 
 private _item423 = objNull;
 if (_layer437) then {
-	_item423 = createVehicle ["Land_Basket_F",[1953.26,2992.74,-0.000887871],[],0,"CAN_COLLIDE"];
+	_item423 = createSimpleObject ["Land_Basket_F",[1953.26,2992.72,2.78479]];
 	_this = _item423;
 	_objects pushback _this;
 	_objectIDs pushback 423;
-	_this setPosWorld [1953.25,2992.72,3.12778];
-	_this setVectorDirAndUp [[-0.877995,0.478516,0.0121254],[-0.0174959,-0.0573959,0.998198]];
+	_this setPosWorld [1953.26,2992.72,3.12867];
+	_this setVectorDirAndUp [[-0.877999,0.478508,0.0121336],[-0.0174873,-0.0573983,0.998198]];
+	    if (is3DEN) then    {        _this addEventHandler ['AttributesChanged3DEN',        {            params ['_object'];            _object setObjectScale ((_object get3DENAttribute 'ENH_objectScaling') # 0);        }];        _this addEventHandler ['Dragged3DEN',        {            params ['_object'];            _object setObjectScale ((_object get3DENAttribute 'ENH_objectScaling') # 0);        }];    };    if (!isMultiplayer && 1 != 1) then {[_this, 1] spawn {sleep 0.5; (_this select 0) setObjectScale (_this select 1)}};;
 	[_this, 0] remoteExec ['setFeatureType', 0, _this];
+	_this enableSimulation false;
+	_this allowdamage false;;
 	;
 };
 
 private _item424 = objNull;
 if (_layer437) then {
-	_item424 = createVehicle ["Land_Sack_F",[1952.62,2991.91,0.0111086],[],0,"CAN_COLLIDE"];
+	_item424 = createVehicle ["Land_Sack_F",[1952.62,2991.91,0.0109999],[],0,"CAN_COLLIDE"];
 	_this = _item424;
 	_objects pushback _this;
 	_objectIDs pushback 424;
-	_this setPosWorld [1952.62,2991.91,3.14312];
-	_this setVectorDirAndUp [[0.422796,-0.905169,0.0437336],[-0.0136933,0.0418725,0.999029]];
+	_this setPosWorld [1952.62,2991.91,3.14302];
+	_this setVectorDirAndUp [[0.4228,-0.905167,0.0437359],[-0.0137004,0.0418717,0.999029]];
 	[_this, 0] remoteExec ['setFeatureType', 0, _this];
+	_this enableSimulation false;
+	_this allowdamage false;;
 	;
-};
-
-private _item428 = objNull;
-if (_layer437) then {
-	_item428 = createVehicle ["Land_Canteen_F",[1954.7,2992.18,0.00724077],[],0,"CAN_COLLIDE"];
-	_this = _item428;
-	_objects pushback _this;
-	_objectIDs pushback 428;
-	_this setPosWorld [1954.69,2992.17,2.91484];
-	_this setVectorDirAndUp [[0.436443,-0.898654,-0.0440225],[-0.0174959,-0.0573959,0.998198]];
-	[_this, 0] remoteExec ['setFeatureType', 0, _this];
 	;
 };
 
 private _item430 = objNull;
 if (_layer437) then {
-	_item430 = createVehicle ["Land_WoodenBox_F",[1962.11,2991.47,0.000680447],[],0,"CAN_COLLIDE"];
+	_item430 = createSimpleObject ["Land_WoodenBox_F",[1962.12,2991.47,2.73827]];
 	_this = _item430;
 	_objects pushback _this;
 	_objectIDs pushback 430;
-	_this setPosWorld [1962.12,2991.47,2.73894];
-	_this setVectorDirAndUp [[-0.999111,0.0388432,0.0163807],[0.0199947,0.0945556,0.995319]];
+	_this setPosWorld [1962.12,2991.47,2.73827];
+	_this setVectorDirAndUp [[-0.999111,0.0388386,0.0163863],[0.0199999,0.0945585,0.995318]];
+	    if (is3DEN) then    {        _this addEventHandler ['AttributesChanged3DEN',        {            params ['_object'];            _object setObjectScale ((_object get3DENAttribute 'ENH_objectScaling') # 0);        }];        _this addEventHandler ['Dragged3DEN',        {            params ['_object'];            _object setObjectScale ((_object get3DENAttribute 'ENH_objectScaling') # 0);        }];    };    if (!isMultiplayer && 1 != 1) then {[_this, 1] spawn {sleep 0.5; (_this select 0) setObjectScale (_this select 1)}};;
 	[_this, 0] remoteExec ['setFeatureType', 0, _this];
+	_this enableSimulation false;
+	_this allowdamage false;;
 	;
 };
 
@@ -637,7 +616,7 @@ private _logicIDs = [];
 
 ///////////////////////////////////////////////////////////////////////////////////////////
 // Layers
-if (_layer437) then {missionNamespace setVariable ["RPG_quest_lurpg_quest_stratis_outpostnorth_main",[[_item402,_item403,_item404,_item405,_item406,_item407,_item409,_item414,_item417,_item418,_item423,_item424,_item428,_item430,_item439,_item9,_item10,_item11,_item12,_item451,_item450,_item440],[]]];};
+if (_layer437) then {missionNamespace setVariable ["RPG_quest_lurpg_quest_stratis_outpostnorth_main",[[_item402,_item403,_item404,_item405,_item406,_item407,_item417,_item423,_item424,_item430,_item439,_item9,_item10,_item11,_item12,_item450,_item451,_item440],[]]];};
 if (_layer0) then {missionNamespace setVariable ["RPG_quest_lurpg_quest_stratis_outpostnorth_bootstrap",[[_item1],[]]];};
 
 
@@ -658,11 +637,11 @@ if (_layer0) then {missionNamespace setVariable ["RPG_quest_lurpg_quest_stratis_
 isNil {
 	if !(isnull _item402) then {
 		this = _item402;
-		this inflame true;
+		this inflame true;;
 	};
 	if !(isnull _item439) then {
 		this = _item439;
-		this setVariable ["RPG_keepAfterQuest", true];
+		this setVariable ["RPG_keepAfterQuest", true];;
 	};
 };
 

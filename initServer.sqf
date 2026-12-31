@@ -1,3 +1,8 @@
+// Single player fills the other player slots with AI. In multiplayer, disabledAI (description.ext) keeps them empty.
+if (!isMultiplayer) then {
+    {deleteVehicle _x} forEach (switchableUnits - [player]);
+};
+
 call compile preprocessFileLineNumbers "rpg\config.sqf";
 call compile preprocessFileLineNumbers "rpg\generated\questRegistry.sqf";
 call RPG_fnc_initQuestSystem;
@@ -39,16 +44,12 @@ addMissionEventHandler ["EntityRespawned", {
         [_newUnit, false] spawn RPG_fnc_initPlayerServer;
 
         // The player respawns with their gear, so the body and the weapons it dropped must not stay.
-        [_oldUnit] spawn {
-            params ["_body"];
-            sleep 1; // onPlayerRespawn.sqf still reads the body
-            {deleteVehicle _x} forEach (getCorpseWeaponholders _body);
-            private _vehicle = objectParent _body;
-            if (isNull _vehicle) then {
-                deleteVehicle _body;
-            } else {
-                [_vehicle, _body] remoteExecCall ["deleteVehicleCrew", _vehicle];
-            };
-        };
+        [_oldUnit] spawn RPG_fnc_deletePlayerBody;
     };
+}];
+
+addMissionEventHandler ["HandleDisconnect", {
+    params ["_unit"];
+    [_unit] spawn RPG_fnc_deletePlayerBody;
+    false // true would keep the unit as AI
 }];

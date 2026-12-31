@@ -3,6 +3,10 @@ respawn = 3;
 respawnDelay = 5;
 respawnOnStart = -1;
 
+// Multiplayer: player slots without a player stay empty instead of being filled with AI.
+// Single player ignores this, so initServer.sqf removes the other slots there.
+disabledAI = 1;
+
 // Debug console in the pause menu outside the editor: single player, host and logged-in admin only.
 enableDebugConsole = 1;
 
@@ -268,6 +272,7 @@ class CfgFunctions
             class initPlayerGear {};
             class restorePlayerGear {};
             class storePlayerGear {};
+            class deletePlayerBody {};
             class initMedicalUnit {};
             class refreshReviveHoldActions {};
             class initHud {};

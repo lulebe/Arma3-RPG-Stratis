@@ -2,7 +2,8 @@
 // "Interact" interaction; use starts a menu of the topics whose condition
 // currently holds. Topics are not saved: register them from the quest's init.sqf.
 //   _topicId   : unique per NPC.
-//   _label     : text of the menu entry.
+//   _label     : text of the menu entry. With "" the NPC starts with this topic at once, without a menu. The
+//                handler must then be code that ends the conversation or removes the topic.
 //   _handler   : scheduled code run as [_npc, _player, _args] once the player
 //                picks the topic. It drives the conversation with
 //                RPG_fnc_dialogueSay / dialogueAsk / endDialogue. Returning

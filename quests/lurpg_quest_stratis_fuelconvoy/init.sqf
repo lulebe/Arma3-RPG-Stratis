@@ -10,12 +10,7 @@ if (([_questId] call RPG_fnc_getQuestStatus) isNotEqualTo "available") exitWith 
     [RPG_lu_npc_Carlo, _questId, "offer", "You look worried", [
         ["start", [
             ["Worried? My tractor's been standing for a week. There's not a drop of fuel for anyone who isn't wearing their uniform.", [_questId, "fuelconvoychat1.ogg"] call RPG_fnc_questAudio],
-            ["Their fuel trucks drive round and round the east side, with an armoured car in front. If those trucks burn, their patrols stand still too.", [_questId, "fuelconvoychat2.ogg"] call RPG_fnc_questAudio]
-        ], [
-            ["Those trucks are history.", "accept"],
-            ["Not right now.", "__menu"]
-        ]],
-        ["accept", [
+            ["Their fuel trucks drive round and round the east side, with an armoured car in front. If those trucks burn, their patrols stand still too.", [_questId, "fuelconvoychat2.ogg"] call RPG_fnc_questAudio],
             ["Bring something that cracks armour. And don't stand too close when they go up.", [_questId, "fuelconvoychat3.ogg"] call RPG_fnc_questAudio]
         ], [], {
             params ["_npc", "_player", "_questId"];

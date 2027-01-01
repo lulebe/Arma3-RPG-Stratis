@@ -129,12 +129,12 @@ spawnSets). `quest.sqf` is the Eden export. The mission runs all quest files, vo
 leave them behind). The builder checks the quests and emits
 `rpg\generated\questRegistry.sqf`, an array of positional records:
 `[id, name, requires, minProgress, progressReward, xp, money, scriptPath,
-spawnSets, resumePath, briefing, initPath, allowCancel, stepsPath, completeOnClear]`. A spawn set is
+spawnSets, resumePath, briefing, initPath, allowCancel, stepsPath, simpleKillQuest]`. A spawn set is
 `[id, layer, trigger, worldTrigger]`; `worldTrigger` is `[]` unless it is a world layer, else
 `[position, area, activation, condition, timeout]`. **If you change the record shape,
 update the builder and every `select N` consumer** (`fn_startQuest`,
 `fn_spawnQuestSet`, `fn_bindQuestTriggers`, `fn_activateQuestTrigger`,
-`fn_resumeActiveQuests`, `fn_runQuestInitScripts`, `fn_registerQuestGiver`,
+`fn_resumeActiveQuests`, `fn_runQuestInitScripts`, `fn_registerQuestGiver`, `fn_getQuestStartProblem`, `fn_giveCivilianTip`,
 client code).
 
 **Spawn sets.** A manifest spawn set is `{ id, layer, trigger }`. `layer` is an
@@ -146,14 +146,15 @@ sets spawn only through `RPG_fnc_spawnQuestSet` (`RPG_fnc_waitForQuestSet` waits
 while the quest is available or active, so `init.sqf` uses it for what is needed before the start; the end of the quest removes it, `RPG_questCleanupDelay` later. The export is called with a named
 layer whitelist, which is how the runtime spawns one Eden layer at a time. A set with `"world": true`
 exists without an active quest: `RPG_fnc_updateWorldSets` spawns it through a copy of its Eden trigger, removes it when players have left,
-and marks it `"cleared"` when its enemies are dead; `cleanupQuest` leaves it alone. The same function starts a `completeOnClear` quest when that trigger is active, so such a quest needs no bootstrap layer, `init.sqf` or trigger code. Objects and people with `RPG_keepAfterQuest` outlive their layer (`RPG_keptQuestObjects`, `RPG_fnc_restoreKeptObjects`). Do not put
+and marks it `"cleared"` when its enemies are dead; `cleanupQuest` leaves it alone. The same function starts a `simpleKillQuest` quest when that trigger is active, so such a quest needs no bootstrap layer, `init.sqf` or trigger code. Objects and people with `RPG_keepAfterQuest` outlive their layer (`RPG_keptQuestObjects`, `RPG_fnc_restoreKeptObjects`). Do not put
 player units in a quest export (`selectPlayer` is rejected).
 
 **Quest lifecycle.** States: `available`, `active`, `completed`, `failed`,
 `canceled`. Completed, failed and canceled are all final for authored quests: they
 stay in `RPG_questStates`, are saved, and the quest cannot be offered or started
-again. A quest is canceled by declining its offer or from the Campaign Hub.
-Runtime civilian quests are the exception: their records are deleted when they end. Server-only: `RPG_fnc_startQuest`, `cancelQuestOffer`,
+again. Players never accept or decline: a quest that was offered is active at once, so do not add such answers to quest
+dialogue. A quest is canceled from the Campaign Hub (if `allowCancel`) or by quest code.
+Runtime civilian quests are the exception: their records are deleted when they end. Server-only: `RPG_fnc_startQuest`, `cancelActiveQuest`,
 `completeQuest`, `failQuest`; quest code uses `RPG_fnc_setQuestStatus` / `getQuestStatus`, which wrap them.
 Quest tasks use `RPG_fnc_addQuestTask` / `updateQuestTask` / `setQuestTaskState` (records in `RPG_taskRecords`,
 key `task:<questId>:<taskId>`); replace records, never mutate them in place, because the client
@@ -269,24 +270,25 @@ real controls.
 spawns up to `RPG_civilianMaxCount` lightweight agent civilians near players out of
 sight, makes some wander between houses, despawns far ones, and
 flags a share of standing ones as quest sources with a generic interaction
-floating sphere. They are intentionally **not** linked to authored
-quests. `RPG_fnc_populateCivilians` does the spawning; Eden area markers named `civ_block...` keep
-civilians and `L_ambiDrive` spawns out. Standing civilians can offer runtime quest families (donation, message
+floating sphere. Their jobs are intentionally **not** linked to authored
+quests, except that some civilians tell players about an open `simpleKillQuest` quest, which starts it (`RPG_fnc_giveCivilianTip`). `RPG_fnc_populateCivilians` does the spawning; Eden area markers named `civ_block...` keep
+civilians and `L_ambiDrive` spawns out. Civilians start talking at once, without a topic menu (a topic with the label `""`). Standing civilians can offer runtime quest families (donation, message
 delivery, dropped-bag return, nearby location scout, lost relative, witnesses, dispute, escort, medicine, buried
 suitcase, car return; the last seven have one `RPG_fnc_start...Quest` each) through the existing
 dialogue and interaction systems.
 Runtime civilian quests are not recreated from world state after load; active
 runtime IDs and their runtime checkpoints/tasks are cleared when an active
 save is restored.
-`RPG_fnc_persistCivilian` and `RPG_fnc_endCivilianPersistence` keep an accepted
-quest giver in place until completion, cancellation or failure.
+`RPG_fnc_persistCivilian` and `RPG_fnc_endCivilianPersistence` keep the giver of an active
+quest in place until completion, cancellation or failure.
 Existing savegame-loaded civilian units are detected and remain until normal
 distance maintenance removes them unless explicitly made persistent.
 A single mission-wide `EntityKilled` handler applies
 `RPG_civilianReputationPenalty` to civilian reputation when a player kills a
 civilian; it does not install per-civilian triggers.
 Quest-offer and quest-dialogue topics use the generic interaction system.
-Markers appear and disappear with interaction options, never with direct marker calls.
+Markers appear and disappear with interaction options, never with direct marker calls. `RPG_fnc_colorInteractionMarker` makes
+them yellow, or purple above merchants and teachers with nothing new to say.
 
 **Dynamic simulation.** `RPG_fnc_updateDynamicSimulation` turns it on for every AI group each
 `RPG_worldTickSeconds`, except aircraft, drones, `L_ambiDrive` traffic and groups with the variable
@@ -360,7 +362,7 @@ slot needs its own `RPG_characterId`. Slots without a player stay empty, never A
 Needs in-game validation: `HandleDamage` blocking lethal hits (incl. vehicle
 explosions and moving downed players out of vehicles), revive in hosted MP, respawn, player slots (empty in single player and with fewer than four players, joining later, body removed when a player leaves), seat/weapon gating, saved gear (new character, continued campaign, rejoin, respawn, removal of the old body), JIP actions, money RPCs, sending money (Money page, amount field, notification), civilian
 agent `moveTo` behaviour and marker attachment, the dialogue window/subtitles,
-the Campaign Hub and status bar layout and pictures, home terminals (dialog, gear swaps, kept and removed ammunition, attachments on the held weapon, vehicle spawning), gradual weather changes, savegame loading (`Loaded` handler, map handlers, task links, bleedout), start order (`init.sqf` unscheduled, before `steps.sqf`), layers spawned before the quest starts, kept people, steps.sqf restore and termination, kept quest objects (after the quest, a savegame and a mission start; simple objects), dynamic simulation on all groups, hunting enemies (start by sight and by shots, shooting between runs, search, giving up, return, `targetKnowledge` times), world layers (trigger copies, spawning, removal, taken vehicles, sleeping triggers, clearing before and after accepting, `completeOnClear` quests starting on entry), quest tasks (logbook, marker moves, notifications, respawn), beds (sleep screen, time skip and weather sync, fog density), vehicle spawn points, notices, the briefing tutorial (pictures, page order, after a respawn), the quest banners (position, colours, sounds, order with the level-up sound, on top of windows and the map, on every player), merchant and teacher map markers (first talk, new mission start, joining later), the merchant, conversation, interaction, home purchase and sleep windows (layout, pictures, text on the right of list rows), air strikes (key after a savegame, jet flight and sound, blast sizes, kill credit, icon), supply drops (landing spot, parachute, crate content, vehicle menu, vehicles on slopes), no looting (inventory next to a body, a body's backpack, taking dropped weapons through the action menu, also after a hold action and a savegame), repairing vehicles (hold action, icon, distance, vehicles of other machines), searching bodies (hold action, dead units' side and weapon, unlocks), negotiator prices,
+the Campaign Hub and status bar layout and pictures, home terminals (dialog, gear swaps, kept and removed ammunition, attachments on the held weapon, vehicle spawning), gradual weather changes, savegame loading (`Loaded` handler, map handlers, task links, bleedout), start order (`init.sqf` unscheduled, before `steps.sqf`), layers spawned before the quest starts, kept people, steps.sqf restore and termination, kept quest objects (after the quest, a savegame and a mission start; simple objects), dynamic simulation on all groups, hunting enemies (start by sight and by shots, shooting between runs, search, giving up, return, `targetKnowledge` times), world layers (trigger copies, spawning, removal, taken vehicles, sleeping triggers, clearing before and after the quest starts, `simpleKillQuest` quests starting on entry and through a civilian's tip), quest tasks (logbook, marker moves, notifications, respawn), beds (sleep screen, time skip and weather sync, fog density), vehicle spawn points, notices, the briefing tutorial (pictures, page order, after a respawn), the quest banners (position, colours, sounds, order with the level-up sound, on top of windows and the map, on every player), merchant and teacher map markers (first talk, new mission start, joining later), the merchant, conversation, interaction, home purchase and sleep windows (layout, pictures, text on the right of list rows), air strikes (key after a savegame, jet flight and sound, blast sizes, kill credit, icon), supply drops (landing spot, parachute, crate content, vehicle menu, vehicles on slopes), no looting (inventory next to a body, a body's backpack, taking dropped weapons through the action menu, also after a hold action and a savegame), repairing vehicles (hold action, icon, distance, vehicles of other machines), searching bodies (hold action, dead units' side and weapon, unlocks), negotiator prices,
 the newer civilian quests (town found on Stratis, clothes on agents, `blip1.wss` detector sound, escort following, seats and getting unstuck, attackers, car position beside the road, people wandering off afterwards),
 `disableAI`/`allowDamage` on dialogue NPCs (incl. agents), talking animations, gestures and lips (agents, clients, smooth start and stop, stopping with the line, while turning, walking off afterwards), NPCs turning to the player and back (agents, grouped units, units with disabled simulation, seen from a client), `playSound3D` of
 mission files, ambient dialogue and speeches (range, chat lines, voices stopping on death), `CfgRemoteExec` target 0 on a hosted server,

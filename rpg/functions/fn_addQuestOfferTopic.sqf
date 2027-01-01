@@ -1,9 +1,9 @@
 // Server: explicitly attaches one quest to one object as a dialogue topic.
 // This does not discover or offer arbitrary available quests; the quest ID and
 // source is chosen by the quest author.
-//   [_source, _questId, _label, _allowDecline] call RPG_fnc_addQuestOfferTopic
+//   [_source, _questId, _label] call RPG_fnc_addQuestOfferTopic
 // Quest code must add/remove this topic when it is appropriate.
-params [["_source", objNull], ["_questId", ""], ["_label", ""], ["_allowDecline", true]];
+params [["_source", objNull], ["_questId", ""], ["_label", ""]];
 
 if (!isServer) exitWith {[false, "Quest offer topics must be registered on the server."]};
 if (isNull _source || {_questId isEqualTo ""}) exitWith {[false, "A quest source and quest ID are required."]};
@@ -22,14 +22,13 @@ if (_label isEqualTo "") then {_label = format ["Operation: %1", _name]};
     format ["quest:%1", _questId],
     _label,
     {
-        params ["_source", "_player", "_args"];
-        _args params ["_questId", "_allowDecline"];
-        [_source, _player, _questId, _allowDecline] call RPG_fnc_dialogueQuestOffer;
+        params ["_source", "_player", "_questId"];
+        [_source, _player, _questId] call RPG_fnc_dialogueQuestOffer;
     },
-    [_questId, _allowDecline],
+    _questId,
     {
-        params ["", "", "_args"];
-        (RPG_questStates getOrDefault [_args select 0, "available"]) isEqualTo "available"
+        params ["", "", "_questId"];
+        ([_questId] call RPG_fnc_getQuestStatus) isEqualTo "available"
     }
 ] call RPG_fnc_addDialogueTopic;
 

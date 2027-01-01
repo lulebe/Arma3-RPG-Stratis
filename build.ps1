@@ -279,14 +279,14 @@ if (Test-Path -LiteralPath $questSourceDirectory) {
             }
             $allowCancel = [bool]$manifest.allowCancel
         }
-        $completeOnClear = $false
-        if ($properties -contains "completeOnClear") {
-            if ($manifest.completeOnClear -isnot [bool]) {
-                throw "$manifestPath`: completeOnClear must be a boolean."
+        $simpleKillQuest = $false
+        if ($properties -contains "simpleKillQuest") {
+            if ($manifest.simpleKillQuest -isnot [bool]) {
+                throw "$manifestPath`: simpleKillQuest must be a boolean."
             }
-            $completeOnClear = [bool]$manifest.completeOnClear
-            if ($completeOnClear -and @($spawnSets | Where-Object { $_.WorldTrigger -ne "[]" }).Count -eq 0) {
-                throw "$manifestPath`: completeOnClear needs at least one spawn set with 'world': true."
+            $simpleKillQuest = [bool]$manifest.simpleKillQuest
+            if ($simpleKillQuest -and @($spawnSets | Where-Object { $_.WorldTrigger -ne "[]" }).Count -eq 0) {
+                throw "$manifestPath`: simpleKillQuest needs at least one spawn set with 'world': true."
             }
         }
         $initScriptPath = Join-Path $directory.FullName "init.sqf"
@@ -306,7 +306,7 @@ if (Test-Path -LiteralPath $questSourceDirectory) {
             MoneyReward    = $moneyReward
             Briefing       = $briefing
             AllowCancel    = $allowCancel
-            CompleteOnClear = $completeOnClear
+            SimpleKillQuest = $simpleKillQuest
             SpawnSets      = $spawnSets
             HasResumeScript = Test-Path -LiteralPath $resumeScriptPath -PathType Leaf
             HasInitScript  = $hasInitScript
@@ -395,9 +395,9 @@ for ($index = 0; $index -lt $quests.Count; $index++) {
     if ($quest.AllowCancel) {
         $allowCancelLiteral = "true"
     }
-    $completeOnClearLiteral = "false"
-    if ($quest.CompleteOnClear) {
-        $completeOnClearLiteral = "true"
+    $simpleKillQuestLiteral = "false"
+    if ($quest.SimpleKillQuest) {
+        $simpleKillQuestLiteral = "true"
     }
     $questLine = '    [{0}, {1}, [{2}], {3}, {4}, {5}, {6}, {7}, [{8}], {9}, {10}, {11}, {12}, {13}, {14}]' -f `
         (ConvertTo-SqfString $quest.Id), `
@@ -414,7 +414,7 @@ for ($index = 0; $index -lt $quests.Count; $index++) {
         (ConvertTo-SqfString $initPath), `
         $allowCancelLiteral, `
         (ConvertTo-SqfString $stepsPath), `
-        $completeOnClearLiteral
+        $simpleKillQuestLiteral
 
     if ($index -lt $quests.Count - 1) {
         $questLine += ","

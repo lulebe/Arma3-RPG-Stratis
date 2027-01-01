@@ -47,7 +47,7 @@ Lieutenant Hale (NATO pilot) and Andreas Vellis (informant). All are men.
 |---|---|
 | `factory\audio\factorychat1.ogg` | Because there are soldiers sleeping in my workshop! Nikos Ferrou. I built half the boats and pumps on this island up at Kill Farm. |
 | `factory\audio\factorychat2.ogg` | They walked in, threw me out and put a machine gun on my yard. Get them out, and please don't blow the place up. |
-| `factory\audio\factorychat3.ogg` | Bless you. When they're gone, start the generator in the yard, otherwise I can't do a thing. |
+| `factory\audio\factorychat3.ogg` | When they're gone, start the generator in the yard, otherwise I can't do a thing. |
 | `factory\audio\factorychat4.ogg` | The generator, I can hear her from here! You have no idea what this means. |
 | `factory\audio\factorychat5.ogg` | Take this. And whenever you need something with wheels or wings, come to me. Friends get what others can't. |
 | `paymaster\audio\paymasterchat1.ogg` | Now that you ask. Every week a truck comes round the middle of the island and collects 'protection money'. Protection from what? From them! |
@@ -60,7 +60,7 @@ Lieutenant Hale (NATO pilot) and Andreas Vellis (informant). All are men.
 |---|---|---|
 | `fisherman\audio\fishermanchat1.ogg` | Stavros | My brother, Dimitris. He took the boat round to Tsoukalia three days ago and never came home. |
 | `fisherman\audio\fishermanchat2.ogg` | Stavros | A neighbour says the soldiers took the whole hamlet and are keeping him there. Please, I have nobody else to ask. |
-| `fisherman\audio\fishermanchat3.ogg` | Stavros | Thank you. Please be careful, he's in there with them. |
+| `fisherman\audio\fishermanchat3.ogg` | Stavros | And be careful, he's in there with them. |
 | `fisherman\audio\fishermanchat4.ogg` | Dimitris | Stavros sent you? Ha, that old worrier. I thought I'd be gutting fish for these pigs until I died. |
 | `fisherman\audio\fishermanchat5.ogg` | Dimitris | I'll slip home along the shore in the dark. Tell him I'm coming, and that he still owes me for the nets. |
 | `fisherman\audio\fishermanchat6.ogg` | Stavros | He's alive? Thank God. Here, it's what we saved for a new net. He'll complain, and I don't care. |
@@ -79,7 +79,7 @@ Lieutenant Hale (NATO pilot) and Andreas Vellis (informant). All are men.
 | File | Line |
 |---|---|
 | `crashsite\audio\crashsitechat1.ogg` | Lower your voice. Lieutenant Hale. My bird went down on the ridge north of here, and CSAT is crawling all over it. |
-| `crashsite\audio\crashsitechat2.ogg` | The flight recorder has every landing zone we used. If they crack it, people die. I can't walk that far on this leg. Can you get it? |
+| `crashsite\audio\crashsitechat2.ogg` | The flight recorder has every landing zone we used. If they crack it, people die. I can't walk that far on this leg. Please, get it for me. |
 | `crashsite\audio\crashsitechat3.ogg` | That's her. You just saved a lot of people who will never know your name. |
 | `crashsite\audio\crashsitechat4.ogg` | Take my emergency cash. My extraction will be at night, and I don't think money helps me in the water. |
 

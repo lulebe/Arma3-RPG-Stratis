@@ -20,11 +20,7 @@ if (([_questId] call RPG_fnc_getQuestStatus) isNotEqualTo "available") exitWith 
             ["Funny you ask. The radios work now, and we've been listening. Everything comes from one man: a colonel named Rashidi.", [_questId, "colonelchat1.ogg"] call RPG_fnc_questAudio],
             ["He's the one who ordered what happened in Girna. He sits at Camp Rogain, in the north-east, with a whole company around him.", [_questId, "colonelchat2.ogg"] call RPG_fnc_questAudio],
             ["Kill him, and get whatever is on his laptop. This is for the three we buried.", [_questId, "colonelchat3.ogg"] call RPG_fnc_questAudio]
-        ], [
-            ["For the three we buried.", "accept"],
-            ["I need to prepare.", "__menu"]
-        ]],
-        ["accept", [], [], {
+        ], [], {
             params ["_npc", "_player", "_questId"];
             [_npc, _questId, "offer"] call RPG_fnc_removeQuestDialogueTopic;
             [_questId, "active", _player] call RPG_fnc_setQuestStatus;

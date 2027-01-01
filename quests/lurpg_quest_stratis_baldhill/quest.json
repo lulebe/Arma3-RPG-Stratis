@@ -8,7 +8,7 @@
   "xpReward": 500,
   "moneyReward": 1000,
   "allowCancel": false,
-  "completeOnClear": true,
+  "simpleKillQuest": true,
   "spawnSets": [
     { "id": "main", "layer": "main", "trigger": "RPG_quest_lurpg_quest_stratis_baldhill_main", "world": true }
   ]

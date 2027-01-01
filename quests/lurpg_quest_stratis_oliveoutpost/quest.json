@@ -8,7 +8,7 @@
   "xpReward": 400,
   "moneyReward": 0,
   "allowCancel": false,
-  "completeOnClear": true,
+  "simpleKillQuest": true,
   "spawnSets": [
     {
       "id": "main",

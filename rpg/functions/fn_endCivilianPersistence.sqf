@@ -1,4 +1,4 @@
-// Server: stops an accepted civilian quest from keeping its giver persistent.
+// Server: stops a civilian quest from keeping its giver persistent.
 params [["_civilian", objNull]];
 
 if (!isServer || {isNull _civilian}) exitWith {false};

@@ -76,7 +76,8 @@ The server owns all campaign state. Clients ask it for changes and receive snaps
 See [Quest Authoring](quest-authoring.md) for all details.
 
 - A quest is `available`, `active`, `completed`, `failed` or `canceled`, for the whole campaign. The last three are final.
-  Declining an offer also cancels the quest.
+- There is no accepting or declining: a quest is active as soon as someone has told a player about it. Quests that allow it
+  can be canceled in the Campaign Hub.
 - It can require other quests and a level of campaign progress.
 - Its Eden layers spawn at the start, through a trigger or from a script, and are removed 30 seconds after the quest ends.
 - [World layers](quest-authoring.md#world-layers) exist without an active quest. They spawn when players come near and
@@ -171,9 +172,12 @@ enough away, ahead of a moving player, and are removed beyond 450 m. About half 
   Rewards are under [Runtime civilian quests](runtime-api.md#runtime-civilian-quests). Each civilian gives only one.
   An errand belongs to all players, any player can cancel it at the giver, and it fails if the giver dies. Active errands
   are lost at a new mission start.
+- **Tips:** 30% of those who would offer an errand tell the players about an enemy place instead, as long as there is an open
+  quest with [`simpleKillQuest`](quest-authoring.md#world-layers). That starts the quest and marks the place on the map.
 - **No-spawn areas:** an Eden area marker named `civ_block_1`, `civ_block_2` and so on keeps civilians, errands and
   traffic spawns out. Walking and driving through is still possible.
-- **Yellow spheres** float above everything a player can interact with. They come and go with the interaction options,
+- **Yellow spheres** float above everything a player can interact with. Above merchants and teachers they are purple while
+  these have nothing new to say, only goods or training. Spheres come and go with the interaction options,
   so no code places them.
 
 ## Interaction and dialogue

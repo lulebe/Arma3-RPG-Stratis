@@ -87,7 +87,7 @@ Good generated quests should meet most of these rules:
 - Never spawn hostiles unless the quest is clearly marked as hazardous.
 - Choose destinations that are reachable by the current map and road/terrain.
 - Respect active-quest limits and civilian quest-giver limits.
-- Persist the civilian as soon as its quest is accepted.
+- Persist the civilian as soon as its quest starts.
 - Never couple generated quests to manually authored quest IDs or spawn sets.
 - Record a quest state instead of deleting or losing the civilian after cancel.
 - Clean up by quest ID and spawn set, with no orphaned triggers or waypoints.

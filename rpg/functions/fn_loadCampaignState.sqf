@@ -158,6 +158,7 @@ private _taskIdsToRemove = (keys RPG_taskRecords) select {
             // Loading removed the quest, so the giver can offer it again.
             _x setVariable ["RPG_civilianOffersQuest", true, true];
             [_x, _questId, "status"] call RPG_fnc_removeQuestDialogueTopic;
+            [_x, _questId, "donate"] call RPG_fnc_removeQuestDialogueTopic;
             [_x, _questId, "bag-return"] call RPG_fnc_removeQuestDialogueTopic;
             [_x, _questId, "cancel"] call RPG_fnc_removeQuestDialogueTopic;
 

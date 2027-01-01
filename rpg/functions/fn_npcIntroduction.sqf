@@ -8,3 +8,4 @@ if (!isServer) exitWith {};
 
 if (_lines isEqualType "") then {_lines = [_lines]};
 _npc setVariable ["RPG_npcIntroduction", _lines apply {if (_x isEqualType "") then {[_x]} else {_x}}];
+[_npc] call RPG_fnc_colorInteractionMarker;

@@ -65,6 +65,9 @@ RPG_civilianReputationPenalty = -5;
 RPG_civilianQuestReputation = 5;
 // Chance that a standing civilian offers a job.
 RPG_civilianQuestChance = 0.2;
+// Chance that they tell players about an enemy camp instead: an open quest with "simpleKillQuest"
+// in its quest.json. The quest starts, so its task shows the place. Without such a quest they offer a job.
+RPG_civilianTipChance = 0.3;
 // Kinds of jobs a civilian picks from at random. Remove one to stop it from being offered.
 // "car" is only offered to players who can drive.
 RPG_civilianQuestTypes = [
@@ -277,10 +280,16 @@ RPG_civilianVoiceLines = createHashMapFromArray [
     ["offer_dispute", ["Two of my neighbours have been shouting at each other all day. Could you please make it stop?", -1]],
     ["offer_escort", ["My cousin is hiding from some armed men. Could you bring him to a safe place?", -1]],
     ["offer_medicine", ["My uncle is out of his medicine, and he needs it fast. Can you take it to him?", -1]],
-    ["offer_suitcase", ["My grandfather buried a suitcase out there. I still have his metal detector. Do you want to look for it?", -1]],
+    ["offer_suitcase", ["My grandfather buried a suitcase out there. I still have his metal detector. Could you look for it?", -1]],
     ["offer_car", ["I had too much ouzo last night and left my car by the road. Could you bring it home?", -1]],
-    ["decline", ["Then ask me again whenever you have time.", -1]],
-    ["busy", ["I have nothing else for you right now.", -1]],
+    // One of the lines that start with "tip_" is picked at random (RPG_civilianTipChance). They must fit every such quest.
+    ["tip_camp", ["I heard about some enemy camp. Here, I'll mark it on your map.", -1]],
+    ["tip_shots", ["My cousin heard shots from over there. Nobody from around here goes near that place any more.", -1]],
+    ["tip_detour", ["I take the long way round these days. There are armed men on the short one. Look, right here.", -1]],
+    ["tip_shepherd", ["A shepherd I know ran into men with guns. They told him to forget what he saw. He didn't.", -1]],
+    ["tip_strangers", ["You look like you can handle yourself. There's a bunch of armed strangers out there. Somebody should chase them off.", -1]],
+    ["tip_quiet", ["You didn't hear this from me, but I know where some of them are hiding out.", -1]],
+    ["status_donate", ["Anything you can spare helps. %1 credits would be enough.", -1]],
     ["status_message", ["The person you need to find is near the marked location.", -1]],
     ["status_bag_search", ["Look near the nearby houses and return the bag.", -1]],
     ["status_bag_return", ["Please bring the bag back to me.", -1]],
@@ -317,7 +326,7 @@ RPG_civilianVoiceLines = createHashMapFromArray [
     ["car_damaged", ["What have you done to my car? I'll only pay you half.", -1]],
     ["cancel", ["The errand is canceled.", -1]],
     ["fail_money", ["You do not have enough credits to help.", -1]],
-    ["fail_location", ["No suitable nearby location could be found.", -1]],
-    ["fail_person", ["No suitable local civilian could be found.", -1]]
+    ["fail_location", ["Oh, never mind. I'll manage somehow.", -1]],
+    ["fail_person", ["Oh, never mind. I'll manage somehow.", -1]]
 ];
-RPG_civilianUnvoicedLines = ["decline", "busy", "cancel", "fail_money", "fail_location", "fail_person"];
+RPG_civilianUnvoicedLines = ["cancel", "fail_money", "fail_location", "fail_person"];

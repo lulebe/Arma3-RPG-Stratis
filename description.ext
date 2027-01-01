@@ -227,7 +227,7 @@ class CfgFunctions
             class characterRecordsToPairs {};
             class characterRecordsFromPairs {};
             class startQuest {};
-            class cancelQuestOffer {};
+            class getQuestStartProblem {};
             class cancelActiveQuest {};
             class cancelActiveQuestFromHub {};
             class addQuestOfferTopic {};
@@ -268,6 +268,7 @@ class CfgFunctions
             class initCivilianReputation {};
             class handleCivilianKilled {};
             class offerCivilianQuest {};
+            class giveCivilianTip {};
             class startCivilianQuest {};
             class finishCivilianQuest {};
             class failCivilianQuest {};
@@ -289,6 +290,7 @@ class CfgFunctions
             class startSuitcaseQuest {};
             class startCarQuest {};
             class createInteractionMarker {};
+            class colorInteractionMarker {};
             class removeInteractionMarker {};
             class completeQuest {};
             class failQuest {};

@@ -5,6 +5,13 @@ offer_donate.ogg	A neighbour is in trouble and could use 50 credits.
 offer_message.ogg	Please take a short message to someone near the marked area.
 offer_bag.ogg	I dropped a bag near one of the houses. Find it and bring it back.
 offer_scout.ogg	Could you check a nearby location and tell me if it looks safe?
+tip_camp.ogg	I heard about some enemy camp. Here, I'll mark it on your map.
+tip_shots.ogg	My cousin heard shots from over there. Nobody from around here goes near that place any more.
+tip_detour.ogg	I take the long way round these days. There are armed men on the short one. Look, right here.
+tip_shepherd.ogg	A shepherd I know ran into men with guns. They told him to forget what he saw. He didn't.
+tip_strangers.ogg	You look like you can handle yourself. There's a bunch of armed strangers out there. Somebody should chase them off.
+tip_quiet.ogg	You didn't hear this from me, but I know where some of them are hiding out.
+status_donate.ogg	Anything you can spare helps. 50 credits would be enough.
 status_message.ogg	The person you need to find is near the marked location.
 status_bag_search.ogg	Look near the nearby houses and return the bag.
 status_bag_return.ogg	Please bring the bag back to me.
@@ -17,7 +24,7 @@ offer_witness.ogg	Something happened here, and my neighbours go quiet when I ask
 offer_dispute.ogg	Two of my neighbours have been shouting at each other all day. Could you please make it stop?
 offer_escort.ogg	My cousin is hiding from some armed men. Could you bring him to a safe place?
 offer_medicine.ogg	My uncle is out of his medicine, and he needs it fast. Can you take it to him?
-offer_suitcase.ogg	My grandfather buried a suitcase out there. I still have his metal detector. Do you want to look for it?
+offer_suitcase.ogg	My grandfather buried a suitcase out there. I still have his metal detector. Could you look for it?
 offer_car.ogg	I had too much ouzo last night and left my car by the road. Could you bring it home?
 status_relative.ogg	Look around there and watch for his clothes. He has to be there somewhere.
 status_witness.ogg	Talk to all three of them, then tell me who it was.

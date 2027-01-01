@@ -11,11 +11,7 @@ if (([_questId] call RPG_fnc_getQuestStatus) isNotEqualTo "available") exitWith 
         ["start", [
             ["Yeah, and I wish I hadn't. Someone has been giving them names. Andreas Vellis. He used to sell us olive oil.", [_questId, "informantchat1.ogg"] call RPG_fnc_questAudio],
             ["Today he meets his CSAT handler at the transmitter yard, east of LZ Baldy. Kill the handler. Andreas... you look him in the eye first.", [_questId, "informantchat2.ogg"] call RPG_fnc_questAudio]
-        ], [
-            ["I'll be there.", "accept"],
-            ["Not right now.", "__menu"]
-        ]],
-        ["accept", [], [], {
+        ], [], {
             params ["_npc", "_player", "_questId"];
             [_npc, _questId, "offer"] call RPG_fnc_removeQuestDialogueTopic;
             [_questId, "active", _player] call RPG_fnc_setQuestStatus;

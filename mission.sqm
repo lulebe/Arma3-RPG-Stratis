@@ -20,7 +20,7 @@ class EditorData
 	};
 	class LayerIndexProvider
 	{
-		nextID=51;
+		nextID=64;
 	};
 	class Camera
 	{
@@ -18055,7 +18055,7 @@ class Mission
 					name="respawn_point_3";
 					type="Empty";
 					id=663;
-					atlOffset=9.5367432e-07;
+					atlOffset=1.9073486e-06;
 					class CustomAttributes
 					{
 						class Attribute0
@@ -18812,6 +18812,7 @@ class Mission
 					name="respawn_point_32";
 					type="Empty";
 					id=698;
+					atlOffset=-7.6293945e-06;
 					class CustomAttributes
 					{
 						class Attribute0
@@ -18882,7 +18883,7 @@ class Mission
 				};
 			};
 			id=661;
-			atlOffset=23.655296;
+			atlOffset=23.655396;
 		};
 	};
 };

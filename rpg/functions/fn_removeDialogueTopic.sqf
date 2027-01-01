@@ -7,4 +7,6 @@ private _topics = (_npc getVariable ["RPG_dialogueTopics", []]) select {(_x sele
 _npc setVariable ["RPG_dialogueTopics", _topics];
 if (_topics isEqualTo []) then {
     [_npc, "interact"] call RPG_fnc_removeInteractionOption;
+} else {
+    [_npc] call RPG_fnc_colorInteractionMarker;
 };

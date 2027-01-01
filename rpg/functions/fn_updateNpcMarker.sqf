@@ -8,7 +8,7 @@ params [["_npc", objNull], ["_isTalking", false]];
 private _name = [_npc] call RPG_fnc_getDialogueName;
 private _markerName = format ["RPG_npc_%1", _name];
 private _topicIds = (_npc getVariable ["RPG_dialogueTopics", []]) apply {_x select 0};
-if ((_topicIds arrayIntersect ["merchant:vehicles", "merchant:gear", "train"]) isEqualTo []) exitWith {
+if ((_topicIds findIf {_x in RPG_serviceTopicIds}) < 0) exitWith {
     deleteMarker _markerName;
 };
 

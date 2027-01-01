@@ -2,7 +2,7 @@
 // Use it to offer the quest. What happens while the quest runs belongs in steps.sqf.
 params ["_questId"];
 
-// Only while nobody has accepted, declined or finished the quest.
+// Only while the quest has not started yet.
 if (([_questId] call RPG_fnc_getQuestStatus) isNotEqualTo "available") exitWith {};
 
 // Alternative: wait for another quest first, then reveal the giver. Waiting is only possible in a spawn:

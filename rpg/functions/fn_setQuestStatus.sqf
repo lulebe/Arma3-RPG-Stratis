@@ -3,7 +3,7 @@
 //   _status : "active"    starts an available quest (checks prerequisites, spawns start layers)
 //             "completed" ends an active quest with its rewards
 //             "failed"    ends an active quest without rewards
-//             "canceled"  ends an available or active quest without rewards or failure
+//             "canceled"  ends an active quest without rewards or failure
 //   _player : optional, the player who caused a start.
 // completed, failed and canceled are final. See "Quest status" in docs\quest-authoring.md.
 params [["_questId", ""], ["_status", ""], ["_player", objNull]];
@@ -23,13 +23,7 @@ private _result = switch (_status) do {
     case "active": {[_questId, _player] call RPG_fnc_startQuest};
     case "completed": {[_questId] call RPG_fnc_completeQuest};
     case "failed": {[_questId] call RPG_fnc_failQuest};
-    case "canceled": {
-        if (([_questId] call RPG_fnc_getQuestStatus) isEqualTo "available") then {
-            [_questId, _player] call RPG_fnc_cancelQuestOffer
-        } else {
-            [_questId, _player, true] call RPG_fnc_cancelActiveQuest
-        }
-    };
+    case "canceled": {[_questId, _player, true] call RPG_fnc_cancelActiveQuest};
     default {[false, format ["'%1' is not a status that can be set.", _status]]};
 };
 if !(_result select 0) then {

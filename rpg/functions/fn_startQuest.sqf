@@ -14,23 +14,10 @@ if (_definitionIndex < 0) exitWith {
 };
 
 private _definition = RPG_questDefinitions select _definitionIndex;
-_definition params ["_id", "_name", "_requirements", "_minProgress", "_progressReward", "_xpReward", "_moneyReward", "_scriptPath", "_spawnSets", "_resumePath"];
+_definition params ["_id", "_name", "", "", "", "", "", "", "_spawnSets"];
 
-private _state = RPG_questStates getOrDefault [_id, "available"];
-if (_state isNotEqualTo "available") exitWith {
-    [false, format ["Quest '%1' is already %2.", _name, _state]]
-};
-
-private _missingRequirement = _requirements findIf {
-    (RPG_completedQuestIds getOrDefault [_x, false]) isNotEqualTo true
-};
-if (_missingRequirement >= 0) exitWith {
-    [false, format ["Quest '%1' has an incomplete prerequisite: '%2'.", _name, _requirements select _missingRequirement]]
-};
-
-if (RPG_campaignProgress < _minProgress) exitWith {
-    [false, format ["Quest '%1' requires campaign progress %2.", _name, _minProgress]]
-};
+private _problem = [_id] call RPG_fnc_getQuestStartProblem;
+if (_problem isNotEqualTo "") exitWith {[false, _problem]};
 
 RPG_questStates set [_id, "active"];
 diag_log format ["[RPG] Starting quest '%1' (%2).", _id, _name];

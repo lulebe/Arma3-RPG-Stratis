@@ -1,6 +1,6 @@
 // Server: a civilian says one of the job lines of RPG_civilianVoiceLines (rpg\config\civilians.sqf),
 // with the voice file audio\civilian\<id>.ogg if it exists (none for RPG_civilianUnvoicedLines). Waits like RPG_fnc_dialogueSay.
-//   [_civilian, "decline"] call RPG_fnc_civilianSay
+//   [_civilian, "cancel"] call RPG_fnc_civilianSay
 params [["_speaker", objNull], ["_lineId", ""], ["_soundSource", objNull]];
 
 if (!isServer) exitWith {};

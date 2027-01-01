@@ -476,6 +476,9 @@ mission start. The server revalidates the caller, distance, and that the option
 exists before running the handler. Any object can be interactable; pair it with
 Markers are automatic. Whenever an object receives at least one interaction
 option, it gets an interaction sphere; removing the final option removes it.
+The sphere is yellow (`RPG_interactionMarkerColor`). Above merchants and teachers with nothing new to say it is purple
+(`RPG_serviceMarkerColor`): they have only goods and training, and players have heard their
+[introduction](#introductions-of-npcs). It turns yellow again by itself as soon as they get another topic, such as a quest.
 Quest and dialogue code must not create or remove markers directly.
 
 ## Runtime civilian quests
@@ -485,17 +488,24 @@ Spoken lines are in `RPG_civilianVoiceLines` (`rpg\config\civilians.sqf`) and ar
 played straight from the mission folder (no build) and skipped while missing. Lines listed in
 `RPG_civilianUnvoicedLines` are text only.
 
-Standing ambient civilians with `RPG_civilianOffersQuest` expose an
-"Ask for work" topic. `RPG_fnc_registerCivilianQuestGiver` attaches the topic;
+Standing ambient civilians with `RPG_civilianOffersQuest` have a
+topic without a label, so the civilian starts to talk about it as soon as a player interacts, without a
+menu. `RPG_fnc_registerCivilianQuestGiver` attaches the topic;
 `RPG_fnc_offerCivilianQuest` chooses one local family and creates a normal
-runtime quest definition, state, task and reward. Each civilian gives only one quest: once it is
-accepted, that civilian never offers work again, also after it is completed or canceled.
+runtime quest definition, state, task and reward. The quest is active as soon as the civilian has asked for help. Each
+civilian gives only one quest and then has nothing more to say, also after it is completed or canceled.
+
+With the chance `RPG_civilianTipChance`, the civilian tells the player about an enemy place instead
+(`RPG_fnc_giveCivilianTip`): a random authored quest with [`simpleKillQuest`](quest-authoring.md#world-layers) that has not
+started and whose prerequisites are met. That starts the quest, so its task shows everyone the place. The civilian says one of the
+voice lines whose ID starts with `tip_`; add lines to get more variety. The tip counts as the civilian's one quest. If no
+such quest is open, the civilian has a normal job.
 
 The implemented families are:
 
-- **Donate:** deduct `RPG_civilianQuestDonateAmount` from the accepting
-  character and complete the quest at once if the balance is sufficient. Otherwise
-  nothing is taken and the quest is called off.
+- **Donate:** the giver gets a topic to give them `RPG_civilianQuestDonateAmount`, which completes the quest. The
+  menu opens right after the request, so the player can pay at once, or come back later. Nothing is taken
+  before that.
 - **Deliver message:** create one standing target civilian within about 250 m, who cannot be
   hurt. Delivering the message through its dialogue topic completes the quest. The target then
   walks off in a random direction and is removed after `RPG_civilianLeaveSeconds`.
@@ -529,7 +539,7 @@ Endings that help only the player (keeping quiet, taking a side, keeping the sui
 
 | Family | `RPG_civilianQuestTypes` | XP | Money |
 | --- | --- | --- | --- |
-| Donate | `donate` | 20 | 0, and the accepting player pays 50 |
+| Donate | `donate` | 20 | 0, and the player who gives the money pays 50 |
 | Deliver message | `message` | 20 | 50 |
 | Return dropped bag | `bag` | 30 | 75 |
 | Scout location | `scout` | 30 | 60 |
@@ -545,12 +555,12 @@ Every online player with a character ID gets the XP and money, and more money wi
 goodwill.
 
 Targets are on land, outside `civ_block` markers and outside world layers whose enemies are not cleared yet. If no
-place is found, the giver says so and the quest does not start. A player who answers "Not now" can
-ask again at any time and gets the same offer. Several givers can each have an active quest. If the giver dies, the quest fails without a reward.
+place is found, the giver says so and the quest does not start. Players can talk to them again and may get another kind. Several givers can each have an active quest. If the giver dies, the quest fails without a reward.
 
 Runtime quest tuning is in `rpg\config\civilians.sqf`:
 
-- `RPG_civilianQuestChance`: chance that a standing civilian offers work.
+- `RPG_civilianQuestChance`: chance that a standing civilian has a job or a tip.
+- `RPG_civilianTipChance`: chance that they tell about a `simpleKillQuest` instead.
 - `RPG_civilianQuestTypes`: families to pick from; remove one to stop offering it.
 - `RPG_civilianQuestDonateAmount`: fixed donation request.
 - `RPG_civilianLeaveSeconds`: how long the recipient of a message walks away before they are
@@ -585,12 +595,13 @@ completed quest IDs needed as prerequisites remain in campaign completion data.
 ## Dialogue system
 
 Conversations are built from **topics**. An NPC with at least one topic gets a
-"Interact" interaction; interacting always opens a menu of the object's currently
+"Interact" interaction; interacting opens a menu of the object's currently
 available topics (plus "Goodbye"), so several quests, a skill teacher and an
 explicit quest offer can share one NPC. Topics appear in the order they were added, except that
 merchant and skill teacher topics always come last, just before "Goodbye". Picking a topic runs its handler, a scheduled
 server script that drives the conversation line by line. When the handler
-returns, the player is back at the topic menu.
+returns, the player is back at the topic menu. A topic with the label `""` is not in the menu: the NPC starts with it at once.
+Its handler must be code that ends the conversation or removes the topic.
 
 In the first conversation with any player, an NPC says their [introduction](#introductions-of-npcs), if they have one.
 Otherwise, if an NPC has only merchant and teacher topics to offer at the start of a conversation, they first say a
@@ -657,7 +668,7 @@ Use this for quest offers, in-progress updates and final report/completion
 dialogue. Quest code adds the topic only at the appropriate stage and removes it
 afterward. When any attached offer or quest-dialogue topic is registered, the object gets a
 single sphere. The offer helper uses `addQuestOfferTopic` because it additionally
-starts a quest through accept/decline.
+starts the quest.
 
 - **`RPG_fnc_dialogueSay [_speaker, _text, _sound, _duration]`**: one line, shown to
   every player (the speaker's line also appears in the conversation window). A
@@ -812,32 +823,29 @@ Call it from your own topic handler to build a custom teacher.
 
 ### Quest offers
 
-`addQuestOfferTopic [_source, _questId, _label, _allowDecline]` explicitly attaches one
-quest to an NPC, document, vehicle or other object. `_allowDecline` defaults to
-`true`; pass `false` for an accept-only story offer. Quest code adds and removes the topic to control exactly when
+`addQuestOfferTopic [_source, _questId, _label]` explicitly attaches one
+quest to an NPC, document, vehicle or other object. Quest code adds and removes the topic to control exactly when
 the offer is present. `registerQuestGiver`
 can be called from an Eden init field (it waits for the saved quest states). Quests that
-are active, completed, failed or canceled are not offered. It is only a convenience wrapper for several explicit IDs and an optional allow-decline
-flag:
-`[_source, ["quest_a", "quest_b"], false] call RPG_fnc_registerQuestGiver`. It does not
+are active, completed, failed or canceled are not offered. It is only a convenience wrapper for several explicit IDs:
+`[_source, ["quest_a", "quest_b"]] call RPG_fnc_registerQuestGiver`. It does not
 discover available quests or offer every quest to every source.
 
-An offer disappears by itself when the quest starts or is declined. To take it back earlier,
+An offer disappears by itself when the quest starts. To take it back earlier,
 remove its topic, whose ID is `quest:<questId>`. The quest stays `available`:
 
 ```sqf
 [_source, "quest:rescue_contact"] call RPG_fnc_removeDialogueTopic;
 ```
 
-The topic handler `RPG_fnc_dialogueQuestOffer [_source, _player, _questId, _allowDecline]` says the
-manifest `briefing`, asks accept/decline, starts the quest and closes the dialogue
-on success. The floating quest sphere is automatic: it appears whenever at least
+The topic handler `RPG_fnc_dialogueQuestOffer [_source, _player, _questId]` says the
+manifest `briefing`, starts the quest and closes the dialogue. There is no accept or decline: a quest that was offered
+is active, and players cancel it in the Campaign Hub if its `allowCancel` is `true`. If the quest cannot start yet, for example
+because of a missing prerequisite, a banner says why. The floating quest sphere is automatic: it appears whenever at least
 one explicit quest-offer or quest-dialogue topic registered on that object and
-is removed when no quest-specific dialogue remains registered. Quest
-Passing `_allowDecline` as `false` shows only the accept choice. A declined
-offer calls `RPG_fnc_cancelQuestOffer`, persists `"canceled"` for good, removes the
-offer topic, and closes the dialogue without failure UI. Layers that
-`init.sqf` spawned for the offer are removed; world layers and kept objects stay.
+is removed when no quest-specific dialogue remains registered.
+
+`[_questId] call RPG_fnc_getQuestStartProblem` returns why a quest cannot start now, or `""` when it can.
 
 ## Factions
 

@@ -77,7 +77,7 @@ if (!isServer || {_players isEqualTo []}) exitWith {};
         };
     } forEach _worldSets;
 
-    // "completeOnClear": the quest starts by itself when a trigger of its world layers is active, and
+    // "simpleKillQuest": the quest starts by itself when a trigger of its world layers is active, and
     // completes once all of them are cleared, also from outside the area. startQuest refuses while
     // prerequisites are missing; a cleared quest then completes as soon as they are met.
     if !(_definition param [14, false]) then {continue};

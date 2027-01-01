@@ -172,7 +172,7 @@ Each quest is a folder `quests\<questId>`. Run `build.cmd` after every change.
 ## quest.json
 
 All of these are explained under [Package layout](quest-authoring.md#package-layout), and
-`completeOnClear` under [World layers](quest-authoring.md#world-layers).
+`simpleKillQuest` under [World layers](quest-authoring.md#world-layers).
 
 | Setting | Required | Purpose |
 | --- | --- | --- |
@@ -185,7 +185,7 @@ All of these are explained under [Package layout](quest-authoring.md#package-lay
 | `"moneyReward": 250` | no | Money for every online player |
 | `"briefing": "Find the contact."` | no | Text of the offer, up to 120 characters |
 | `"allowCancel": true` | no | Shows a cancel button in the Campaign Hub |
-| `"completeOnClear": true` | no | Starts the quest when players enter the area of a world layer, and completes it when all its world layers are cleared |
+| `"simpleKillQuest": true` | no | For places that only need to be cleared: starts the quest when players enter the area of a world layer or a civilian tells them about it, and completes it when all its world layers are cleared |
 | `"spawnSets": [ ... ]` | no | When each Eden layer spawns; without it, everything spawns at the start |
 
 ## Layers
@@ -221,8 +221,7 @@ Use these in `init.sqf`, or with `this` in the init field of an NPC or object.
 | Purpose | Snippet | Details |
 | --- | --- | --- |
 | Offer one or more quests | `[_npc, ["rescue_contact"]] call RPG_fnc_registerQuestGiver;` | [Quest offers](runtime-api.md#quest-offers) |
-| Same, without the option to decline | `[_npc, ["rescue_contact"], false] call RPG_fnc_registerQuestGiver;` | [Quest offers](runtime-api.md#quest-offers) |
-| Offer with your own menu text, only in `init.sqf` (add `false` for no decline) | `[_npc, _questId, "Ask about the courier"] call RPG_fnc_addQuestOfferTopic;` | [Quest offers](runtime-api.md#quest-offers) |
+| Offer with your own menu text, only in `init.sqf` | `[_npc, _questId, "Ask about the courier"] call RPG_fnc_addQuestOfferTopic;` | [Quest offers](runtime-api.md#quest-offers) |
 | Take an offer back | `[_npc, "quest:rescue_contact"] call RPG_fnc_removeDialogueTopic;` | [Quest offers](runtime-api.md#quest-offers) |
 | Start without an offer, for example from a trigger | `if (isServer) then {["rescue_contact", "active"] call RPG_fnc_setQuestStatus};` | [Runtime API](quest-authoring.md#runtime-api) |
 | Wait for another quest; in `init.sqf` only inside a `spawn` | `waitUntil {sleep 5; (["other_quest"] call RPG_fnc_getQuestStatus) isEqualTo "completed"};` | [Init script](quest-authoring.md#init-script) |
@@ -233,7 +232,7 @@ Use these in `init.sqf`, or with `this` in the init field of an NPC or object.
 | --- | --- | --- |
 | Complete with rewards | `[_questId, "completed"] call RPG_fnc_setQuestStatus;` | [Quest status](quest-authoring.md#quest-status) |
 | Fail | `[_questId, "failed"] call RPG_fnc_setQuestStatus;` | [Quest status](quest-authoring.md#quest-status) |
-| End without rewards or failure | `[_questId, "canceled"] call RPG_fnc_setQuestStatus;` | [Quest status](quest-authoring.md#quest-status) |
+| End an active quest without rewards or failure | `[_questId, "canceled"] call RPG_fnc_setQuestStatus;` | [Quest status](quest-authoring.md#quest-status) |
 | Read the status | `[_questId] call RPG_fnc_getQuestStatus` | [Quest status](quest-authoring.md#quest-status) |
 | Remember a choice or stage | `[_questId, "contact_rescued", [true, 2]] call RPG_fnc_setQuestCheckpoint;` | [Runtime API](quest-authoring.md#runtime-api) |
 | Read it again | `RPG_questCheckpoints getOrDefault [_questId, ["", []]]` | [Steps and loading](quest-authoring.md#steps-and-loading) |

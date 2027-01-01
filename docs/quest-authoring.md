@@ -63,7 +63,7 @@ minimum campaign progress. Rewards are non-negative whole numbers.
 maximum length of 120 characters.
 `allowCancel` is optional and defaults to `false`. Set it to `true` to show a
 Campaign Hub cancel button for active instances of this quest. Canceling is final.
-`completeOnClear` is optional and defaults to `false`; see [World layers](#world-layers).
+`simpleKillQuest` is optional and defaults to `false`; see [World layers](#world-layers).
 All online players with a stable character ID receive the configured XP and
 money rewards when the quest completes. There is no per-quest reward policy.
 
@@ -140,7 +140,7 @@ wait never ends.
 
 ### Before the quest starts
 
-A layer that is needed before anyone accepts the quest, such as the quest giver and their house or a trigger that
+A layer that is needed before the quest starts, such as the quest giver and their house or a trigger that
 starts the quest, is spawned at the top of `init.sqf`:
 
 ```sqf
@@ -161,7 +161,7 @@ the layer into the world whatever the quest's status, so players can find an out
 it before anyone asked them to:
 
 ```json
-"completeOnClear": true,
+"simpleKillQuest": true,
 "spawnSets": [
   { "id": "main", "layer": "main", "trigger": "RPG_quest_rescue_contact_area", "world": true }
 ]
@@ -184,27 +184,29 @@ variable name, put it in a bootstrap layer with an empty `trigger`, so that it e
   saved for good. A cleared layer does not spawn again, except without its enemies for an active
   quest, so that its other objects exist. Partial losses are kept in Arma savegames, but a new
   mission start brings those enemies back.
-- **Accepting the quest** takes over the layer as it is, including enemies that are already dead.
+- **Starting the quest** takes over the layer as it is, including enemies that are already dead.
 - **When the quest ends** the layer stays until the players have left. After `completed` it never
   returns; after `canceled` it stays part of the world.
 - **Eden triggers inside the layer** sleep until the quest starts.
 
-Set the quest's `completeOnClear` to `true` when clearing the place is all there is to do. The quest then runs
+Set the quest's `simpleKillQuest` to `true` when clearing the place is all there is to do. The quest then runs
 without any script:
 
 - It starts by itself when players enter the area, which is when the trigger of one of its world layers activates.
+- Ambient civilians sometimes tell players about it (`RPG_civilianTipChance`). That starts it early, so that its task
+  shows the place. They mention only quests whose prerequisites are met.
 - It shows a task with a map marker while it is active, unless it has a `steps.sqf`.
 - It completes with its rewards as soon as all its world layers are cleared, also when the enemies were shot
   from outside the area.
 
 While prerequisites are missing it does not start. If the place was cleared by then, it completes once they are
-met. A quest that was declined or canceled does not start and gives no rewards. An NPC can still offer the quest
+met. A canceled quest does not start again and gives no rewards. An NPC can still offer the quest
 to players who have not been there yet.
 
 Such a quest needs only the `quest.json` above and an export with the enemies and the trigger in one layer. Leave
 the trigger's "On Activation" empty.
 
-For anything more, leave `completeOnClear` out and check in `steps.sqf`:
+For anything more, leave `simpleKillQuest` out and check in `steps.sqf`:
 
 ```sqf
 waitUntil {sleep 2; [_questId, "main"] call RPG_fnc_isQuestSetCleared};
@@ -322,12 +324,15 @@ A node is `[id, lines, answers, code]`; `answers` and `code` are optional.
 - **lines:** one text, or a list. For a voice file use a list entry
   `[text, [_questId, "file.ogg"] call RPG_fnc_questAudio, seconds]`.
 - **answers:** `[label, nextNodeId, condition]`. `""` as the next node ends the conversation,
-  `"__menu"` goes back to the NPC's topic menu, for example after declining an offer.
+  `"__menu"` goes back to the NPC's topic menu.
   An answer may lead back to an earlier node. `condition` is optional code; the answer is
   hidden while it returns false.
 - **no answers:** the conversation closes after the lines.
 - **code:** runs before the answers are shown, or after the conversation has closed if there
   are none. Complete the quest only in a node without answers.
+
+To offer a quest in your own words, use one node without answers whose code sets the quest to `active`. Do not add answers to
+accept or refuse: whoever asks gets the quest, and can cancel it in the Campaign Hub if `allowCancel` is `true`.
 
 Code and conditions get `params ["_npc", "_player", "_args"]`. Local variables of the script
 such as `_questId` do not exist inside them. Pass values as the sixth argument, after the
@@ -376,11 +381,11 @@ Every quest has one status, shared by all players and saved with the campaign:
 
 | Status | Meaning | Can change to |
 | --- | --- | --- |
-| `available` | Not accepted yet. Every quest begins here; it may still be locked by `requires` or `minProgress`. | `active`, `canceled` |
-| `active` | Accepted and running. Layers, tasks and checkpoints only work now. | `completed`, `failed`, `canceled` |
+| `available` | Not started yet. Every quest begins here; it may still be locked by `requires` or `minProgress`. | `active` |
+| `active` | Running. Layers, tasks and checkpoints only work now. | `completed`, `failed`, `canceled` |
 | `completed` | Done. Everyone online got the rewards, and quests that require this one unlock. | final |
 | `failed` | Lost. No rewards; players must reload a savegame to try again. | final |
-| `canceled` | Given up without failing: the offer was declined, the quest was canceled in the Campaign Hub, or quest code ended it. No rewards. | final |
+| `canceled` | Given up without failing: the quest was canceled in the Campaign Hub, or quest code ended it. No rewards. | final |
 
 One server function changes it, and one reads it:
 
@@ -390,7 +395,7 @@ One server function changes it, and one reads it:
 if ((["rescue_contact"] call RPG_fnc_getQuestStatus) isEqualTo "active") then { /* ... */ };
 ```
 
-Quests offered by an NPC become `active` by themselves when a player accepts. Ending a quest
+Quests offered by an NPC become `active` by themselves as soon as the NPC has told a player about them. Ending a quest
 closes its open tasks at once and removes its spawned layers 30 seconds later. Changes that are not allowed do nothing
 and are written to the RPT log. `allowCancel` only controls the Hub button, not quest code.
 
@@ -538,12 +543,12 @@ NPC in the persistent campaign mission, or create one from the quest's
 ```
 
 Players near the giver can interact with it (hold action); each quest it offers is a
-dialogue topic "Operation: <name>" where the NPC says the manifest `briefing` and
-the player accepts or declines (see the Dialogue system in `runtime-api.md`). The
-server then applies the normal quest
+dialogue topic "Operation: <name>" where the NPC says the manifest `briefing`, and then the
+quest is active (see the Dialogue system in `runtime-api.md`). The
+server applies the normal quest
 state, prerequisite, and campaign-progress checks. Topics
 are runtime state; registering from `init.sqf` recreates them on every start. The quest's initial spawn sets
-are created when accepted; trigger-bound sets still wait for their own triggers.
+are created at that moment; trigger-bound sets still wait for their own triggers.
 
 A main-mission trigger can start a quest instead by calling the server-only
 status function from its activation code:
@@ -587,7 +592,7 @@ fresh world every time, so nothing it creates can exist already; only check the 
 script should do different things for it. States are `available`, `active`,
 `completed`, `failed`, and `canceled`. Failed, completed and canceled quests
 cannot be started again (after a failure the players reload a savegame). Canceled
-means the offer was declined or the active quest was canceled from the Campaign Hub.
+means that the active quest was canceled from the Campaign Hub or by quest code.
 These states are saved, so scripts can wait for them.
 
 ```sqf
@@ -615,12 +620,6 @@ available quest. For a custom label, use:
     _questId,
     "Ask about the missing courier"
 ] call RPG_fnc_addQuestOfferTopic;
-```
-
-Passing `false` as the fourth argument makes the offer accept-only:
-
-```sqf
-[_document, _questId, "Mission order", false] call RPG_fnc_addQuestOfferTopic;
 ```
 
 Quest offer topics work on non-humans too: documents, vehicles and props are

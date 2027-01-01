@@ -12,10 +12,11 @@ private _pages = [
         "Spend them on training, gear, vehicles and homes.",
         "The campaign saves itself."
     ]],
-    ["Yellow spheres", "spheres", [
+    ["Spheres", "spheres", [
         "A yellow sphere means that you can do something here.",
         "Get close and hold the key shown on your screen. It can differ from the picture.",
-        "People have quests, jobs, goods or training for you.",
+        "People have quests, jobs, goods or training for you. A quest starts as soon as they tell you about it.",
+        "A purple sphere is a merchant or teacher who has nothing new to tell you, only goods or training.",
         "The terminals and beds of your homes have spheres too."
     ]],
     ["Tasks and map", "map", [
@@ -26,7 +27,7 @@ private _pages = [
     ["Status bar and Hub", "status", [
         "Open the Campaign Hub with the mouse wheel.",
         "Operations lists all quests and their objectives.",
-        "A story quest that you cancel or decline is gone for good.",
+        "Some quests can be canceled there. A story quest that you cancel is gone for good.",
         "Money sends credits to other players."
     ]],
     ["Training", "training", [
@@ -60,11 +61,11 @@ private _pages = [
     ]],
     ["Enemies", "", [
         "Enemies who see you nearby or get shot at come after you.",
-        "Some outposts are quests that start when you get there.",
+        "Some outposts are quests that start when you get there, or when a civilian tells you about them.",
         "A cleared outpost stays empty."
     ]],
     ["Side jobs and goodwill", "goodwill", [
-        "Some civilians have a yellow sphere and a small job for you.",
+        "Civilians with a yellow sphere have a small job for you, or know where enemies are.",
         "Helping them raises goodwill, killing civilians lowers it.",
         "Goodwill changes the prices of training and civilian merchants. See Factions in the Hub.",
         "Open side jobs are lost when the mission restarts."

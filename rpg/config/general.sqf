@@ -9,6 +9,10 @@ RPG_interactDistance = 3;
 RPG_interactHoldSeconds = 0.25;
 // Colour [red, green, blue] of the floating sphere above things a player can interact with.
 RPG_interactionMarkerColor = [1, 0.8, 0.1];
+// Colour of that sphere above merchants and teachers who have nothing new to say, only goods or training.
+RPG_serviceMarkerColor = [0.7, 0.2, 1];
+// Dialogue topics for goods and training. They come last in the menu and do not count as something new to say.
+RPG_serviceTopicIds = ["merchant:vehicles", "merchant:gear", "train"];
 
 // --- Dialogue ---
 

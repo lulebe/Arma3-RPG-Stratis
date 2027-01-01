@@ -1,9 +1,9 @@
 // Server convenience: explicitly attaches a supplied list of quest IDs to one object.
 // It does not discover or offer every available quest. The author chooses both the
 // source and the IDs. Use fn_addQuestOfferTopic for one custom-labeled quest.
-//   [_source, ["quest_id_a", "quest_id_b"], true] call RPG_fnc_registerQuestGiver
+//   [_source, ["quest_id_a", "quest_id_b"]] call RPG_fnc_registerQuestGiver
 // Registering again replaces that source's earlier quest topics.
-params [["_giver", objNull], ["_questIds", []], ["_allowDecline", true]];
+params [["_giver", objNull], ["_questIds", []]];
 
 if (!isServer) exitWith {
     [false, "Quest givers can only be registered by the server."]
@@ -13,8 +13,8 @@ if (isNull _giver || {isPlayer _giver}) exitWith {
     [false, "A quest source must be a non-player object or unit."]
 };
 if (isNil "RPG_questStatesLoaded") exitWith {
-    [_giver, _questIds, _allowDecline] spawn {
-        params ["_giver", "_questIds", "_allowDecline"];
+    [_giver, _questIds] spawn {
+        params ["_giver", "_questIds"];
         private _deadline = diag_tickTime + 30;
         waitUntil {
             sleep 0.1;
@@ -26,7 +26,7 @@ if (isNil "RPG_questStatesLoaded") exitWith {
         if (isNil "RPG_questStatesLoaded") exitWith {
             diag_log "[RPG] Quest giver registration timed out waiting for quest states.";
         };
-        [_giver, _questIds, _allowDecline] call RPG_fnc_registerQuestGiver;
+        [_giver, _questIds] call RPG_fnc_registerQuestGiver;
     };
     [true, "Quest giver registration deferred until quest states load."]
 };
@@ -57,7 +57,7 @@ if (_invalidQuestIndex >= 0) exitWith {
 private _uniqueQuestIds = _questIds arrayIntersect _questIds;
 {
     private _questId = _x;
-    [_giver, _questId, "", _allowDecline] call RPG_fnc_addQuestOfferTopic;
+    [_giver, _questId] call RPG_fnc_addQuestOfferTopic;
 } forEach _uniqueQuestIds;
 
 [true, count _uniqueQuestIds]

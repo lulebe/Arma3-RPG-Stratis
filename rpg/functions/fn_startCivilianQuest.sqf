@@ -70,19 +70,33 @@ RPG_runtimeQuestAssets set [_stateKey, [_objects, [], _triggers, [], [], []]];
 
 switch (_type) do {
     case "donate": {
-        private _characterId = [_player] call RPG_fnc_getCharacterId;
-        private _record = RPG_characterStates getOrDefault [_characterId, [] call RPG_fnc_characterRecordNew];
-        private _balance = [_record, "money", 0] call RPG_fnc_characterRecordGet;
-        if (_characterId isEqualTo "" || {_balance < RPG_civilianQuestDonateAmount}) exitWith {
-            [_giver, _questId, "not enough credits"] call RPG_fnc_cancelCivilianQuest;
-            _setupFailed = true;
-            _setupMessage = "fail_money";
-        };
-        if (_setupFailed) exitWith {};
-
-        [_characterId, -RPG_civilianQuestDonateAmount] call RPG_fnc_adjustMoney;
-        [_taskId, _name, "The civilian needs help with a small local expense.", "assigned", getPosATL _giver, "campaign", ""] call RPG_fnc_setTask;
-        [_giver, _questId, _player] call RPG_fnc_finishCivilianQuest;
+        [
+            _giver,
+            _questId,
+            "donate",
+            format ["Give %1 credits", RPG_civilianQuestDonateAmount],
+            {
+                params ["_giver", "_player", "_questId"];
+                private _characterId = [_player] call RPG_fnc_getCharacterId;
+                private _record = RPG_characterStates getOrDefault [_characterId, [] call RPG_fnc_characterRecordNew];
+                if (([_record, "money", 0] call RPG_fnc_characterRecordGet) < RPG_civilianQuestDonateAmount) exitWith {
+                    [_giver, "fail_money"] call RPG_fnc_civilianSay;
+                };
+                [_characterId, -RPG_civilianQuestDonateAmount] call RPG_fnc_adjustMoney;
+                [_player] call RPG_fnc_endDialogue;
+                [_giver, _questId, _player] call RPG_fnc_finishCivilianQuest;
+            },
+            _questId
+        ] call RPG_fnc_addQuestDialogueTopic;
+        [
+            _taskId,
+            _name,
+            format ["Give the civilian %1 credits for a neighbour in trouble.", RPG_civilianQuestDonateAmount],
+            "assigned",
+            getPosATL _giver,
+            "campaign",
+            ""
+        ] call RPG_fnc_setTask;
     };
     case "message": {
         private _positionData = [_giver, 250, 35] call RPG_fnc_findCivilianQuestPosition;
@@ -280,7 +294,7 @@ if (_setupFailed) then {
     _giver setVariable ["RPG_civilianOffersQuest", true, true];
     [false, _setupMessage]
 } else {
-    // A donation is already completed here.
+    // A player can cancel the quest while the giver is still talking.
     if (([_questId] call RPG_fnc_getQuestStatus) isEqualTo "active") then {
         [_questId, "active", _name] call RPG_fnc_announceQuest;
     };

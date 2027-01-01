@@ -11,8 +11,7 @@ if !("victor" in _doneTasks) then {
         ["start", [
             ["The bastards who killed our people have a small outpost, not far from the village. Hit that outpost. Take every last one of them out. Let them know this village hits back.", [_questId, "firstmissionchat1.ogg"] call RPG_fnc_questAudio, 13.1]
         ], [
-            ["Consider it done.", "go"],
-            ["Give me a bit more time.", ""]
+            ["Consider it done.", "go"]
         ]],
         ["go", [
             ["That's what I wanted to hear, man. I marked it on your map. Watch your ass out there. And come back in one piece.", [_questId, "firstmissionchat2.ogg"] call RPG_fnc_questAudio, 9.7]

@@ -24,7 +24,7 @@ code do.
 | Purpose | Snippet | Where | Details |
 | --- | --- | --- | --- |
 | Save a player slot's progress; each slot needs its own ID | `this setVariable ["RPG_characterId", "stratis_operator_5", true];` | Init field of the playable unit | [Character records](runtime-api.md#stable-character-records) |
-| Multiplayer respawn points; a dead player returns at the closest one | `respawn_point_1`, `respawn_point_2`, ... | Marker name | [Persistence and joining](systems-overview.md#campaign-persistence-and-joining) |
+| Multiplayer respawn points; a dead player returns at the closest one or at an owned home, if that is closer | `respawn_point_1`, `respawn_point_2`, ... | Marker name | [Persistence and joining](systems-overview.md#campaign-persistence-and-joining) |
 
 ## Merchants and teachers
 
@@ -39,6 +39,7 @@ skills only for themselves.
 | Merchant with prices that follow civilian reputation (`false` for fixed prices) | `[this, ["gear_utility"], "Utility Shop", true] call RPG_fnc_registerMerchant;` | [Merchants](runtime-api.md#merchant-npcs-and-equipment-unlocks) |
 | Skill teacher | `[this, ["driving", "medical"]] call RPG_fnc_registerSkillTeacher;` | [Skill teachers](runtime-api.md#skill-teacher-npcs) |
 | Text of the map marker, instead of the shop name or "Teacher" | `[this, "Driving School"] call RPG_fnc_npcMarkerTitle;` | [Map markers](runtime-api.md#map-markers-of-merchants-and-teachers) |
+| Personal introduction, said once, in the first conversation with any player | `[this, ["I'm always on the court.", "I could show you some stuff."]] call RPG_fnc_npcIntroduction;` | [Introductions](runtime-api.md#introductions-of-npcs) |
 | Name shown in dialogue | `this setVariable ["RPG_dialogueName", "Carlo", true];` | [NPCs as agents](runtime-api.md#npcs-as-agents) |
 | NPC in a fixed pose who must not turn to the player in dialogue | `this setVariable ["RPG_noDialogueTurn", true, true];` | [Dialogue](runtime-api.md#dialogue-system) |
 

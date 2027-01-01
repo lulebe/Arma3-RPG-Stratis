@@ -1,4 +1,4 @@
-// Multiplayer respawn. onPlayerRespawn.sqf moves the player to the closest respawn_point marker.
+// Multiplayer respawn. onPlayerRespawn.sqf moves the player to the closest respawn_point marker or owned home.
 respawn = 3;
 respawnDelay = 5;
 respawnOnStart = -1;
@@ -364,6 +364,7 @@ class CfgFunctions
             class registerMerchant {};
             class updateNpcMarker {};
             class npcMarkerTitle {};
+            class npcIntroduction {};
             class openMerchantMenu {};
             class refreshMerchantMenu {};
             class selectMerchantItem {};

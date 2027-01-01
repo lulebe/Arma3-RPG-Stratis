@@ -1,15 +1,24 @@
 params ["_newUnit", "_oldUnit"];
 
-// Go to the Eden marker named respawn_point... that is closest to where the player died. Arma itself
-// does not choose by distance. The position comes first, because the server soon removes the old body.
+// Go to the owned home or the Eden marker named respawn_point... that is closest to where the player
+// died. Arma itself does not choose by distance. The position comes first, because the server soon
+// removes the old body.
 private _respawnPoints = (allMapMarkers select {(toLower _x) find "respawn_point" isEqualTo 0}) apply {
     [_oldUnit distance2D (getMarkerPos _x), _x]
 };
-if (_respawnPoints isNotEqualTo []) then {
-    _respawnPoints sort true;
-    private _marker = _respawnPoints select 0 select 1;
-    _newUnit setDir (markerDir _marker);
-    _newUnit setVehiclePosition [getMarkerPos _marker, [], 0, "NONE"];
+{
+    if (RPG_clientOwnedHomes getOrDefault [_x, false]) then {
+        _respawnPoints pushBack [_oldUnit distance2D (_y select 2), _x];
+    };
+} forEach RPG_clientHomes;
+_respawnPoints sort true;
+private _closest = _respawnPoints select 0 select 1;
+_newUnit setDir (random 360);
+if (_closest in RPG_clientHomes) then {
+    // Exactly where fast travel goes: homes can be indoors or on an upper floor.
+    _newUnit setPosATL ((RPG_clientHomes get _closest) select 2);
+} else {
+    _newUnit setVehiclePosition [getMarkerPos _closest, [], 0, "NONE"];
 };
 
 private _characterId = [_oldUnit] call RPG_fnc_getCharacterId;

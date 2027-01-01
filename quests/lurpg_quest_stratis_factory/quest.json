@@ -1,0 +1,16 @@
+{
+  "id": "lurpg_quest_stratis_factory",
+  "name": "Under new management",
+  "briefing": "Soldiers took over Nikos Ferrou's workshop at Kill Farm. Clear it and get his generator running.",
+  "requires": [],
+  "minProgress": 0,
+  "progressReward": 1,
+  "xpReward": 600,
+  "moneyReward": 800,
+  "allowCancel": true,
+  "spawnSets": [
+    { "id": "owner", "layer": "owner", "trigger": "manual" },
+    { "id": "bootstrap", "layer": "bootstrap", "trigger": "" },
+    { "id": "main", "layer": "main", "trigger": "RPG_quest_lurpg_quest_stratis_factory_main", "world": true }
+  ]
+}

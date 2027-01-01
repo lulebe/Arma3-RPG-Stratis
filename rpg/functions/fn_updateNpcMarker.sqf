@@ -1,7 +1,8 @@
 // Server: shows a merchant or teacher on the map of all players once any player has talked to them.
 // RPG_fnc_registerMerchant, RPG_fnc_registerSkillTeacher and RPG_fnc_npcMarkerTitle call it at every mission start, and
 // RPG_fnc_startDialogue calls it with _isTalking = true when a conversation starts.
-// RPG_metNpcs, which is saved, holds the dialogue names of the NPCs that players have talked to.
+// RPG_metNpcs, which is saved, holds the dialogue names of the NPCs that players have talked to. It also decides
+// whether an NPC still says their introduction (RPG_fnc_startDialogue).
 params [["_npc", objNull], ["_isTalking", false]];
 
 private _name = [_npc] call RPG_fnc_getDialogueName;

@@ -1,0 +1,16 @@
+{
+  "id": "lurpg_quest_stratis_crashsite",
+  "name": "Downed bird",
+  "briefing": "Recover the data recorder from the wreck of Lieutenant Hale's helicopter in the north.",
+  "requires": [],
+  "minProgress": 0,
+  "progressReward": 1,
+  "xpReward": 600,
+  "moneyReward": 2000,
+  "allowCancel": true,
+  "spawnSets": [
+    { "id": "pilot", "layer": "pilot", "trigger": "manual" },
+    { "id": "bootstrap", "layer": "bootstrap", "trigger": "" },
+    { "id": "main", "layer": "main", "trigger": "RPG_quest_lurpg_quest_stratis_crashsite_main", "world": true }
+  ]
+}

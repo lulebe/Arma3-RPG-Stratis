@@ -1,0 +1,14 @@
+{
+  "id": "lurpg_quest_stratis_fuelconvoy",
+  "name": "Running on empty",
+  "briefing": "Destroy the two CSAT fuel trucks that patrol the eastern roads with an armoured escort.",
+  "requires": ["lurpg_quest_stratis_firstmission"],
+  "minProgress": 0,
+  "progressReward": 1,
+  "xpReward": 700,
+  "moneyReward": 1500,
+  "allowCancel": true,
+  "spawnSets": [
+    { "id": "convoy", "layer": "convoy", "trigger": "manual" }
+  ]
+}

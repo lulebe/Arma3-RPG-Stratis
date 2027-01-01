@@ -53,7 +53,7 @@ initServer.sqf               Server start: loads config + registry, inits quest 
 agents.sqf                   Paste target for the Eden Agency export: merchants, teachers and other NPCs as agents. Run by RPG_fnc_createNpcs.
 initPlayerLocal.sqf          Client start: client state vars, asks the server for character data, HUD, medical/skill init.
 initPlayerServer.sqf         Unused: the engine skips it for joining players while CfgRemoteExec is a whitelist.
-onPlayerRespawn.sqf          Multiplayer respawn: moves the player to the closest respawn_point marker, restores the gear, re-adds actions and restarts unit loops on the new body.
+onPlayerRespawn.sqf          Multiplayer respawn: moves the player to the closest respawn_point marker or owned home, restores the gear, re-adds actions and restarts unit loops on the new body.
 mission.sqm                  Eden mission; four playable slots in one group, with RPG_characterId = stratis_operator_1 to stratis_operator_4.
 rpg\config.sqf               Loads the settings files below with #include. Holds no settings itself.
 rpg\config\*.sqf             All tuning constants: general, medical, enemies, skillEffects, teachers (RPG_skillDefinitions, prices), civilians, homes, weather, merchants.
@@ -230,7 +230,7 @@ subtitles; voice via `playSound3D`, files from `quests\<id>\audio\`). Both parti
 are protected during a conversation (`protectDialogueUnit`); the NPC is held in place, the player only by the open dialog. The NPC turns to the
 player in `setDir` steps (`faceDialoguePlayer`). `animateTalking` moves lips and plays talking animations or gestures during every line. There is no
 Esc/force-cancel or distance watchdog, so offer `RPG_fnc_dialogueEndOption` in option lists. Skill teaching and
-quest offers are prebuilt handlers; skill prices are `RPG_skillCosts` in `rpg\config\teachers.sqf`
+quest offers are prebuilt handlers; `RPG_fnc_npcIntroduction` (init field) sets what an NPC says once, in the first conversation with any player; skill prices are `RPG_skillCosts` in `rpg\config\teachers.sqf`
 (definitions are `[id, maxRank]`) and follow civilian reputation. All client->server dialogue
 input goes through `RPG_fnc_dialogueChoose`, which revalidates against the
 session's current options. Ambient dialogue has no session: `RPG_fnc_ambientSay` shows one line in the chat
@@ -363,7 +363,9 @@ agent `moveTo` behaviour and marker attachment, the dialogue window/subtitles,
 the Campaign Hub and status bar layout and pictures, home terminals (dialog, gear swaps, kept and removed ammunition, attachments on the held weapon, vehicle spawning), gradual weather changes, savegame loading (`Loaded` handler, map handlers, task links, bleedout), start order (`init.sqf` unscheduled, before `steps.sqf`), layers spawned before the quest starts, kept people, steps.sqf restore and termination, kept quest objects (after the quest, a savegame and a mission start; simple objects), dynamic simulation on all groups, hunting enemies (start by sight and by shots, shooting between runs, search, giving up, return, `targetKnowledge` times), world layers (trigger copies, spawning, removal, taken vehicles, sleeping triggers, clearing before and after accepting, `completeOnClear` quests starting on entry), quest tasks (logbook, marker moves, notifications, respawn), beds (sleep screen, time skip and weather sync, fog density), vehicle spawn points, notices, the briefing tutorial (pictures, page order, after a respawn), the quest banners (position, colours, sounds, order with the level-up sound, on top of windows and the map, on every player), merchant and teacher map markers (first talk, new mission start, joining later), the merchant, conversation, interaction, home purchase and sleep windows (layout, pictures, text on the right of list rows), air strikes (key after a savegame, jet flight and sound, blast sizes, kill credit, icon), supply drops (landing spot, parachute, crate content, vehicle menu, vehicles on slopes), no looting (inventory next to a body, a body's backpack, taking dropped weapons through the action menu, also after a hold action and a savegame), repairing vehicles (hold action, icon, distance, vehicles of other machines), searching bodies (hold action, dead units' side and weapon, unlocks), negotiator prices,
 the newer civilian quests (town found on Stratis, clothes on agents, `blip1.wss` detector sound, escort following, seats and getting unstuck, attackers, car position beside the road, people wandering off afterwards),
 `disableAI`/`allowDamage` on dialogue NPCs (incl. agents), talking animations, gestures and lips (agents, clients, smooth start and stop, stopping with the line, while turning, walking off afterwards), NPCs turning to the player and back (agents, grouped units, units with disabled simulation, seen from a client), `playSound3D` of
-mission files, ambient dialogue and speeches (range, chat lines, voices stopping on death), and `CfgRemoteExec` target 0 on a hosted server.
+mission files, ambient dialogue and speeches (range, chat lines, voices stopping on death), `CfgRemoteExec` target 0 on a hosted server,
+and the generated outpost, convoy and reinforcement quests (unit placement, statics and crews, convoy driving on its road loop,
+reaction forces reaching the site, Mike-26 charge).
 
 ## Further reading
 

@@ -1,0 +1,15 @@
+{
+  "id": "lurpg_quest_stratis_baldhill",
+  "name": "Clear skies",
+  "briefing": "Wipe out the air defence post on the bare hill of LZ Baldy.",
+  "requires": [],
+  "minProgress": 0,
+  "progressReward": 1,
+  "xpReward": 500,
+  "moneyReward": 1000,
+  "allowCancel": false,
+  "completeOnClear": true,
+  "spawnSets": [
+    { "id": "main", "layer": "main", "trigger": "RPG_quest_lurpg_quest_stratis_baldhill_main", "world": true }
+  ]
+}

@@ -219,6 +219,32 @@ The marker shows the shop name, or "Teacher". For another text, add this to the 
 [this, "Driving School"] call RPG_fnc_npcMarkerTitle;
 ```
 
+### Introductions of NPCs
+
+An NPC can say something about themselves the first time a player talks to them. Add this to the init field of a merchant,
+teacher or any other NPC with dialogue topics:
+
+```sqf
+[this, [
+    "Hey, you look like you could use some exercise.",
+    "I spend all my time on the basketball court. I could show you some stuff."
+]] call RPG_fnc_npcIntroduction;
+```
+
+The lines come one after the other and can be skipped, then the NPC's usual options follow in the same conversation.
+The introduction replaces the random greeting. A single line can be given as plain text instead of a list.
+
+It is said once in a campaign, to whoever talks to the NPC first; everyone else reads the lines as subtitles. The saved list
+`RPG_metNpcs` records it, as for the map markers, so each of these NPCs needs a name of its own. To hear
+it again while testing, run `RPG_metNpcs = RPG_metNpcs - ["Thanos Tavoularis"]` on the server in the debug console.
+
+For a voice file, write `[text, sound, seconds]` instead of a text, as in quest dialogue. The sound is a path in the mission
+folder and is skipped while the file is missing; without the seconds, the time follows from the text length:
+
+```sqf
+[this, [["I spend all my time on the court.", "audio\introductions\thanos1.ogg", 3.5]]] call RPG_fnc_npcIntroduction;
+```
+
 ## Merchant NPCs and equipment unlocks
 
 Register a placed unit or agent in its Eden init field:
@@ -566,7 +592,8 @@ merchant and skill teacher topics always come last, just before "Goodbye". Picki
 server script that drives the conversation line by line. When the handler
 returns, the player is back at the topic menu.
 
-If an NPC has only merchant and teacher topics to offer at the start of a conversation, they first say a
+In the first conversation with any player, an NPC says their [introduction](#introductions-of-npcs), if they have one.
+Otherwise, if an NPC has only merchant and teacher topics to offer at the start of a conversation, they first say a
 random line of `RPG_greetingLines` (`rpg\config\general.sqf`). The voice file is
 `audio\greetings\voice<number>\<lineId>.ogg`; it is played straight from the mission folder (no build)
 and skipped while missing. `RPG_greetingVoices` sets the voice of an NPC by dialogue name; everyone else

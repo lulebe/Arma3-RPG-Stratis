@@ -1,0 +1,14 @@
+{
+  "id": "lurpg_quest_stratis_paymaster",
+  "name": "The tax man",
+  "briefing": "Ambush the CSAT convoy that collects protection money and take the strongbox from its truck.",
+  "requires": ["lurpg_quest_stratis_factory"],
+  "minProgress": 0,
+  "progressReward": 1,
+  "xpReward": 800,
+  "moneyReward": 3000,
+  "allowCancel": true,
+  "spawnSets": [
+    { "id": "convoy", "layer": "convoy", "trigger": "manual" }
+  ]
+}

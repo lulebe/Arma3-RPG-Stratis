@@ -1,0 +1,21 @@
+{
+  "id": "lurpg_quest_stratis_colonel",
+  "name": "Cut off the head",
+  "briefing": "Kill the CSAT colonel at Camp Rogain and take the orders on his laptop.",
+  "requires": [
+    "lurpg_quest_stratis_outpostnorth",
+    "lurpg_quest_stratis_outposteast",
+    "lurpg_quest_stratis_outpostsouth",
+    "lurpg_quest_stratis_jammer"
+  ],
+  "minProgress": 0,
+  "progressReward": 2,
+  "xpReward": 1500,
+  "moneyReward": 3000,
+  "allowCancel": true,
+  "spawnSets": [
+    { "id": "bootstrap", "layer": "bootstrap", "trigger": "" },
+    { "id": "main", "layer": "main", "trigger": "RPG_quest_lurpg_quest_stratis_colonel_main", "world": true },
+    { "id": "qrf", "layer": "qrf", "trigger": "manual" }
+  ]
+}

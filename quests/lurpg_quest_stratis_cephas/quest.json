@@ -1,0 +1,17 @@
+{
+  "id": "lurpg_quest_stratis_cephas",
+  "name": "Hold Agios Cephas",
+  "briefing": "Drive the soldiers out of Agios Cephas and hold the village when they come back.",
+  "requires": [],
+  "minProgress": 0,
+  "progressReward": 1,
+  "xpReward": 900,
+  "moneyReward": 1200,
+  "allowCancel": true,
+  "spawnSets": [
+    { "id": "elder", "layer": "elder", "trigger": "manual" },
+    { "id": "bootstrap", "layer": "bootstrap", "trigger": "" },
+    { "id": "main", "layer": "main", "trigger": "RPG_quest_lurpg_quest_stratis_cephas_main", "world": true },
+    { "id": "qrf", "layer": "qrf", "trigger": "manual" }
+  ]
+}

@@ -1,7 +1,8 @@
 // Server: starts a conversation between a player and an object. Used by the
 // "Interact" option that RPG_fnc_addDialogueTopic adds. The conversation always begins
-// with a menu of the NPC's currently available topics. If these are only shop and training
-// topics, the NPC says a random line of RPG_greetingLines first.
+// with a menu of the NPC's currently available topics. In the first conversation with any player, the
+// NPC says their introduction (RPG_fnc_npcIntroduction) before it. Otherwise, if the topics are only
+// shop and training topics, the NPC says a random line of RPG_greetingLines.
 params [["_npc", objNull], ["_player", objNull]];
 
 if (!isServer || {isNull _npc} || {isNull _player}) exitWith {};
@@ -32,10 +33,23 @@ if (!isNull group _npc) then {
     _npc doWatch _player;
 };
 ["open", [_player, [_npc] call RPG_fnc_getDialogueName]] call RPG_fnc_dialogueBroadcast;
+
+private _introduction = _npc getVariable ["RPG_npcIntroduction", []];
+if (_introduction isNotEqualTo []) then {
+    private _name = [_npc] call RPG_fnc_getDialogueName;
+    if (_name in RPG_metNpcs) then {
+        _introduction = [];
+    } else {
+        RPG_metNpcs pushBack _name;
+        call RPG_fnc_queueCampaignSave;
+    };
+};
 [_npc, true] call RPG_fnc_updateNpcMarker;
 
-private _thread = [_npc, _player, _session] spawn {
-    params ["_npc", "_player", "_session"];
+private _thread = [_npc, _player, _session, _introduction] spawn {
+    params ["_npc", "_player", "_session", "_introduction"];
+
+    {([_npc] + _x) call RPG_fnc_dialogueSay} forEach _introduction;
 
     private _lastTopicIds = ["merchant:vehicles", "merchant:gear", "train"];
     private _isFirstMenu = true;
@@ -52,15 +66,16 @@ private _thread = [_npc, _player, _session] spawn {
         _available = (_available select {!((_x select 0) in _lastTopicIds)}) +
             (_available select {(_x select 0) in _lastTopicIds});
 
-        private _prompt = "What do you want to talk about?";
-        if (_isFirstMenu && {(_available findIf {!((_x select 0) in _lastTopicIds)}) < 0}) then {
+        // Without a prompt, the introduction or greeting stays above the options.
+        private _hasIntroduced = _isFirstMenu && {_introduction isNotEqualTo []};
+        private _prompt = ["What do you want to talk about?", ""] select _hasIntroduced;
+        if (_isFirstMenu && {!_hasIntroduced} && {(_available findIf {!((_x select 0) in _lastTopicIds)}) < 0}) then {
             (selectRandom RPG_greetingLines) params ["_lineId", "_text"];
             private _name = [_npc] call RPG_fnc_getDialogueName;
             private _nameSum = 0;
             {_nameSum = _nameSum + _x} forEach toArray _name;
             private _voice = RPG_greetingVoices getOrDefault [_name, _nameSum % RPG_greetingVoiceCount + 1];
             [_npc, _text, format ["audio\greetings\voice%1\%2.ogg", _voice, _lineId]] call RPG_fnc_dialogueSay;
-            // Without a prompt, the greeting stays above the options.
             _prompt = "";
         };
         _isFirstMenu = false;

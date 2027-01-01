@@ -1,0 +1,15 @@
+{
+  "id": "lurpg_quest_stratis_smugglers",
+  "name": "The Xiros smugglers",
+  "briefing": "Clear the smugglers' landing on the north shore below Xiros and their lookouts on the slope above it.",
+  "requires": [],
+  "minProgress": 0,
+  "progressReward": 1,
+  "xpReward": 700,
+  "moneyReward": 1500,
+  "allowCancel": false,
+  "completeOnClear": true,
+  "spawnSets": [
+    { "id": "main", "layer": "main", "trigger": "RPG_quest_lurpg_quest_stratis_smugglers_main", "world": true }
+  ]
+}

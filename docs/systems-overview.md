@@ -67,7 +67,8 @@ The server owns all campaign state. Clients ask it for changes and receive snaps
 - **Arma savegames** restore everything as it was. Loading one also overwrites the campaign save, so a later mission start
   continues from there.
 - **Gear** is checked every 10 seconds and saved when it changed. A new character starts with the gear from Eden.
-- **Respawn** (multiplayer) takes 5 seconds, at the closest Eden marker named `respawn_point_1`, `respawn_point_2` and so on, with the gear from
+- **Respawn** (multiplayer) takes 5 seconds, at whatever is closest to the place of death: an owned home or an Eden marker named
+  `respawn_point_1`, `respawn_point_2` and so on. Players return with the gear from
   the last check. The old body is removed, as is the body of a player who leaves.
 
 ## Quests
@@ -119,6 +120,8 @@ See [Vanilla medical baseline](runtime-api.md#vanilla-medical-baseline).
 
 - Merchants and teachers are not on the map at first. Once any player has talked to one, a marker shows the place to all
   players, for the rest of the campaign.
+- An NPC can have a short introduction about themselves (`RPG_fnc_npcIntroduction`). It is said once in a campaign, before the
+  options of the first conversation, and everyone can read it.
 - Buying an item unlocks it for that player, for good. Unlocked gear and vehicles are then free at the terminals of owned
   [homes](#homes). Map, compass, watch and radio are unlocked from the start.
 - The merchant window sorts by category and price, and lists attachments that fit an equipped weapon first. Like the

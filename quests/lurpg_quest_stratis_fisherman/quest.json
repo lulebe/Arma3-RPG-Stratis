@@ -1,0 +1,17 @@
+{
+  "id": "lurpg_quest_stratis_fisherman",
+  "name": "The catch of the day",
+  "briefing": "Soldiers are holding Stavros's brother in the fishing hamlet of Tsoukalia. Get him out.",
+  "requires": [],
+  "minProgress": 0,
+  "progressReward": 1,
+  "xpReward": 600,
+  "moneyReward": 900,
+  "allowCancel": true,
+  "spawnSets": [
+    { "id": "brother", "layer": "brother", "trigger": "manual" },
+    { "id": "bootstrap", "layer": "bootstrap", "trigger": "" },
+    { "id": "main", "layer": "main", "trigger": "RPG_quest_lurpg_quest_stratis_fisherman_main", "world": true },
+    { "id": "captive", "layer": "captive", "trigger": "manual" }
+  ]
+}

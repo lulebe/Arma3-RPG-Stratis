@@ -1,4 +1,4 @@
-// Multiplayer respawn. Without respawn markers players return to their start position.
+// Multiplayer respawn. onPlayerRespawn.sqf moves the player to the closest respawn_point marker.
 respawn = 3;
 respawnDelay = 5;
 respawnOnStart = -1;
@@ -193,11 +193,17 @@ class RscTitles
 class CfgSounds
 {
     sounds[] = {};
-    // Played by RPG_fnc_refreshHud. The second value of sound[] is the volume.
+    // Played by RPG_fnc_refreshHud and RPG_fnc_refreshQuestBanner. The second value of sound[] is the volume.
     class RPG_levelUp
     {
         name = "Level up";
         sound[] = {"audio\ui\level_up.ogg", 0.6, 1};
+        titles[] = {};
+    };
+    class RPG_questCompleted
+    {
+        name = "Quest completed";
+        sound[] = {"audio\ui\quest_completed.ogg", 0.8, 1};
         titles[] = {};
     };
 };
@@ -229,7 +235,6 @@ class CfgFunctions
             class removeQuestDialogueTopic {};
             class removeQuestTopics {};
             class registerQuestGiver {};
-            class questStartResult {};
             class spawnQuestSet {};
             class updateWorldSets {};
             class updateDynamicSimulation {};
@@ -268,6 +273,21 @@ class CfgFunctions
             class failCivilianQuest {};
             class cancelCivilianQuest {};
             class findCivilianQuestPosition {};
+            class findCivilianTown {};
+            class isCivilianQuestSpot {};
+            class spawnQuestCivilian {};
+            class addCivilianQuestMarker {};
+            class setCivilianQuestTask {};
+            class releaseCivilianQuest {};
+            class startRelativeQuest {};
+            class startWitnessQuest {};
+            class startDisputeQuest {};
+            class startEscortQuest {};
+            class runEscort {};
+            class spawnEscortAttackers {};
+            class startMedicineQuest {};
+            class startSuitcaseQuest {};
+            class startCarQuest {};
             class createInteractionMarker {};
             class removeInteractionMarker {};
             class completeQuest {};
@@ -289,9 +309,14 @@ class CfgFunctions
             class deletePlayerBody {};
             class initMedicalUnit {};
             class refreshReviveHoldActions {};
+            class addBriefing {};
             class initHud {};
             class refreshHud {};
             class showNotice {};
+            class showNoticeToAll {};
+            class showQuestBanner {};
+            class announceQuest {};
+            class refreshQuestBanner {};
             class registerDowned {};
             class requestRevive {};
             class applyMedicalState {};
@@ -394,8 +419,6 @@ class CfgFunctions
             class removeQuestTask {};
             class closeQuestTasks {};
             class getTaskDestination {};
-            class addJournalEntry {};
-            class removeJournalEntry {};
             class setFactionReputation {};
             class syncTaskPresentation {};
             class openRpgMenu {};
@@ -445,6 +468,7 @@ class CfgFunctions
             class getDialogueName {};
             class questAudio {};
             class getSkillCost {};
+            class startCommandRunner {};
         };
     };
 };
@@ -492,6 +516,10 @@ class CfgRemoteExec
             allowedTargets = 1;
         };
         class RPG_fnc_moneyReceived
+        {
+            allowedTargets = 1;
+        };
+        class RPG_fnc_showQuestBanner
         {
             allowedTargets = 1;
         };
@@ -602,10 +630,6 @@ class CfgRemoteExec
         class RPG_fnc_refreshInteractionHoldAction
         {
             allowedTargets = 0;
-        };
-        class RPG_fnc_questStartResult
-        {
-            allowedTargets = 1;
         };
     };
 };

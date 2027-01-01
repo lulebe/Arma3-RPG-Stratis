@@ -22,7 +22,7 @@ if (_handler isEqualType []) then {
         _x params ["_nodeId", "", ["_answers", []]];
         {
             private _nextId = _x param [1, ""];
-            if (_nextId isNotEqualTo "" && {!(_nextId in _nodeIds)}) then {
+            if !(_nextId in (_nodeIds + ["", "__menu"])) then {
                 diag_log format ["[RPG] Dialogue '%1', node '%2': unknown next node '%3'.", _topicId, _nodeId, _nextId];
             };
         } forEach _answers;

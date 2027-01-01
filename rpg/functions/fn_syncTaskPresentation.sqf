@@ -1,4 +1,4 @@
-// Client: shows the synced task records as Arma tasks (logbook, map marker, notifications).
+// Client: shows the synced task records as Arma tasks (logbook, map marker) and announces changes with a banner.
 // Only changed tasks are touched, because a snapshot arrives with every campaign change.
 params [["_silent", false]];
 
@@ -10,10 +10,10 @@ if (isNil "RPG_clientTaskObjects") then {
 // Tasks that exist when the player joins or loads are not news.
 if !(missionNamespace getVariable ["RPG_clientStateReceived", false]) then {_silent = true};
 private _notify = {
-    params ["_soundClass", "_heading", "_state", "_title"];
+    params ["_taskId", "_state", "_title"];
     if (!_silent) then {
-        ([_state] call RPG_fnc_getQuestStateStyle) params ["_icon", "_color"];
-        [_heading, _title, _icon, _color, _soundClass] call RPG_fnc_showNotice;
+        // Task IDs are "task:<quest ID>:<task ID>", or "task:<quest ID>" for civilian errands.
+        [(_taskId splitString ":") select 1, _state, _title, "", true] call RPG_fnc_showQuestBanner;
     };
 };
 private _hasChanged = false;
@@ -55,15 +55,10 @@ private _openTasks = [];
             _task setTaskState (if (_state isEqualTo "assigned") then {"CREATED"} else {toUpper _state});
         };
         if (_state isNotEqualTo _shownState) then {
-            switch (_state) do {
-                case "assigned": {["TaskAssigned", "NEW OBJECTIVE", _state, _title] call _notify};
-                case "succeeded": {["TaskSucceeded", "OBJECTIVE DONE", _state, _title] call _notify};
-                case "failed": {["TaskFailed", "OBJECTIVE FAILED", _state, _title] call _notify};
-                case "canceled": {["TaskCanceled", "OBJECTIVE CANCELED", _state, _title] call _notify};
-            };
+            [_taskId, _state, _title] call _notify;
         } else {
             if (_state isEqualTo "assigned") then {
-                ["TaskUpdated", "OBJECTIVE UPDATED", _state, _title] call _notify;
+                [_taskId, "updated", _title] call _notify;
             };
         };
         RPG_clientTaskObjects set [_taskId, [_task, _record]];

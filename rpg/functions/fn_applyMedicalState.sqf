@@ -1,6 +1,5 @@
 params [["_unit", objNull], ["_state", ""]];
 
-if (remoteExecutedOwner > 0 && {remoteExecutedOwner isNotEqualTo 2}) exitWith {};
 if (isNull _unit || {!local _unit}) exitWith {};
 
 switch (_state) do {
@@ -39,11 +38,6 @@ switch (_state) do {
         };
     };
     case "revived": {
-        private _holdActionId = _unit getVariable ["RPG_teammateReviveHoldActionId", -1];
-        if (_holdActionId >= 0) then {
-            [_unit, _holdActionId] call BIS_fnc_holdActionRemove;
-            _unit setVariable ["RPG_teammateReviveHoldActionId", -1];
-        };
         _unit setVariable ["RPG_localDowned", false];
         _unit allowDamage true;
         if (_unit getVariable ["RPG_downedCaptiveSaved", false]) then {
@@ -58,11 +52,6 @@ switch (_state) do {
         _unit setVariable ["RPG_nextRegenAt", time + RPG_healthRegenDelaySeconds];
     };
     case "bleedout": {
-        private _holdActionId = _unit getVariable ["RPG_teammateReviveHoldActionId", -1];
-        if (_holdActionId >= 0) then {
-            [_unit, _holdActionId] call BIS_fnc_holdActionRemove;
-            _unit setVariable ["RPG_teammateReviveHoldActionId", -1];
-        };
         _unit setVariable ["RPG_localDowned", false];
         _unit allowDamage true;
         if (_unit getVariable ["RPG_downedCaptiveSaved", false]) then {

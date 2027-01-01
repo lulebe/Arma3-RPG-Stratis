@@ -33,7 +33,7 @@ if (_refusal isNotEqualTo "") exitWith {
     [_refusal] remoteExecCall ["RPG_fnc_homeTerminalResult", _player];
 };
 
-// The dialogue protection also fits here: no damage, ignored by enemies, held in place.
+// The dialogue protection also fits here: no damage, ignored by enemies.
 {[_x, true] call RPG_fnc_protectDialogueUnit} forEach _sleepers;
 [_timeText] remoteExecCall ["RPG_fnc_showSleepScreen", 0];
 sleep (RPG_sleepFadeSeconds + 1);
@@ -41,6 +41,9 @@ sleep (RPG_sleepFadeSeconds + 1);
 private _hours = (_hour - dayTime + 24) % 24;
 // Less than a minute away means it is that hour already, so sleep a whole day.
 if (_hours < 1 / 60) then {_hours = _hours + 24};
+private _date = date;
+_date set [3, round (dayTime + _hours)]; // 24 or more is the next day, setDate allows that
+_date set [4, 0];
 // Also stops a gradual change that is still running.
 call RPG_fnc_startWeatherCycle;
 
@@ -57,6 +60,8 @@ if (_isFoggy) then {
 skipTime (_hours - 24);
 86400 setOvercast _overcast;
 skipTime 24;
+// In multiplayer skipTime alone does not change the time, so set it on every machine.
+[_date] remoteExecCall ["setDate", 0];
 // Only after the skip: a fog change stops a cloud change that is still running.
 0 setRain _rain;
 0 setFog _fog;

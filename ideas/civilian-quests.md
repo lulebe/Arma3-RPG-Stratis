@@ -7,8 +7,9 @@ assets. It should use the shared quest lifecycle, persistence and reward
 functions, while remaining completely separate from manually authored quest
 content.
 
-Four families are built and left out below: donating money, delivering a message, returning a
-dropped bag and scouting a location. See "Runtime civilian quests" in `docs\runtime-api.md`.
+Eleven families are built and left out below: donating money, delivering a message, returning a
+dropped bag, scouting a location, finding a relative, asking neighbours, settling a dispute, escorting someone,
+delivering medicine in time, a buried suitcase and bringing a car home. See "Runtime civilian quests" in `docs\runtime-api.md`.
 
 ## User-provided ideas
 
@@ -32,21 +33,10 @@ dropped bag and scouting a location. See "Runtime civilian quests" in `docs\runt
 
 ## Low-complexity missions
 
-4. **Find a lost relative or friend**
-   - The civilian gives two or three vague clues.
-   - The target stands or walks at a generated nearby location.
-   - The player can report the person found or bring them back.
-   - Prefer a stable informant or standing civilian over a complex pursuit.
-
 5. **Collect supplies from a nearby building**
    - The player enters a house or shop and picks up a crate.
    - Supply types: medicine, tools, drinking water, food or spare parts.
    - The marker is placed at a building position, not in open terrain.
-
-7. **Escort a civilian to safety**
-   - Walk or drive to a nearby safe location.
-   - Failure if the civilian is killed or left behind for too long.
-   - Keep agents and AI limits conservative.
 
 8. **Locate a lost key or document**
    - Generate several small nearby search points.
@@ -61,19 +51,6 @@ dropped bag and scouting a location. See "Runtime civilian quests" in `docs\runt
 10. **Check on an elderly or sick neighbour**
    - Visit a house and choose whether to get medicine, call for help or donate.
    - This can become a very short branching dialogue.
-
-## Social and investigative missions
-
-16. **Ask neighbours for information**
-   - Mark two or three local civilians or houses.
-   - Speak to enough of them to identify a person or route.
-   - Each conversation can reveal a different hint.
-
-20. **Resolve a small dispute**
-   - Two nearby civilians disagree over property, noise or damage.
-   - The player chooses evidence, compromise or a payment option.
-   - The quest can affect reputation or faction standing later.
-
 
 ## Recon, recovery and mild danger
 
@@ -91,7 +68,7 @@ dropped bag and scouting a location. See "Runtime civilian quests" in `docs\runt
 
 ## Reward shapes
 
-Not every generated quest needs cash. XP, money, civilian goodwill and a journal entry are built.
+Not every generated quest needs cash. XP, money and civilian goodwill are built.
 Other useful rewards:
 
 - Local map knowledge.
@@ -121,15 +98,11 @@ Good generated quests should meet most of these rules:
 
 - Varied reasons for donations
 - Parcel delivery
-- Find a lost relative or friend
-- Ask neighbours for information
 - Check on a neighbour
 
 ### Medium
 
 - Drive the quest giver
-- Escort a civilian
-- Resolve a dispute
 - Search for a missing package
 - Warn a remote house
 

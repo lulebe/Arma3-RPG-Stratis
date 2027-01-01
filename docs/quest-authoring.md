@@ -321,7 +321,8 @@ A node is `[id, lines, answers, code]`; `answers` and `code` are optional.
 
 - **lines:** one text, or a list. For a voice file use a list entry
   `[text, [_questId, "file.ogg"] call RPG_fnc_questAudio, seconds]`.
-- **answers:** `[label, nextNodeId, condition]`. `""` as the next node ends the conversation.
+- **answers:** `[label, nextNodeId, condition]`. `""` as the next node ends the conversation,
+  `"__menu"` goes back to the NPC's topic menu, for example after declining an offer.
   An answer may lead back to an earlier node. `condition` is optional code; the answer is
   hidden while it returns false.
 - **no answers:** the conversation closes after the lines.
@@ -396,7 +397,7 @@ and are written to the RPT log. `allowCancel` only controls the Hub button, not 
 ## Tasks
 
 Tasks appear in the normal Arma logbook and as a marker on the map for all players, including
-those who join later or respawn. They are saved, and players get a notice when a task is new, changes or ends.
+those who join later or respawn. They are saved, and players see a banner when a task is new, changes or ends.
 A quest can have any number of tasks. Use **one task per step**:
 
 ```sqf
@@ -562,13 +563,7 @@ Other current server APIs:
 
 ```sqf
 ["rescue_contact", "contact_rescued", [true, 2]] call RPG_fnc_setQuestCheckpoint;
-
-["rescue_contact_found", "Contact found", "The informant is safe."]
-  call RPG_fnc_addJournalEntry;
-["rescue_contact_found"] call RPG_fnc_removeJournalEntry;
 ```
-
-Journal scopes are `campaign` or `character`; character scope requires the owner character ID.
 
 `RPG_fnc_setQuestCheckpoint` stores `[stageId, data]` for an active quest. Keep
 `data` serializable and small (arrays, strings, numbers, booleans); deep type

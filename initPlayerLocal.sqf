@@ -4,7 +4,6 @@ RPG_clientStateReceived = false;
 RPG_clientQuestStates = createHashMap;
 RPG_clientQuestCheckpoints = createHashMap;
 RPG_clientTaskRecords = createHashMap;
-RPG_clientJournalEntries = createHashMap;
 RPG_clientFactionReputation = createHashMap;
 RPG_clientQuestSpawnSetStates = createHashMap;
 RPG_clientHomes = createHashMap;
@@ -24,6 +23,7 @@ addMissionEventHandler ["Loaded", {
 [_didJIP] spawn {
     params ["_didJIP"];
     waitUntil {!isNull player};
+    call RPG_fnc_addBriefing;
     if (isServer) then {
         [player, _didJIP] spawn RPG_fnc_initPlayerServer;
     } else {

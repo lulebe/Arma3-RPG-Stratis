@@ -98,4 +98,6 @@ private _offerId = format ["quest:%1", _id];
 
 [_id] call RPG_fnc_runQuestSteps;
 [] call RPG_fnc_markCampaignDirty;
+// The setup of a civilian errand can still fail, so RPG_fnc_startCivilianQuest announces it.
+if ((_id find "civilian_") isNotEqualTo 0) then {[_id, "active", _name] call RPG_fnc_announceQuest};
 [true, format ["Quest '%1' started.", _name]]

@@ -5,13 +5,13 @@
 
 // One entry of the page menu: background, selection bar, icon and label. The button lies above them.
 #define HUB_NAV(NAME,IDC,IDCBAR,IDCICON,IDCLABEL,Y,ICON,LABEL) \
-    class NAME##Back: RPG_RscText { idc = IDC; HUB_BOX(3,Y,29,12.25); }; \
-    class NAME##Bar: RPG_RscText { idc = IDCBAR; HUB_BOX(3,Y,0.9,12.25); colorBackground[] = {0.95, 0.68, 0.27, 1}; }; \
-    class NAME##Icon: RPG_RscPicture { idc = IDCICON; HUB_BOX(5.7,Y + 3.125,6,6); text = ICON; }; \
-    class NAME##Label: RPG_HubTitle { idc = IDCLABEL; HUB_BOX(12.2,Y,19.5,12.25); sizeEx = HUB_H(3.7); text = LABEL; }
+    class NAME##Back: RPG_RscText { idc = IDC; HUB_BOX(3,Y,29,14.92); }; \
+    class NAME##Bar: RPG_RscText { idc = IDCBAR; HUB_BOX(3,Y,0.9,14.92); colorBackground[] = {0.95, 0.68, 0.27, 1}; }; \
+    class NAME##Icon: RPG_RscPicture { idc = IDCICON; HUB_BOX(5.7,Y + 4.46,6,6); text = ICON; }; \
+    class NAME##Label: RPG_HubTitle { idc = IDCLABEL; HUB_BOX(12.2,Y,19.5,14.92); sizeEx = HUB_H(3.7); text = LABEL; }
 
 #define HUB_NAV_BUTTON(NAME,IDC,Y,ACTION) \
-    class NAME: RPG_HubNavButton { idc = IDC; HUB_BOX(3,Y,29,12.25); action = ACTION; }
+    class NAME: RPG_HubNavButton { idc = IDC; HUB_BOX(3,Y,29,14.92); action = ACTION; }
 
 // One number card at the top of the overview and character pages.
 #define HUB_STAT(NAME,IDC,IDCSHEEN,IDCICON,IDCLABEL,IDCVALUE,X,W,ICON,LABEL,RED,GREEN,BLUE) \
@@ -54,11 +54,10 @@ class RPG_Hub
         // --- Page menu ---
         class NavPanel: RPG_RscText { HUB_BOX(3,18,29,79); colorBackground[] = {0.02, 0.035, 0.035, 0.6}; };
         HUB_NAV(NavOverview,8410,8420,8430,8440,18,"rpg\ui\images\page_overview_ca.paa","OVERVIEW");
-        HUB_NAV(NavQuests,8411,8421,8431,8441,31.35,"rpg\ui\images\page_quests_ca.paa","OPERATIONS");
-        HUB_NAV(NavCharacter,8412,8422,8432,8442,44.7,"rpg\ui\images\page_character_ca.paa","CHARACTER");
-        HUB_NAV(NavFactions,8413,8423,8433,8443,58.05,"rpg\ui\images\page_factions_ca.paa","FACTIONS");
-        HUB_NAV(NavJournal,8414,8424,8434,8444,71.4,"rpg\ui\images\page_journal_ca.paa","JOURNAL");
-        HUB_NAV(NavMoney,8415,8425,8435,8445,84.75,"rpg\ui\images\page_money_ca.paa","MONEY");
+        HUB_NAV(NavQuests,8411,8421,8431,8441,34.02,"rpg\ui\images\page_quests_ca.paa","OPERATIONS");
+        HUB_NAV(NavCharacter,8412,8422,8432,8442,50.04,"rpg\ui\images\page_character_ca.paa","CHARACTER");
+        HUB_NAV(NavFactions,8413,8423,8433,8443,66.06,"rpg\ui\images\page_factions_ca.paa","FACTIONS");
+        HUB_NAV(NavMoney,8414,8424,8434,8444,82.08,"rpg\ui\images\page_money_ca.paa","MONEY");
 
         // --- Level and numbers: overview and character pages (8500-8529) ---
         HUB_PANEL(StatLevel,8500,8501,34,19.5,48,16);
@@ -128,14 +127,6 @@ class RPG_Hub
         class FactionNeutral: FactionHostile { idc = 8673; style = 2; HUB_BOX(106.75,43.2,25,4.2); text = "NEUTRAL"; };
         class FactionAllied: FactionHostile { idc = 8674; style = 1; HUB_BOX(128.5,43.2,25,4.2); text = "ALLIED"; };
 
-        // --- Journal (8690-8719) ---
-        HUB_PANEL(JournalListPanel,8690,8691,34,19.5,48,75.5);
-        class JournalListTitle: RPG_HubTitle { idc = 8692; HUB_BOX(34.5,20,47,4.6); text = "FIELD NOTES"; };
-        HUB_PANEL(JournalDetailPanel,8693,8694,83.5,19.5,71.5,75.5);
-        class JournalArt: RPG_RscPicture { idc = 8695; HUB_BOX(107,47,46,46); colorText[] = {1, 1, 1, 0.045}; text = "rpg\ui\images\page_journal_ca.paa"; };
-        class JournalIcon: RPG_RscPicture { idc = 8696; HUB_BOX(86,22,9,9); colorText[] = {0.95, 0.68, 0.27, 1}; text = "rpg\ui\images\page_journal_ca.paa"; };
-        class JournalName: RPG_HubInfo { idc = 8697; HUB_BOX(97,22,57,10.8); };
-
         // --- Money (8720-8749) ---
         HUB_PANEL(MoneyListPanel,8720,8721,34,19.5,48,75.5);
         class MoneyListTitle: RPG_HubTitle { idc = 8722; HUB_BOX(34.5,20,47,4.6); text = "PLAYERS"; };
@@ -152,11 +143,10 @@ class RPG_Hub
     class controls
     {
         HUB_NAV_BUTTON(OverviewButton,8450,18,"['overview'] call RPG_fnc_setRpgPage;");
-        HUB_NAV_BUTTON(QuestsButton,8451,31.35,"['quests'] call RPG_fnc_setRpgPage;");
-        HUB_NAV_BUTTON(CharacterButton,8452,44.7,"['character'] call RPG_fnc_setRpgPage;");
-        HUB_NAV_BUTTON(FactionsButton,8453,58.05,"['factions'] call RPG_fnc_setRpgPage;");
-        HUB_NAV_BUTTON(JournalButton,8454,71.4,"['journal'] call RPG_fnc_setRpgPage;");
-        HUB_NAV_BUTTON(MoneyButton,8455,84.75,"['money'] call RPG_fnc_setRpgPage;");
+        HUB_NAV_BUTTON(QuestsButton,8451,34.02,"['quests'] call RPG_fnc_setRpgPage;");
+        HUB_NAV_BUTTON(CharacterButton,8452,50.04,"['character'] call RPG_fnc_setRpgPage;");
+        HUB_NAV_BUTTON(FactionsButton,8453,66.06,"['factions'] call RPG_fnc_setRpgPage;");
+        HUB_NAV_BUTTON(MoneyButton,8454,82.08,"['money'] call RPG_fnc_setRpgPage;");
         HUB_CLOSE_BUTTON(8456,150,7.75);
 
         // --- Overview ---
@@ -226,15 +216,6 @@ class RPG_Hub
             onLBSelChanged = "['faction', _this] call RPG_fnc_selectRpgRecord;";
         };
         class FactionInfo: RPG_HubInfo { idc = 8681; HUB_BOX(85.5,50,67.5,44); size = HUB_H(4); };
-
-        // --- Journal ---
-        class JournalList: RPG_HubList
-        {
-            idc = 8710;
-            HUB_BOX(34.5,25.5,47,69);
-            onLBSelChanged = "['journal', _this] call RPG_fnc_selectRpgRecord;";
-        };
-        class JournalInfo: RPG_HubInfo { idc = 8711; HUB_BOX(85.5,34,67.5,60); size = HUB_H(4); };
 
         // --- Money ---
         class MoneyPlayers: RPG_HubList

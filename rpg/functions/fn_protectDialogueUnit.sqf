@@ -1,4 +1,6 @@
-// Freezes and protects a player or quest source during a dialogue, or restores it.
+// Protects a player or quest source during a dialogue and holds an NPC in place, or restores them.
+// A player needs no hold: the open dialog already blocks their movement keys. Do not reset their
+// position in a loop, it makes them flicker when something pushes them, like an NPC's talking animation.
 // Works for NPC units, vehicles and other objects. Dispatches to the unit locality.
 //   _partner : optional, the player an NPC turns to.
 params [["_unit", objNull], ["_on", true], ["_partner", objNull]];
@@ -22,23 +24,7 @@ if (_on) then {
     _unit allowDamage false;
     if (_unit isKindOf "Man") then {
         _unit setCaptive true;
-        if (isPlayer _unit) then {
-            [_unit] spawn {
-                params ["_unit"];
-                private _position = getPosASL _unit;
-                while {_unit getVariable ["RPG_dialogueProtected", false]} do {
-                    if (vehicle _unit isEqualTo _unit) then {
-                        if ((getPosASL _unit) distance _position > 0.3) then {
-                            _unit setPosASL _position;
-                        };
-                        _unit setVelocity [0, 0, 0];
-                    } else {
-                        _position = getPosASL _unit;
-                    };
-                    sleep 0.05;
-                };
-            };
-        } else {
+        if (!isPlayer _unit) then {
             _unit disableAI "PATH";
             _unit disableAI "MOVE";
             _unit moveTo (getPosATL _unit);

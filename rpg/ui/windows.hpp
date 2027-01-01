@@ -139,3 +139,12 @@ class RPG_SleepScreen
         class SleepTime: RPG_HubTitle { idc = 9602; style = 2; HUB_BOX(0,43,160,16); sizeEx = HUB_H(14); colorText[] = {0.95, 0.68, 0.27, 1}; };
     };
 };
+
+// The banner for quests and objectives, above the crosshair. Not a window: RPG_fnc_refreshQuestBanner creates these
+// controls on whatever is open, so that the banner is always on top, and sets texts, colours and the panel's height.
+class RPG_QuestBannerPanel: RPG_RscText { HUB_BOX(27,7,106,23.4); colorBackground[] = {0.05, 0.075, 0.07, 0.94}; };
+class RPG_QuestBannerTop: RPG_RscText { HUB_BOX(27,7,106,0.6); };
+class RPG_QuestBannerBottom: RPG_RscText { HUB_BOX(27,29.8,106,0.6); };
+class RPG_QuestBannerTitle: RPG_HubTitle { style = 2; HUB_BOX(27,8.7,106,9.2); sizeEx = HUB_H(8); };
+class RPG_QuestBannerName: RPG_HubTitle { style = 2; HUB_BOX(29,17.7,102,6.4); sizeEx = HUB_H(5.5); colorText[] = {0.98, 0.96, 0.83, 1}; };
+class RPG_QuestBannerDetails: RPG_HubTitle { style = 2; HUB_BOX(29,24.1,102,5.7); sizeEx = HUB_H(4.3); colorText[] = {0.98, 0.78, 0.38, 1}; };

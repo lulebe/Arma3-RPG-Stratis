@@ -93,12 +93,11 @@ if !(missionNamespace getVariable ["RPG_skillMonitorStarted", false]) then {
 
                     private _fatigue = getFatigue _unit;
                     if (_sameUnit && {_fatigue > _previousFatigue}) then {
-                        private _reduction =
-                            (["stamina"] call RPG_fnc_getSkillRank) * RPG_fatigueReductionPerStaminaRank;
-                        _reduction = _reduction min RPG_maxSkillFatigueReduction;
-                        if (_reduction > 0) then {
-                            _fatigue = _previousFatigue +
-                                ((_fatigue - _previousFatigue) * (1 - _reduction));
+                        // Arma caps the stamina pool, so more stamina means that the pool drains slower.
+                        private _staminaRank = ["stamina"] call RPG_fnc_getSkillRank;
+                        if (_staminaRank > 0) then {
+                            _fatigue = _previousFatigue + ((_fatigue - _previousFatigue) /
+                                (1 + (_staminaRank * RPG_staminaIncreasePerStaminaRank)));
                             _unit setFatigue _fatigue;
                         };
                     };

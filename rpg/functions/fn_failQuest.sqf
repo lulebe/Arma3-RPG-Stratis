@@ -8,6 +8,7 @@ if ((RPG_questStates getOrDefault [_questId, "available"]) isNotEqualTo "active"
     [false, format ["Quest '%1' is not active.", _questId]]
 };
 
+private _name = (RPG_questDefinitions select (RPG_questDefinitions findIf {(_x select 0) isEqualTo _questId})) select 1;
 [_questId] call RPG_fnc_stopQuestSteps;
 [_questId] call RPG_fnc_cleanupEndedQuest;
 [_questId] call RPG_fnc_removeQuestTopics;
@@ -30,5 +31,6 @@ if ((_questId find "civilian_") isEqualTo 0) then {
 };
 diag_log format ["[RPG] Failed quest '%1'.", _questId];
 [] call RPG_fnc_markCampaignDirty;
+[_questId, "failed", _name] call RPG_fnc_announceQuest;
 
 [true, format ["Quest '%1' failed. Reload a savegame to retry.", _questId]]

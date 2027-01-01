@@ -13,7 +13,6 @@ RPG_questCheckpoints = createHashMap;
 RPG_questParticipants = createHashMap;
 RPG_characterStates = createHashMap;
 RPG_taskRecords = createHashMap;
-RPG_journalEntries = createHashMap;
 RPG_factionReputation = createHashMap;
 RPG_completedQuestIds = createHashMap;
 RPG_homes = createHashMap;

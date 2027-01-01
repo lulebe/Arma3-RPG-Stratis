@@ -41,8 +41,8 @@ progression, economy, factions, UI, and medical APIs.
 
 The server owns quest state and rewards. The current foundation includes
 versioned profile persistence, JIP state snapshots, quest start/complete/fail,
-spawn-set tracking and failure cleanup, quest checkpoints/resume hooks, task and
-journal records, faction reputation data, character XP/levels/skills/money, and
+spawn-set tracking and failure cleanup, quest checkpoints/resume hooks, task
+records, faction reputation data, character XP/levels/skills/money, and
 a first-pass Campaign Hub UI.
 
 Stable per-character persistence requires a unique `RPG_characterId` or Eden
@@ -55,7 +55,7 @@ Merchants sell unlocks to each player separately, and homes can be bought for ev
 unlocked gear, sell ammunition and spawn unlocked vehicles. Home beds skip time for all players. Each
 player's gear is saved with the campaign and kept after a respawn. Complete persistent-world entity
 behavior remains unimplemented. A vanilla-only damage,
-downed/revive (including a First Aid Kit self-revive when no teammate is nearby),
+downed/revive (including a self-revive when no other player is up),
 and slow-regeneration baseline is present.
 The mission targets single player and player-hosted co-op with up to 4 players. It
 has only been tested lightly in single player.

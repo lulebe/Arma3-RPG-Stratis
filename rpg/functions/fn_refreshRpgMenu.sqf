@@ -10,7 +10,6 @@ private _pages = [
     ["quests", "OPERATIONS", [[8600, 8629]]],
     ["character", "CHARACTER", [[8500, 8529], [8630, 8659]]],
     ["factions", "FACTIONS", [[8660, 8689]]],
-    ["journal", "JOURNAL", [[8690, 8719]]],
     ["money", "MONEY", [[8720, 8749]]]
 ];
 private _pageIndex = _pages findIf {(_x select 0) isEqualTo _page};
@@ -133,10 +132,6 @@ switch (_page) do {
                 [
                     format ["Homes: %1 of %2", _ownedHomes, count RPG_clientHomes], "",
                     "rpg\ui\images\home_ca.paa", [0.45, 0.72, 0.92, 1]
-                ],
-                [
-                    format ["Field notes: %1", count RPG_clientJournalEntries], "journal",
-                    "rpg\ui\images\page_journal_ca.paa", [0.95, 0.68, 0.27, 1]
                 ]
             ];
             {
@@ -175,16 +170,6 @@ switch (_page) do {
             8680, call _makeFactionRows, "No factions met yet", _list lbData (lbCurSel _list)
         ] call RPG_fnc_fillHubList;
         ["faction", [_list, _row]] call RPG_fnc_selectRpgRecord;
-    };
-    case "journal": {
-        private _list = _display displayCtrl 8710;
-        private _entryIds = keys RPG_clientJournalEntries;
-        _entryIds sort true;
-        private _rows = _entryIds apply {
-            [(RPG_clientJournalEntries get _x) select 0, _x, "rpg\ui\images\page_journal_ca.paa", [0.95, 0.68, 0.27, 1]]
-        };
-        private _row = [8710, _rows, "No field notes yet", _list lbData (lbCurSel _list)] call RPG_fnc_fillHubList;
-        ["journal", [_list, _row]] call RPG_fnc_selectRpgRecord;
     };
     case "money": {
         private _list = _display displayCtrl 8740;

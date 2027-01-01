@@ -63,4 +63,5 @@ diag_log format [
 ];
 
 [] call RPG_fnc_markCampaignDirty;
+[_questId, "completed", _definition select 1, _xpReward, _moneyReward] call RPG_fnc_announceQuest;
 [true, format ["Quest '%1' completed.", _questId]]

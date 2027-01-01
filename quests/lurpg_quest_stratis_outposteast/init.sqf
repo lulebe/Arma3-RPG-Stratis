@@ -12,7 +12,7 @@ if (([_questId] call RPG_fnc_getQuestStatus) isNotEqualTo "available") exitWith 
             ["There's a post east of the village. They're stopping everyone who tries to get through and taking whatever they like. Shut it down.", [_questId, "outposteastchat1.ogg"] call RPG_fnc_questAudio, 8.5]
         ], [
             ["I'll take care of it.", "accept"],
-            ["Not right now.", ""]
+            ["Not right now.", "__menu"]
         ]],
         ["accept", [], [], {
             params ["_npc", "_player"];

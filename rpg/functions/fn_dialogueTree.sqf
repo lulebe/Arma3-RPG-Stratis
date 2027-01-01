@@ -3,7 +3,8 @@
 //   _nodes : [[nodeId, lines, answers, code], ...]; the first node starts the conversation.
 //     lines   : what the NPC says: one text, or a list of texts and [text, sound, duration].
 //     answers : [[label, nextNodeId, condition], ...]; condition is optional code that hides
-//               the answer when false. A next node of "" ends the conversation.
+//               the answer when false. A next node of "" ends the conversation, "__menu"
+//               goes back to the NPC's topic menu.
 //     code    : optional. With answers it runs before they are shown. Without answers
 //               the conversation is closed first, so it may complete the quest or spawn layers.
 //   Condition and code are called as [_npc, _player, _args].
@@ -11,6 +12,8 @@ params [["_npc", objNull], ["_player", objNull], ["_nodes", []], ["_args", []]];
 
 private _nodeId = (_nodes param [0, []]) param [0, ""];
 while {true} do {
+    // Returning brings the player back to the topic menu (RPG_fnc_startDialogue).
+    if (_nodeId isEqualTo "__menu") exitWith {};
     private _nodeIndex = _nodes findIf {(_x select 0) isEqualTo _nodeId};
     if (_nodeIndex < 0) exitWith {
         [_player] call RPG_fnc_endDialogue;

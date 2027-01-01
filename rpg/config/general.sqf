@@ -91,8 +91,16 @@ RPG_xpPerLevel = 1000;
 
 // --- Notices ---
 
-// How long a notice above the status bar stays on screen, like a level-up or a new objective.
+// How long a notice above the status bar stays on screen, like a level-up.
 RPG_noticeSeconds = 5;
+
+// How long the large banner stays on screen for a quest that starts or ends, and for an objective.
+RPG_questBannerSeconds = 6;
+RPG_objectiveBannerSeconds = 4;
+
+// Time before the next notice sound, so that the sounds of the banners and the notices do not play over each other.
+// The level-up sound is the longest, 1.6 s.
+RPG_hudSoundSeconds = 1.6;
 
 // --- Quest layers (server) ---
 

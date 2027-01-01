@@ -6,11 +6,12 @@ not listed here are mostly internal.
 
 **1. Core mission:** [Players](#players) · [Merchants and teachers](#merchants-and-teachers) ·
 [Homes](#homes) · [Vehicles](#vehicles) · [World and AI](#world-and-ai) ·
-[Ambient dialogue](#ambient-dialogue) · [Money, XP and reputation](#money-xp-and-reputation) · [Settings](#settings)
+[Ambient dialogue](#ambient-dialogue) · [Money, XP and reputation](#money-xp-and-reputation) · [Settings](#settings) ·
+[Testing](#testing)
 
 **2. Quests:** [Quest files](#quest-files) · [quest.json](#questjson) · [Layers](#layers) ·
 [Offering and starting](#offering-and-starting) · [Status and progress](#status-and-progress) ·
-[Tasks and journal](#tasks-and-journal) · [Dialogue](#dialogue) · [Interactions](#interactions)
+[Tasks](#tasks) · [Dialogue](#dialogue) · [Interactions](#interactions)
 
 Replace the example names and numbers. `this` works only in an Eden init field; in a script, use
 the object's variable. Unless noted, functions run on the server, as all quest scripts and dialogue
@@ -23,7 +24,7 @@ code do.
 | Purpose | Snippet | Where | Details |
 | --- | --- | --- | --- |
 | Save a player slot's progress; each slot needs its own ID | `this setVariable ["RPG_characterId", "stratis_operator_5", true];` | Init field of the playable unit | [Character records](runtime-api.md#stable-character-records) |
-| Multiplayer respawn point | `respawn_guerrila` | Marker name | [Persistence and joining](systems-overview.md#campaign-persistence-and-joining) |
+| Multiplayer respawn points; a dead player returns at the closest one | `respawn_point_1`, `respawn_point_2`, ... | Marker name | [Persistence and joining](systems-overview.md#campaign-persistence-and-joining) |
 
 ## Merchants and teachers
 
@@ -125,7 +126,7 @@ setting explains it.
 | Look of the map markers of merchants and teachers | `RPG_npcMarkerType`, `RPG_npcMarkerColor` | [`general.sqf`](../rpg/config/general.sqf) | [Map markers](runtime-api.md#map-markers-of-merchants-and-teachers) |
 | Skill needed for a mod weapon or small drone | `RPG_weaponSkillOverrides`, `RPG_smallDroneClasses` | [`skillEffects.sqf`](../rpg/config/skillEffects.sqf) | [Skill effects](runtime-api.md#skill-effects) |
 | Vehicle repairs, air strikes, supply drops, searching bodies, better prices | `RPG_repair*`, `RPG_airStrike*`, `RPG_supplyDrop*`, `RPG_scavenger*`, `RPG_negotiator*` | [`skillEffects.sqf`](../rpg/config/skillEffects.sqf) | [Skill effects](runtime-api.md#skill-effects) |
-| Time a notice stays on screen | `RPG_noticeSeconds` | [`general.sqf`](../rpg/config/general.sqf) | [Notices](runtime-api.md#windows-status-bar-and-notices) |
+| Time a notice, a quest banner or an objective banner stays on screen | `RPG_noticeSeconds`, `RPG_questBannerSeconds`, `RPG_objectiveBannerSeconds` | [`general.sqf`](../rpg/config/general.sqf) | [Notices](runtime-api.md#windows-status-bar-and-notices) |
 | Levels | `RPG_xpPerLevel` | [`general.sqf`](../rpg/config/general.sqf) | [Character records](runtime-api.md#stable-character-records) |
 | Damage, downed time, revive, healing | `RPG_*Damage*`, `RPG_downed*`, `RPG_revive*`, `RPG_healthRegen*` | [`medical.sqf`](../rpg/config/medical.sqf) | [Medical](runtime-api.md#vanilla-medical-baseline) |
 | When enemies hunt players, how far and how long | `RPG_hunt*` | [`enemies.sqf`](../rpg/config/enemies.sqf) | [Hunting enemies](quest-authoring.md#hunting-enemies) |
@@ -142,6 +143,12 @@ setting explains it.
 | Animations and gestures while talking and the time between them | `RPG_talk*` | [`general.sqf`](../rpg/config/general.sqf) | [Dialogue system](runtime-api.md#dialogue-system) |
 | Ambient dialogue distance and pauses | `RPG_ambientDialogue*` | [`general.sqf`](../rpg/config/general.sqf) | [Ambient dialogue](runtime-api.md#ambient-dialogue) |
 | Road traffic | `L_ambiDrive_*` | [`L_ambiDrive\config.sqf`](../L_ambiDrive/config.sqf) | [Traffic](systems-overview.md#ambient-traffic-l_ambidrive) |
+
+## Testing
+
+| Purpose | Snippet | Where | Details |
+| --- | --- | --- | --- |
+| Let Claude run commands in the running game, until the mission ends | `call RPG_fnc_startCommandRunner` | Debug console of the host | [Command runner](runtime-api.md#command-runner) |
 
 # 2. Quests
 
@@ -232,7 +239,7 @@ Use these in `init.sqf`, or with `this` in the init field of an NPC or object.
 
 Statuses: `available`, `active`, `completed`, `failed`, `canceled`. The last three are final.
 
-## Tasks and journal
+## Tasks
 
 | Purpose | Snippet | Details |
 | --- | --- | --- |
@@ -242,13 +249,11 @@ Statuses: `available`, `active`, `completed`, `failed`, `canceled`. The last thr
 | Read its state | `[_questId, "find"] call RPG_fnc_getQuestTaskState` | [Tasks](quest-authoring.md#tasks) |
 | Wait until it is finished | `[_questId, "find"] call RPG_fnc_waitForQuestTask;` | [Steps and loading](quest-authoring.md#steps-and-loading) |
 | Delete it without a notification | `[_questId, "find"] call RPG_fnc_removeQuestTask;` | [Tasks](quest-authoring.md#tasks) |
-| Add a journal entry: ID, title, text | `["rescue_contact_found", "Contact found", "The informant is safe."] call RPG_fnc_addJournalEntry;` | [Runtime API](quest-authoring.md#runtime-api) |
-| Remove a journal entry | `["rescue_contact_found"] call RPG_fnc_removeJournalEntry;` | [Runtime API](quest-authoring.md#runtime-api) |
 
 ## Dialogue
 
 A conversation is a list of nodes: `[id, lines, answers, code]`. An answer is `[label, next node]`,
-and `""` ends the talk.
+`""` ends the talk and `"__menu"` goes back to the NPC's topic menu.
 
 ```sqf
 [_npc, _questId, "talk", "Are you the contact?", [

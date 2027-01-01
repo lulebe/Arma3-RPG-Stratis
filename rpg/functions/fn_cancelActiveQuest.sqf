@@ -47,4 +47,5 @@ if ((_questId find "civilian_") isEqualTo 0) then {
 };
 
 [] call RPG_fnc_markCampaignDirty;
+[_questId, "canceled", _definition select 1] call RPG_fnc_announceQuest;
 [true, "The quest was canceled."]

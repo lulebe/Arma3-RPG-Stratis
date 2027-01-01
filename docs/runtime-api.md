@@ -87,8 +87,10 @@ bleedout timer continues while a teammate is holding the revive action.
 - **Drones (`drones`):** rank 1 permits small backpack drones (Darter and Pelican
   families, `RPG_smallDroneClasses`), rank 2 ground drones, and rank 3 all other
   aerial drones. A player without the rank is disconnected from the drone.
-- **Endurance:** each rank reduces fatigue gained while exerting yourself by
-  10%.
+- **Endurance:** each rank adds 30% of the normal stamina
+  (`RPG_staminaIncreasePerStaminaRank`), so rank 5 lasts 2.5 times as long. Arma
+  caps the stamina pool, so the skill makes it drain slower instead of making it
+  bigger. How fast it refills does not change.
 - **Strength:** each rank reduces damage taken by 5%
   (`RPG_damageReductionPerStrengthRank`, applied after the damage multipliers and
   caps), increases the health recovered per regeneration tick by 5% of the base
@@ -114,7 +116,7 @@ bleedout timer continues while a teammate is holding the revive action.
   the skill, at a position ASL: `[_positionASL, _rank, _player] spawn RPG_fnc_launchAirStrike;`
 - **Supply Drop (`supplyDrop`):** the key `RPG_supplyDropKey` (default "Use Action 3") drops a crate by
   parachute where the player looks, up to `RPG_supplyDropRange` metres away. It lands on free ground within
-  `RPG_supplyDropSearchRadius` metres of that spot, never on water. Rank 1 fills it with First Aid Kits and
+  `RPG_supplyDropSearchRadius` metres of that spot, never on water. Rank 1 fills it with
   magazines for the caller's main weapon and pistol. Rank 2 adds rockets for their launcher, grenades and
   explosives. Rank 3 opens a menu that also offers the vehicles the player has unlocked, except planes. The player pays
   `RPG_supplyDropCratePrice` or `RPG_supplyDropVehiclePrice`, and the next drop is possible after
@@ -196,8 +198,8 @@ Pass an empty list to remove the topic:
 
 Prices are set in `rpg\config\teachers.sqf`: `RPG_skillCosts` holds a `[skillPoints, money]` pair per rank,
 e.g. `["weapons", [[1, 1000], [1, 1500], [1, 2000]]]`. Ranks that are not listed cost
-`RPG_skillCostDefault` (`[1, 1000]`). Skills that only add more of the same with each rank use the default,
-the others get more expensive with every rank. Civilian reputation changes the money part at every teacher
+`RPG_skillCostDefault` (`[1, 1000]`). Only Strength uses the default,
+the others have their own prices. Civilian reputation changes the money part at every teacher
 by the same share as at [civilian merchants](#merchant-npcs-and-equipment-unlocks).
 `[_skillId, _rank] call RPG_fnc_getSkillCost` returns the final `[skillPoints, money]`.
 Skill display names are in `RPG_skillNames`. Skill definitions are
@@ -255,7 +257,8 @@ buyer's list in `RPG_merchantUnlocks` (`characterId -> [className, ...]`). A cli
 only its own list and the items with price 0, as the hashmap `RPG_clientMerchantUnlocks`. The purchase RPC rechecks merchant
 distance, offered category, the player's unlocks and the player's character
 balance on the server. Purchasing subtracts credits and publishes/persists the
-new unlock and balance. The merchant window sorts categories in catalog
+new unlock and balance. `RPG_fnc_receiveStateSnapshot` rebuilds an open merchant window or home terminal when
+the player's balance has changed. The merchant window sorts categories in catalog
 order and the items in each category by price, cheapest first. Items with the same
 price are sorted by name. Attachments that fit an equipped weapon (`RPG_fnc_getWeaponFits`, based on
 `compatibleItems`) come first and the others are grey, but can still be bought. Below "Weapon Attachments" the
@@ -344,7 +347,7 @@ and put this in its init field:
 
 Once the home is owned, any player can hold the "Sleep" action and pick a time from
 `RPG_sleepOptions`: 8 AM, 4 PM or midnight. It always skips to the next time the clock
-shows that hour. All players see a black sleep screen while the server skips the time and
+shows that hour. All players see a black sleep screen while the server sets the time on every machine and
 picks random clouds, rain and wind. Each option has its own chance of low valley fog, which
 lifts within an hour, and of moody clouds: 60% and 70% at 8 AM, 10% and 50% at 4 PM, 25% and
 50% at midnight. Rain only comes with heavy clouds. Players cannot be hurt or move meanwhile.
@@ -379,7 +382,9 @@ Each home with a vehicle terminal needs an Eden marker of type "Empty" named
 and face the marker's direction. Keep `RPG_homeVehicleClearRadius` (7 m) around it clear.
 
 The ammunition terminal offers `RPG_ammoStock` (grenades and explosives) plus all
-magazines that fit the equipped weapons. Prices per piece, from `rpg\config\homes.sqf`:
+magazines that fit the equipped weapons. Goods the player lacks the skill rank to use get a red lock and the needed
+rank in the details, by the same rules as firing them; they can still be bought. Prices per piece, from
+`rpg\config\homes.sqf`:
 
 - `RPG_ammoPrices` holds fixed prices by magazine class and wins over everything else.
 - Bullet magazines cost `rounds * hit * hit * RPG_ammoPriceBulletFactor`, in steps of 5.
@@ -474,6 +479,27 @@ The implemented families are:
 - **Scout location:** create a visible yellow sphere and a 12 m server trigger within about
   200 m. The first player to enter completes the quest for the whole campaign, without going back
   to the giver.
+- **Find a lost relative:** a man with a name and described clothes stands in another town or smaller named place, at least
+  `RPG_civilianRelativeMinDistance` away. The map shows only a search area (`RPG_civilianSearchRadius`). Talking to him completes the quest. Some
+  relatives hide and pay `RPG_civilianHushMoney` if the player keeps quiet.
+- **Ask the neighbours:** three marked neighbours each say what they know about a small crime. One of them did it,
+  and the statements, which are collected in the objective, give him away. Back at the giver the player
+  names one. The wrong name fails the quest.
+- **Settle a dispute:** two neighbours shout at each other. After hearing both, the player picks the fair solution (double
+  goodwill), a bad one (the quest fails), takes a side (`RPG_civilianDisputeBribe`), or pays
+  `RPG_civilianDisputePayment` (normal goodwill, no money).
+- **Escort to safety:** a man follows the player who talks to him to a house 500 to 1200 m away, on foot or as a passenger.
+  He waits when his leader is too far away. With `RPG_civilianEscortAttackChance`, armed men attack on the way. The
+  quest fails if he dies.
+- **Urgent medicine:** bring medicine to a marked person in time. The objective shows the minutes left. Too late
+  still completes the quest, for half the money and no goodwill.
+- **The buried suitcase:** in a marked area, a metal detector beeps faster the closer the nearest player on foot
+  is. Returning the suitcase completes the quest. Claiming to have found nothing pays `RPG_civilianSuitcaseMoney`.
+- **Bring my car home:** drive a car from a road 500 to 1300 m away to its owner, park it and get out. A part damaged by half
+  or more halves the money, and a wreck fails the quest. Only offered if the player who asks has Driving rank 1. The car stays until
+  all players have left it behind.
+
+Endings that help only the player (keeping quiet, taking a side, keeping the suitcase money) pay more and give no goodwill.
 
 | Family | `RPG_civilianQuestTypes` | XP | Money |
 | --- | --- | --- | --- |
@@ -481,11 +507,18 @@ The implemented families are:
 | Deliver message | `message` | 20 | 50 |
 | Return dropped bag | `bag` | 30 | 75 |
 | Scout location | `scout` | 30 | 60 |
+| Find a lost relative | `relative` | 60 | 200, or 300 for keeping quiet |
+| Ask the neighbours | `witness` | 40 | 100 |
+| Settle a dispute | `dispute` | 40 | 75, 150 for taking a side, 0 when the player pays |
+| Escort to safety | `escort` | 70 | 200 |
+| Urgent medicine | `medicine` | 50 | 150, or 75 when late |
+| The buried suitcase | `suitcase` | 50 | 100, or 250 for keeping the money |
+| Bring my car home | `car` | 40 | 125, or 62 when damaged |
 
 Every online player with a character ID gets the XP and money, and more money with rank 2 of the Negotiator skill. Completion also raises civilian
-goodwill and adds a journal entry.
+goodwill.
 
-Targets are near a building, at least 35 m from the giver and outside `civ_block` markers. If no
+Targets are on land, outside `civ_block` markers and outside world layers whose enemies are not cleared yet. If no
 place is found, the giver says so and the quest does not start. A player who answers "Not now" can
 ask again at any time and gets the same offer. Several givers can each have an active quest. If the giver dies, the quest fails without a reward.
 
@@ -498,12 +531,26 @@ Runtime quest tuning is in `rpg\config\civilians.sqf`:
   removed; the default is `20`.
 - `RPG_civilianQuestReputation`: civilian faction goodwill granted on completion.
 - `RPG_civilianQuestRewards`: `[xp, money]` rewards keyed by family.
+- `RPG_civilianNames`, `RPG_civilianUniforms`, `RPG_civilianHeadgear`: names and described clothes of the people in quests.
+- `RPG_civilianRelativeStories`, `RPG_civilianCases`, `RPG_civilianDisputes`: the texts of the relative, witness and
+  dispute quests. Add records to get more variants.
+- The settings of each newer family stand under its own heading in that file.
 - `RPG_civilianReputationPenalty`: civilian faction reputation lost when a player
   kills a civilian; the default is `-5`.
 
 The server helpers `RPG_fnc_startCivilianQuest`,
 `RPG_fnc_finishCivilianQuest`, `RPG_fnc_cancelCivilianQuest`, and
-`RPG_fnc_failCivilianQuest` manage the lifecycle. Runtime assets are tracked
+`RPG_fnc_failCivilianQuest` manage the lifecycle. All three endings call `RPG_fnc_releaseCivilianQuest`, which removes
+topics, markers and the task and turns the people of the quest into ambient civilians. `finishCivilianQuest` takes
+other money and goodwill as its fourth and fifth argument.
+
+To add a family, write `RPG_fnc_start<Name>Quest`, which gets `[_giver, _questId]` and returns `""` or the voice line ID of a
+failure, and add it to `RPG_fnc_startCivilianQuest`, `RPG_fnc_offerCivilianQuest` (name) and the config (type, reward, lines
+`offer_<type>` and `status_<type>`). Helpers: `RPG_fnc_findCivilianQuestPosition`, `RPG_fnc_findCivilianTown`,
+`RPG_fnc_isCivilianQuestSpot`, `RPG_fnc_spawnQuestCivilian`, `RPG_fnc_addCivilianQuestMarker` and
+`RPG_fnc_setCivilianQuestTask`. `RPG_fnc_showNoticeToAll` shows a notice to every player.
+
+Runtime assets are tracked
 under `RPG_runtimeQuestAssets` and deleted by the shared quest cleanup path.
 Active quests with `allowCancel: true` can be canceled from the Campaign Hub.
 Terminal civilian quest IDs, definitions and task records are deleted; only
@@ -617,8 +664,8 @@ NPC and per player at a time ("They are busy talking right now").
 Protection: while a conversation runs, the player and the NPC are invincible
 and captive (AI ignores them) and the NPC cannot move;
 the previous damage/captive state is restored on every way out (end, Esc,
-goodbye). The player is also held in place (position and velocity locked while
-on foot), so the conversation cannot be walked away from. The only watchdog ends
+goodbye). The open window blocks the player's movement keys, so the conversation
+cannot be walked away from; no script resets the player's position. The only watchdog ends
 a conversation if the NPC is deleted/dies or the player disconnects/dies.
 
 Facing: the NPC turns smoothly to the player (`RPG_fnc_faceDialoguePlayer`) and turns back to
@@ -653,8 +700,9 @@ says. A player who joins mid-conversation sees later lines and answers only.
 
 People who just talk while everyone keeps playing: a beggar, a market trader, two guards. Each line
 appears in the normal chat log as `Name: text`, and an optional voice file plays in 3D from where the
-speaker stands. Only players within range get it, and all of them get the same line. It works for
-units, agents and other objects such as a radio.
+speaker stands. Only players within range get it, and all of them get the same line. Whoever comes
+into range while a line is running gets its text and the rest of the voice. It works for units,
+agents and other objects such as a radio.
 
 To choose the name, set it in the same init field:
 `this setVariable ["RPG_dialogueName", "Beggar", true];`
@@ -717,9 +765,9 @@ Make `duration` longer than the voice file for a pause after a line. Once starte
 even if everybody leaves. It is interrupted while a player talks to the speaker and ends when the
 speaker dies. Someone with a speech and random lines says the random lines only after the speech.
 
-Each line goes to the players who are near when it begins, so someone who arrives late joins in at the
-next line. Use one voice file per line for that reason. A single long file, given with the first line,
-also works (give the later lines `""` as sound), but late arrivals then only get the text.
+Someone who arrives late joins in at once: they read the current line and hear its voice from the point
+it has reached. A single long voice file therefore works too, as the sound of a single line that lasts
+as long as the file.
 
 Whether a speech was already given is not saved. From an init field it plays again after a new mission
 start and when its quest layer was removed and spawns again. An Arma savegame does continue where it
@@ -776,10 +824,10 @@ civilian merchant and skill training prices. Civilian quests and civilian kills 
 [Civilian goodwill](systems-overview.md#civilian-goodwill).
 Reputation does not yet alter hostility, patrols, or dialogue.
 
-## Quest, task, and journal functions
+## Quest and task functions
 
 See [Quest Authoring](quest-authoring.md) for quest lifecycle, checkpoints,
-spawn sets, failure/completion cleanup, resume scripts, and task/journal signatures.
+spawn sets, failure/completion cleanup, resume scripts, and task signatures.
 
 ## Campaign Hub
 
@@ -791,9 +839,9 @@ can open it with:
 ```
 
 The Overview page sums up everything: level, XP, credits, skill points, campaign progress, all
-skills with their ranks, quests, objectives, homes, journal and faction standings. A click on a row
-opens the page with the details. The other pages show quests and tasks, the character, factions and
-the journal. The hub displays skill ranks but does not spend skill points. Its Money page
+skills with their ranks, quests, objectives, homes and faction standings. A click on a row
+opens the page with the details. The other pages show quests and tasks, the character and factions.
+The hub displays skill ranks but does not spend skill points. Its Money page
 lists the other online players and sends the entered amount to the selected one. The recipient
 sees a "Money received" notice. Players without a stable character ID are not listed.
 Merchants, dialogue and home terminals have their own windows.
@@ -809,12 +857,45 @@ script. A new skill needs an entry in `RPG_skillIcons` (`teachers.sqf`) to show 
 one it shows a star. The overview has room for 12 skills, the Character page lists all of them.
 
 `RPG_fnc_showNotice` shows a notice above the status bar, only on the client where it runs. The sound is
-optional, a class of Arma's `CfgNotifications`:
+optional, a class of Arma's `CfgNotifications` or of `CfgSounds` in `description.ext`. It plays when the notice appears:
 
 ```sqf
 ["BRIDGE CLOSED", "Take the coast road.", "rpg\ui\images\lock_ca.paa", [0.92, 0.42, 0.34, 1], "Default"]
     remoteExecCall ["RPG_fnc_showNotice", _player];
 ```
+
+The start and end of a quest and every change of an objective show a large banner to all players by themselves, so quest
+code needs no notice for them. `RPG_fnc_announceQuest` (server) and `RPG_fnc_syncTaskPresentation` (client, objectives)
+call `RPG_fnc_showQuestBanner`. How long banners stay is `RPG_questBannerSeconds` and `RPG_objectiveBannerSeconds` in
+`general.sqf`. They are drawn on top of the open window. A new window needs its `idd` in the list in `RPG_fnc_refreshQuestBanner`.
+
+## Command runner
+
+`RPG_fnc_startCommandRunner` runs SQF files that are added to `debug_commands\` in the mission folder while the game
+runs. It is a test tool, so mission code must not call it. Start it in the debug console (Esc menu, Local Exec):
+
+```sqf
+call RPG_fnc_startCommandRunner
+```
+
+It works only on the host and stays on until the mission ends. `terminate RPG_commandRunner` switches it off earlier. The
+launcher parameter "No Pause" (`-noPause`) keeps the game running while another window is in front.
+
+Every 5 seconds the runner looks for one file, named after the current UTC time without leading zeros:
+`year-month-day_hour-minute-second.sqf`, such as `2027-1-1_17-18-5.sqf`. So a command is saved under a time a few seconds ahead
+whose seconds are a multiple of 5. Files whose time has passed are never run. The file runs scheduled, so it can use `sleep`.
+
+The log is the newest `Arma3_x64_*.rpt` in `%LOCALAPPDATA%\Arma 3`:
+
+```text
+18:17:55 [RPG command] START 2027-1-1_17-17-55
+18:17:56 [RPG command] RESULT ["12:07",34,true]
+18:17:56 [RPG command] END 2027-1-1_17-17-55
+```
+
+`RESULT` is the value of the last expression. Script errors and `diag_log` lines of the command are between `START` and
+`END`, and the game also shows the errors on screen. Git ignores the folder, and its files can be deleted while
+the game is closed. Rules and a ready script for agents are in `AGENTS.md` under "Running commands in the game".
 
 ## Vanilla medical baseline
 
@@ -830,8 +911,6 @@ The medical values in `rpg\config\medical.sqf` are:
   `RPG_downedDurationIncreasePerStrengthRank * strengthRank` seconds.
 - Revive distance: `3` metres.
 - Damage after a revive: `0.5` (50% health).
-- Revive item: one consumed vanilla `FirstAidKit`; player units receive one
-  during medical initialization if they do not already carry one.
 - Health regeneration: after `10` seconds without damage, reduce damage by
   `0.05` every `5` seconds, plus 5% of that amount per Strength rank.
 
@@ -851,7 +930,7 @@ whatever the source; only the bleedout timer does.
 A player downed inside a vehicle is moved out once the vehicle is destroyed, or
 is on the ground and nearly stopped, so that teammates can reach them.
 
-If no capable teammate is within revive range, the downed player can self-revive
-with their own First Aid Kit (`FirstAidKit`). The hold action is the revive
-duration; hold completion consumes the kit and revives immediately. Bleedout
+Revives need no item. A downed player can self-revive only when no other player is up, so always in single
+player, and in multiplayer when all players are downed or dead. `RPG_fnc_refreshReviveHoldActions` adds both hold
+actions on each client, and `RPG_fnc_requestRevive` revives on the server as soon as the hold is complete. Bleedout
 continues independently, and holding the revive action does not stop it.

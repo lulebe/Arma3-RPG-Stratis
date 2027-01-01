@@ -20,14 +20,14 @@ class EditorData
 	};
 	class LayerIndexProvider
 	{
-		nextID=13;
+		nextID=14;
 	};
 	class Camera
 	{
 		pos[]={1853.0471,193.19716,2490.3411};
-		dir[]={0.33786371,-0.30253333,0.89125532};
-		up[]={0.10723948,0.95313913,0.28288943};
-		aside[]={0.93507451,-2.4400651e-07,-0.35447395};
+		dir[]={0.33786124,-0.30253112,0.89124894};
+		up[]={0.10723881,0.95313954,0.28288677};
+		aside[]={0.9350667,0,-0.35447198};
 	};
 };
 binarizationWanted=0;
@@ -37,7 +37,6 @@ addons[]=
 	"A3_Characters_F_Enoch",
 	"A3_Weapons_F",
 	"A3_Characters_F_Exp",
-	"A3_Weapons_F_Items",
 	"A3_Characters_F_AoW",
 	"A3_Modules_F",
 	"A3_Ui_F",
@@ -292,15 +291,6 @@ class Mission
 							{
 								typeName="U_C_Man_casual_2_F";
 								isBackpack=0;
-								class ItemCargo
-								{
-									items=1;
-									class Item0
-									{
-										name="FirstAidKit";
-										count=1;
-									};
-								};
 							};
 							class backpack
 							{
@@ -337,15 +327,6 @@ class Mission
 							{
 								typeName="U_C_ArtTShirt_01_v6_F";
 								isBackpack=0;
-								class ItemCargo
-								{
-									items=1;
-									class Item0
-									{
-										name="FirstAidKit";
-										count=1;
-									};
-								};
 							};
 							class backpack
 							{
@@ -382,15 +363,6 @@ class Mission
 							{
 								typeName="U_C_Man_casual_3_F";
 								isBackpack=0;
-								class ItemCargo
-								{
-									items=1;
-									class Item0
-									{
-										name="FirstAidKit";
-										count=1;
-									};
-								};
 							};
 							class backpack
 							{
@@ -426,15 +398,6 @@ class Mission
 							{
 								typeName="U_I_C_Soldier_Bandit_2_F";
 								isBackpack=0;
-								class ItemCargo
-								{
-									items=1;
-									class Item0
-									{
-										name="FirstAidKit";
-										count=1;
-									};
-								};
 							};
 							class backpack
 							{

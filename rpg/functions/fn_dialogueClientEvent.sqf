@@ -159,14 +159,15 @@ switch (_event) do {
         };
     };
     case "ambient": {
-        _data params ["_speaker", "_name", "_line", "_sound", "_distance"];
+        // _offset: seconds since the line began, for players who came near later.
+        _data params ["_speaker", "_name", "_line", "_sound", "_distance", "_offset"];
         // systemChat instead of globalChat: it needs no group or radio, so it works for agents and
         // objects, and it shows RPG_dialogueName instead of the engine's name.
         systemChat format ["%1: %2", _name, _line];
         if (_sound isEqualTo "" || {isNull _speaker}) exitWith {};
         // Audible beyond _distance, so that the voice is still clear there and fades out after it.
         private _soundId = playSound3D [
-            getMissionPath _sound, _speaker, false, getPosASL _speaker, 3, 1, _distance * 3, 0, true
+            getMissionPath _sound, _speaker, false, getPosASL _speaker, 3, 1, _distance * 3, _offset, true
         ];
         [_speaker, _soundId] spawn {
             params ["_speaker", "_soundId"];

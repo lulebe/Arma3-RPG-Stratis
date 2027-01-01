@@ -1,5 +1,6 @@
 // Client: lists what a home terminal offers the player right now.
-// Returns [[categoryId, label, [[className, name, picture, status, details, enabled], ...], icon], ...].
+// Returns [[categoryId, label, [[className, name, picture, status, details, enabled, untrained], ...], icon], ...].
+// untrained is only set for ammunition: the player lacks a skill rank to use it. It can still be bought.
 params [["_type", ""]];
 
 private _groups = [];
@@ -25,6 +26,8 @@ if (_type isEqualTo "ammo") exitWith {
         };
     } forEach [primaryWeapon player, secondaryWeapon player, handgunWeapon player, binocular player];
     _sources append RPG_ammoStock;
+    // What the main weapon fires itself; its other magazines are for an underbarrel grenade launcher.
+    private _mainMagazines = (compatibleMagazines [primaryWeapon player, "this"]) apply {toLower _x};
 
     {
         _x params ["_categoryId", "_label", "_magazines", "_icon"];
@@ -38,15 +41,31 @@ if (_type isEqualTo "ammo") exitWith {
                 private _fits = player canAdd _className;
                 private _details = format ["%1 CR each<br/>You carry %2", _price, _count];
                 private _ammoConfig = configFile >> "CfgAmmo" >> getText (_config >> "ammo");
-                private _requiredRank = switch (_categoryId) do {
+                private _isExplosive = getNumber (_ammoConfig >> "explosive") > 0 && {getNumber (_ammoConfig >> "indirectHit") > 0};
+                // The same skills that RPG_fnc_initSkillSystem checks when the player fires.
+                private _needs = switch (_categoryId) do {
                     // Smoke and chemlights need no training.
-                    case "grenades": {[0, 1] select (getNumber (_ammoConfig >> "explosive") > 0 && {getNumber (_ammoConfig >> "indirectHit") > 0})};
-                    case "explosives": {2};
-                    default {0};
+                    case "grenades": {[["explosives", [0, 1] select _isExplosive]]};
+                    case "explosives": {[["explosives", 2]]};
+                    default {
+                        private _weaponNeed = [_categoryId] call RPG_fnc_getWeaponSkill;
+                        private _isUnderbarrelGrenade = _categoryId isEqualTo primaryWeapon player &&
+                            {!(toLower _className in _mainMagazines)} &&
+                            {toLower getText (_ammoConfig >> "simulation") isNotEqualTo "shotbullet"};
+                        if ((_weaponNeed select 0) isNotEqualTo "explosives" && {_isExplosive || _isUnderbarrelGrenade}) then {
+                            [_weaponNeed, ["explosives", 1]]
+                        } else {
+                            [_weaponNeed]
+                        }
+                    };
                 };
-                if ((["explosives"] call RPG_fnc_getSkillRank) < _requiredRank) then {
-                    _details = _details + format ["<br/>Needs %1 rank %2", RPG_skillNames get "explosives", _requiredRank];
-                };
+                _needs = _needs select {([_x select 0] call RPG_fnc_getSkillRank) < (_x select 1)};
+                {
+                    _x params ["_skill", "_requiredRank"];
+                    _details = _details + format [
+                        "<br/><t color='#EB6B57'>Needs %1 rank %2</t>", RPG_skillNames getOrDefault [_skill, _skill], _requiredRank
+                    ];
+                } forEach _needs;
                 if (!_fits) then {_details = _details + "<br/>No room in your inventory"};
                 _items pushBack [
                     _className,
@@ -54,7 +73,8 @@ if (_type isEqualTo "ammo") exitWith {
                     getText (_config >> "picture"),
                     format ["%1 CR", _price],
                     _details,
-                    _fits && {_money >= _price}
+                    _fits && {_money >= _price},
+                    _needs isNotEqualTo []
                 ];
             };
         } forEach _magazines;

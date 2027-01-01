@@ -7,6 +7,8 @@
 //   _duration : seconds the line takes; -1 derives it from the text length. Set it to the voice
 //               file's length when a sound is given.
 //   _distance : how close players must be; -1 uses RPG_ambientDialogueDistance.
+// Players who come near while the line is running join in at that point: they get the text and the
+// rest of the voice.
 // Scheduled code waits for the duration, so several calls in a row make a conversation; called
 // unscheduled it only plays the line. Returns the duration.
 params [["_speaker", objNull], ["_text", ""], ["_sound", ""], ["_duration", -1], ["_distance", -1]];
@@ -18,14 +20,32 @@ if (_duration < 0) then {
 };
 if (_distance < 0) then {_distance = RPG_ambientDialogueDistance};
 
-private _listeners = allPlayers select {(_x distance _speaker) <= _distance};
-if (_listeners isNotEqualTo []) then {
-    ["ambient", [_speaker, [_speaker] call RPG_fnc_getDialogueName, _text, _sound, _distance]]
-        remoteExecCall ["RPG_fnc_dialogueClientEvent", _listeners];
-    [_speaker, _duration] remoteExecCall ["RPG_fnc_animateTalking", 0];
-};
+[_speaker, _duration] remoteExecCall ["RPG_fnc_animateTalking", 0];
 
+private _deliver = {
+    params ["_speaker", "_text", "_sound", "_duration", "_distance"];
+    private _name = [_speaker] call RPG_fnc_getDialogueName;
+    private _startTime = time;
+    // Remembers machines instead of units, so that nobody gets the line again after a respawn.
+    private _reached = [];
+    while {time < _startTime + _duration} do {
+        if (alive _speaker) then {
+            private _listeners = allPlayers select {
+                (_x distance _speaker) <= _distance && {!(owner _x in _reached)}
+            };
+            if (_listeners isNotEqualTo []) then {
+                _reached append (_listeners apply {owner _x});
+                ["ambient", [_speaker, _name, _text, _sound, _distance, time - _startTime]]
+                    remoteExecCall ["RPG_fnc_dialogueClientEvent", _listeners];
+            };
+        };
+        sleep (0.5 min (_startTime + _duration - time));
+    };
+};
+private _arguments = [_speaker, _text, _sound, _duration, _distance];
 if (canSuspend) then {
-    sleep _duration;
+    _arguments call _deliver;
+} else {
+    _arguments spawn _deliver;
 };
 _duration

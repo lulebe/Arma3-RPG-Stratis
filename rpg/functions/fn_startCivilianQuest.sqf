@@ -37,11 +37,7 @@ RPG_runtimeQuestAssets set [_stateKey, [_objects, [], _triggers, [], [], []]];
         private _checkpoint = RPG_questCheckpoints getOrDefault [_questId, ["offered", []]];
         private _stage = _checkpoint select 0;
         private _lineId = if (_stage isEqualTo "collected") then {"status_bag_return"} else {
-            switch (_type) do {
-                case "message": {"status_message"};
-                case "bag": {"status_bag_search"};
-                default {"status_scout"};
-            }
+            if (_type isEqualTo "bag") then {"status_bag_search"} else {format ["status_%1", _type]}
         };
         [_giver, _lineId] call RPG_fnc_civilianSay;
         [_player] call RPG_fnc_endDialogue;
@@ -62,7 +58,7 @@ RPG_runtimeQuestAssets set [_stateKey, [_objects, [], _triggers, [], [], []]];
             ["cancel", "Cancel the quest"]
         ], "Do you want to stop this errand?"] call RPG_fnc_dialogueAsk;
         if (_picked isEqualTo "cancel") then {
-            [_giver, _questId, "canceled by player"] call RPG_fnc_cancelCivilianQuest;
+            [_questId, _player, true] call RPG_fnc_cancelActiveQuest;
             [_giver, "cancel"] call RPG_fnc_civilianSay;
         };
         [_player] call RPG_fnc_endDialogue;
@@ -164,7 +160,6 @@ switch (_type) do {
         ] call RPG_fnc_addDialogueTopic;
 
         _objects pushBack _target;
-        _giver setVariable ["RPG_civilianQuestTarget", _target];
         [_taskId, _name, _briefing, "assigned", _position, "campaign", ""] call RPG_fnc_setTask;
     };
     case "bag": {
@@ -181,7 +176,6 @@ switch (_type) do {
         _bag setPosATL _position;
         _bag setVectorUp (surfaceNormal _position);
         _objects pushBack _bag;
-        _giver setVariable ["RPG_civilianQuestTarget", _bag];
 
         [
             _bag,
@@ -241,7 +235,6 @@ switch (_type) do {
         ];
         _landmark enableSimulationGlobal false;
         _objects pushBack _landmark;
-        _giver setVariable ["RPG_civilianQuestTarget", _landmark];
 
         private _trigger = createTrigger ["EmptyDetectorAreaR50", _position, true];
         _trigger setPosATL _position;
@@ -267,14 +260,29 @@ switch (_type) do {
 
         [_taskId, _name, _briefing, "assigned", _position, "campaign", ""] call RPG_fnc_setTask;
     };
+    // These return the voice line ID of a failure, or "".
+    case "relative": {_setupMessage = [_giver, _questId] call RPG_fnc_startRelativeQuest};
+    case "witness": {_setupMessage = [_giver, _questId] call RPG_fnc_startWitnessQuest};
+    case "dispute": {_setupMessage = [_giver, _questId] call RPG_fnc_startDisputeQuest};
+    case "escort": {_setupMessage = [_giver, _questId] call RPG_fnc_startEscortQuest};
+    case "medicine": {_setupMessage = [_giver, _questId] call RPG_fnc_startMedicineQuest};
+    case "suitcase": {_setupMessage = [_giver, _questId] call RPG_fnc_startSuitcaseQuest};
+    case "car": {_setupMessage = [_giver, _questId] call RPG_fnc_startCarQuest};
+};
+if (!_setupFailed && {_setupMessage isNotEqualTo ""}) then {
+    [_giver, _questId, _setupMessage] call RPG_fnc_cancelCivilianQuest;
+    _setupFailed = true;
 };
 
-RPG_runtimeQuestAssets set [_stateKey, [_objects, [], _triggers, [], [], []]];
 [] call RPG_fnc_markCampaignDirty;
 if (_setupFailed) then {
     // Nothing was started, so players can ask again.
     _giver setVariable ["RPG_civilianOffersQuest", true, true];
     [false, _setupMessage]
 } else {
+    // A donation is already completed here.
+    if (([_questId] call RPG_fnc_getQuestStatus) isEqualTo "active") then {
+        [_questId, "active", _name] call RPG_fnc_announceQuest;
+    };
     [true, _name]
 };

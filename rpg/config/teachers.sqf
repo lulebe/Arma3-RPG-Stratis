@@ -37,7 +37,7 @@ RPG_skillNames = createHashMapFromArray [
 RPG_skillRankNames = createHashMapFromArray [
     ["weapons", ["rifles", "machine guns", "sniper rifles"]],
     ["explosives", ["grenades", "charges", "launchers"]],
-    ["supplyDrop", ["medical kits and magazines", "rockets and explosives", "vehicles"]],
+    ["supplyDrop", ["magazines", "rockets and explosives", "vehicles"]],
     ["scavenger", ["money", "ammunition", "weapon unlocks"]],
     ["negotiator", ["merchants", "errands", "homes and goodwill"]]
 ];
@@ -62,14 +62,16 @@ RPG_skillIcons = createHashMapFromArray [
 // see RPG_civilianDiscountMax in merchants.sqf.
 
 // Price of every skill rank that is not listed in RPG_skillCosts: [skillPoints, money].
-// Endurance, Strength and Medic use it, because each of their ranks only adds more of the same.
+// Only Strength uses it.
 RPG_skillCostDefault = [1, 1000];
-// Prices of skills whose ranks unlock different things.
+// Prices of all other skills.
 // Records: [skillId, [[skillPoints, money] of rank 1, of rank 2, ...]].
 RPG_skillCosts = createHashMapFromArray [
     ["driving", [[1, 1000], [1, 1000], [1, 1000]]],
     ["piloting", [[1, 3000], [1, 1000], [1, 1000]]],
     ["drones", [[1, 1500], [1, 2500], [1, 4000]]],
+    ["stamina", [[1, 250], [1, 400], [1, 600], [1, 800], [1, 1000]]],
+    ["medical", [[1, 500], [1, 500], [1, 500]]],
     ["weapons", [[1, 1000], [1, 1500], [1, 2000]]],
     ["explosives", [[1, 1000], [1, 1500], [1, 2500]]],
     ["airStrike", [[1, 3000], [1, 2000], [1, 2000]]],

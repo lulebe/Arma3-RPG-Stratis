@@ -25,9 +25,11 @@ private _result = [_questId, _player] call RPG_fnc_startQuest;
 if (_result select 0) then {
     [_source, format ["quest:%1", _questId]] call RPG_fnc_removeDialogueTopic;
     [_player] call RPG_fnc_endDialogue;
-};
-if (local _player) then {
-    [_questId, _result] call RPG_fnc_questStartResult;
 } else {
-    [_questId, _result] remoteExecCall ["RPG_fnc_questStartResult", _player];
+    private _banner = [_questId, "notStarted", _definition select 1, _result select 1];
+    if (local _player) then {
+        _banner call RPG_fnc_showQuestBanner;
+    } else {
+        _banner remoteExecCall ["RPG_fnc_showQuestBanner", _player];
+    };
 };

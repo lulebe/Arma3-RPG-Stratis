@@ -38,37 +38,32 @@ class RPG_HUD
 
     class controls
     {
-        class HudPanel: RPG_RscText { HUD_BOX(79,7,78,6); colorBackground[] = {0.05, 0.075, 0.07, 0.82}; };
-        class HudSheen: RPG_HubSheen { HUD_BOX(79,7,78,3); };
-        class HudAccent: RPG_RscText { HUD_BOX(79,7.35,78,0.35); colorBackground[] = {0.95, 0.68, 0.27, 1}; };
+        class HudPanel: RPG_RscText { HUD_BOX(68,7,67,6); colorBackground[] = {0.05, 0.075, 0.07, 0.82}; };
+        class HudSheen: RPG_HubSheen { HUD_BOX(68,7,67,3); };
+        class HudAccent: RPG_RscText { HUD_BOX(68,7.35,67,0.35); colorBackground[] = {0.95, 0.68, 0.27, 1}; };
 
         // --- Health ---
-        class HudHealthIcon: RPG_RscPicture { idc = 9101; HUD_BOX(77.8,6.2,4.4,4.4); text = "rpg\ui\images\skill_stamina_ca.paa"; };
-        class HudHealthTrack: RPG_RscText { HUD_BOX(72.6,5.7,14.5,3.4); colorBackground[] = {0, 0, 0, 0.55}; };
-        class HudHealthBar: RPG_HubBar { idc = 9103; HUD_BOX(72.6,5.7,14.5,3.4); };
-        class HudHealthValue: RPG_HubTitle { idc = 9104; style = 2; HUD_BOX(72.6,5.8,14.5,3.6); sizeEx = HUD_H(3.3); colorText[] = {0.98, 0.96, 0.83, 1}; text = "--"; };
-        class HudDivider1: RPG_RscText { HUD_BOX(56.6,6,0.2,4); colorBackground[] = {1, 1, 1, 0.14}; };
-
-        // --- First Aid Kits ---
-        class HudMedicalIcon: RPG_RscPicture { idc = 9118; HUD_BOX(55.2,6.1,4.2,4.2); text = "rpg\ui\images\skill_medical_ca.paa"; };
-        class HudMedicalValue: RPG_HubTitle { idc = 9105; HUD_BOX(50.8,6.1,4.6,4.4); sizeEx = HUD_H(3.7); colorText[] = {0.98, 0.96, 0.83, 1}; text = "--"; };
-        class HudDivider2: HudDivider1 { HUD_BOX(45.6,6,0.2,4); };
+        class HudHealthIcon: RPG_RscPicture { idc = 9101; HUD_BOX(66.8,6.2,4.4,4.4); text = "rpg\ui\images\skill_stamina_ca.paa"; };
+        class HudHealthTrack: RPG_RscText { HUD_BOX(61.6,5.7,14.5,3.4); colorBackground[] = {0, 0, 0, 0.55}; };
+        class HudHealthBar: RPG_HubBar { idc = 9103; HUD_BOX(61.6,5.7,14.5,3.4); };
+        class HudHealthValue: RPG_HubTitle { idc = 9104; style = 2; HUD_BOX(61.6,5.8,14.5,3.6); sizeEx = HUD_H(3.3); colorText[] = {0.98, 0.96, 0.83, 1}; text = "--"; };
+        class HudDivider1: RPG_RscText { HUD_BOX(45.6,6,0.2,4); colorBackground[] = {1, 1, 1, 0.14}; };
 
         // --- Level and XP toward the next one ---
         class HudLevelIcon: RPG_RscPicture { HUD_BOX(44.2,6.5,5,5); colorText[] = {0.95, 0.68, 0.27, 1}; text = "rpg\ui\images\level_ca.paa"; };
         class HudLevelValue: RPG_HubTitle { idc = 9106; style = 2; HUD_BOX(44.2,5.6,5,3); sizeEx = HUD_H(2.8); colorText[] = {0.98, 0.96, 0.83, 1}; text = "--"; };
         class HudXpTrack: RPG_RscText { HUD_BOX(38.6,4.8,8.6,1.6); colorBackground[] = {0, 0, 0, 0.55}; };
         class HudXpBar: RPG_HubBar { idc = 9102; HUD_BOX(38.6,4.8,8.6,1.6); };
-        class HudDivider3: HudDivider1 { HUD_BOX(28.6,6,0.2,4); };
+        class HudDivider2: HudDivider1 { HUD_BOX(28.6,6,0.2,4); };
 
         // --- Skill points ---
         class HudPointsIcon: RPG_RscPicture { idc = 9119; HUD_BOX(27.2,6,4,4); text = "rpg\ui\images\points_ca.paa"; };
-        class HudPointsValue: HudMedicalValue { idc = 9121; HUD_BOX(23,6.1,4.6,4.4); };
-        class HudDivider4: HudDivider1 { HUD_BOX(17.8,6,0.2,4); };
+        class HudPointsValue: RPG_HubTitle { idc = 9121; HUD_BOX(23,6.1,4.6,4.4); sizeEx = HUD_H(3.7); colorText[] = {0.98, 0.96, 0.83, 1}; text = "--"; };
+        class HudDivider3: HudDivider1 { HUD_BOX(17.8,6,0.2,4); };
 
         // --- Credits ---
         class HudMoneyIcon: RPG_RscPicture { HUD_BOX(16.4,6,4,4); colorText[] = {0.98, 0.78, 0.38, 1}; text = "rpg\ui\images\page_money_ca.paa"; };
-        class HudMoneyValue: HudMedicalValue { idc = 9107; HUD_BOX(12.2,6.2,11.2,4.4); sizeEx = HUD_H(3.1); };
+        class HudMoneyValue: HudPointsValue { idc = 9107; HUD_BOX(12.2,6.2,11.2,4.4); sizeEx = HUD_H(3.1); };
 
         // --- Notices, above the bar: the older one lies directly above it (RPG_fnc_showNotice) ---
         HUD_NOTICE(HudNotice0,9130,9132,9134,9136,18.4);

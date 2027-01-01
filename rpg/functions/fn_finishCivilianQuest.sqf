@@ -1,45 +1,21 @@
 // Server: completes a runtime civilian quest and restores the giver to ambient behavior.
-params [["_giver", objNull], ["_questId", ""], ["_player", objNull]];
+//   _money      : optional money for each player instead of the kind's normal reward; -1 for that reward.
+//   _reputation : optional civilian goodwill; 0 for an ending that helps nobody.
+params [["_giver", objNull], ["_questId", ""], ["_player", objNull], ["_money", -1], ["_reputation", RPG_civilianQuestReputation]];
 
 if (!isServer || {isNull _giver} || {_questId isEqualTo ""}) exitWith {[false, "Invalid civilian quest completion."]};
 if ((RPG_questStates getOrDefault [_questId, "available"]) isNotEqualTo "active") exitWith {
     [false, format ["Civilian quest '%1' is not active.", _questId]]
 };
 
-private _taskId = format ["task:%1", _questId];
-[_taskId] call RPG_fnc_removeTask;
-
-[_giver, _questId, "status"] call RPG_fnc_removeQuestDialogueTopic;
-[_giver, _questId, "bag-return"] call RPG_fnc_removeQuestDialogueTopic;
-[_giver, _questId, "cancel"] call RPG_fnc_removeQuestDialogueTopic;
-
-private _target = _giver getVariable ["RPG_civilianQuestTarget", objNull];
-if (!isNull _target) then {
-    [_target, "civilianquest:bag"] call RPG_fnc_removeInteractionOption;
-    [_target, "civilianquest:scout"] call RPG_fnc_removeInteractionOption;
-    [_target, "civilianquest:message"] call RPG_fnc_removeDialogueTopic;
-    [_target] call RPG_fnc_removeInteractionMarker;
-};
-_giver setVariable ["RPG_civilianQuestTarget", objNull];
-
-[_giver] call RPG_fnc_endCivilianPersistence;
-_giver setVariable ["RPG_civilianQuestActive", false];
-_giver setVariable ["RPG_civilianQuestActiveId", ""];
-
-private _name = "Civilian errand";
-private _definitionIndex = RPG_questDefinitions findIf {(_x select 0) isEqualTo _questId};
-if (_definitionIndex >= 0) then {
-    _name = (RPG_questDefinitions select _definitionIndex) select 1;
-};
-private _journalId = format ["civilian:%1", _questId];
-[_journalId, _name, "Completed a short errand for a local civilian.", "campaign"] call RPG_fnc_addJournalEntry;
+[_giver, _questId] call RPG_fnc_releaseCivilianQuest;
 
 private _baseReputation = RPG_factionReputation getOrDefault ["civilians", 0];
 if (!(_baseReputation isEqualType 0)) then {_baseReputation = 0};
-private _reputationGain = missionNamespace getVariable ["RPG_civilianQuestReputation", 5];
-if (!(_reputationGain isEqualType 0)) then {_reputationGain = 5};
-private _reputation = (_baseReputation + _reputationGain) max -100 min 100;
-["civilians", _reputation] call RPG_fnc_setFactionReputation;
+["civilians", (_baseReputation + _reputation) max -100 min 100] call RPG_fnc_setFactionReputation;
+if (_money >= 0) then {
+    (RPG_questDefinitions select (RPG_questDefinitions findIf {(_x select 0) isEqualTo _questId})) set [6, _money];
+};
 
 private _result = [_questId] call RPG_fnc_completeQuest;
 [] call RPG_fnc_markCampaignDirty;

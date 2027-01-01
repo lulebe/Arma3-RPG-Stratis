@@ -5,8 +5,8 @@ L_ambiDrive_maxDistanceToPlayers    = 1500;		// Maximum distance to players, bot
 
 
 /* Speed limits */
-L_ambiDrive_speedLimitCity = 30;				// Speed limit (in km/h) within cities
-L_ambiDrive_speedLimit 	   = 70;				// Speed limit (in km/h) outside of cities
+L_ambiDrive_speedLimitCity = 15;				// Speed limit (in km/h) within cities
+L_ambiDrive_speedLimit 	   = 35;				// Speed limit (in km/h) outside of cities
 L_ambiDrive_cityLookAheadSeconds = 6;			// Cars slow down this many seconds before they reach a city
 
 

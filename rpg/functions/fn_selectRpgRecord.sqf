@@ -1,5 +1,5 @@
 // Client: shows the details of the row selected in a list of the Campaign Hub.
-//   _category : "quest", "task", "skill", "faction", "journal" or "recipient".
+//   _category : "quest", "task", "skill", "faction" or "recipient".
 //   _event    : [list control, row], as onLBSelChanged gives it. A row without a record clears the details.
 params [["_category", ""], ["_event", []]];
 
@@ -120,7 +120,9 @@ switch (_category) do {
             case "driving": {"Rank 1: drive land vehicles. Rank 2: gunner seats. Rank 3: vehicle repairs."};
             case "piloting": {"Rank 1: pilot aircraft. Rank 2: aircraft gunner seats. Rank 3: vehicle repairs."};
             case "drones": {"Rank 1: small backpack drones. Rank 2: ground drones. Rank 3: large aerial drones."};
-            case "stamina": {"Each rank reduces fatigue gained while exerting yourself by 10%."};
+            case "stamina": {
+                format ["Each rank gives you %1%2 more stamina.", round (RPG_staminaIncreasePerStaminaRank * 100), "%"]
+            };
             case "strength": {"Each rank reduces damage taken by 5%, speeds up health recovery by 5% and gives you more time while downed."};
             case "weapons": {"Rank 1: rifles. Rank 2: machine guns, including static ones. Rank 3: sniper rifles. Pistols and submachine guns need no training."};
             case "explosives": {"Rank 1: grenades and underbarrel grenade launchers. Rank 2: explosive charges and mines. Rank 3: launchers, mortars and static missile launchers."};
@@ -135,7 +137,7 @@ switch (_category) do {
             };
             case "supplyDrop": {
                 format [
-                    "A crate lands where you look. Rank 1: First Aid Kits and magazines. Rank 2: also rockets, grenades and explosives. Rank 3: or one of your unlocked vehicles, except planes. A crate costs %1 CR, a vehicle %2 CR. %3",
+                    "A crate lands where you look. Rank 1: magazines for your main weapon and pistol. Rank 2: also rockets, grenades and explosives. Rank 3: or one of your unlocked vehicles, except planes. A crate costs %1 CR, a vehicle %2 CR. %3",
                     RPG_supplyDropCratePrice, RPG_supplyDropVehiclePrice,
                     [RPG_supplyDropKey] call _keyHint
                 ]
@@ -188,11 +190,6 @@ switch (_category) do {
                 "The better it is, the less civilian merchants and skill teachers charge."
             ] select (_key isEqualTo "civilians")
         ]] call _setLines;
-    };
-    case "journal": {
-        private _entry = RPG_clientJournalEntries getOrDefault [_key, ["No entry selected", ""]];
-        [8697, [[_entry select 0] call _makeHeading]] call _setLines;
-        [8711, [_entry select 1]] call _setLines;
     };
     case "recipient": {
         (_display displayCtrl 8730) ctrlSetText (if (_key isEqualTo "") then {"Pick a player"} else {_list lbText _index});

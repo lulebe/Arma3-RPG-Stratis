@@ -4,7 +4,7 @@ params [["_snapshot", []]];
 if (!isServer && {remoteExecutedOwner > 0} && {remoteExecutedOwner isNotEqualTo 2}) exitWith {};
 // Not initialized yet: initPlayerLocal.sqf requests a snapshot when it is.
 if (isNil "RPG_questDefinitions") exitWith {};
-if !(_snapshot isEqualType [] && {count _snapshot isEqualTo 14}) exitWith {
+if !(_snapshot isEqualType [] && {count _snapshot isEqualTo 13}) exitWith {
     diag_log "[RPG] Ignored malformed state snapshot.";
 };
 if ((_snapshot select 0) isNotEqualTo RPG_stateSchemaVersion) exitWith {
@@ -28,21 +28,25 @@ if (!isServer) then {
         };
     } forEach (keys RPG_clientQuestStates);
 };
-RPG_clientJournalEntries = createHashMapFromArray (_snapshot select 5);
-RPG_clientFactionReputation = createHashMapFromArray (_snapshot select 6);
-RPG_clientQuestSpawnSetStates = createHashMapFromArray (_snapshot select 9);
-RPG_clientHomes = createHashMapFromArray (_snapshot select 12);
-RPG_clientOwnedHomes = createHashMapFromArray (_snapshot select 13);
+RPG_clientFactionReputation = createHashMapFromArray (_snapshot select 5);
+RPG_clientQuestSpawnSetStates = createHashMapFromArray (_snapshot select 8);
+RPG_clientHomes = createHashMapFromArray (_snapshot select 11);
+RPG_clientOwnedHomes = createHashMapFromArray (_snapshot select 12);
 missionNamespace setVariable ["RPG_homeClientRecords", RPG_clientHomes];
 [] call RPG_fnc_initHomeClient;
 [] call RPG_fnc_syncTaskPresentation;
 
-private _characterId = _snapshot select 7;
+private _characterId = _snapshot select 6;
 if (_characterId isNotEqualTo "") then {
+    private _oldMoney = [RPG_clientCharacterState, "money", 0] call RPG_fnc_characterRecordGet;
     RPG_clientCharacterId = _characterId;
-    RPG_clientCharacterState = [_snapshot select 8] call RPG_fnc_characterRecordFromArray;
-    RPG_clientMerchantUnlocks = createHashMapFromArray ((_snapshot select 11) apply {[_x, true]});
-    [player] call RPG_fnc_refreshReviveHoldActions;
+    RPG_clientCharacterState = [_snapshot select 7] call RPG_fnc_characterRecordFromArray;
+    RPG_clientMerchantUnlocks = createHashMapFromArray ((_snapshot select 10) apply {[_x, true]});
+    // Snapshots come for many reasons. Only a new balance rebuilds an open merchant window or home terminal.
+    if (([RPG_clientCharacterState, "money", 0] call RPG_fnc_characterRecordGet) isNotEqualTo _oldMoney) then {
+        [] call RPG_fnc_refreshMerchantMenu;
+        [] call RPG_fnc_refreshHomeTerminal;
+    };
 };
 
 RPG_clientStateReceived = true;

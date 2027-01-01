@@ -17,7 +17,6 @@ private _snapshot = [
     [RPG_questSpawnSetStates] call RPG_fnc_mapToPairs,
     [RPG_characterStates] call RPG_fnc_characterRecordsToPairs,
     [RPG_taskRecords] call RPG_fnc_mapToPairs,
-    [RPG_journalEntries] call RPG_fnc_mapToPairs,
     [RPG_factionReputation] call RPG_fnc_mapToPairs,
     [RPG_questParticipants] call RPG_fnc_mapToPairs,
     [RPG_completedQuestIds] call RPG_fnc_mapToPairs,

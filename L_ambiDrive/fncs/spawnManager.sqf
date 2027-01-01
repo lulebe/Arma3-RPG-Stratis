@@ -35,8 +35,8 @@ if ((time > L_ambiDrive_nextSpawn) && {L_ambiDrive_enabled}) then {
 				
 				_civ moveinDriver _car;
 
-				_civ limitSpeed 60;
-				_car limitSpeed 60;
+				_civ limitSpeed 30;
+				_car limitSpeed 30;
 				
 				_civ setVariable ["L_ambiDrive_civManagerArray",[time,time,(getPosATL _civ),(getPosATL _car),0,_car,0,[0,0,0]]];
 				_civ setVariable ["L_ambiDrive_lastProgressCheckAt", time];

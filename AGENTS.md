@@ -38,8 +38,8 @@ folders in and rebuild to assemble their own campaign.
   Dedicated servers are not a target. Fix clear multiplayer bugs, but do not add
   complexity or cost for problems that are only suspected.
 - **Only lightly tested in single player.** Multiplayer is untested, and the agent
-  environment has no Arma. Code is statically checked; treat engine-behaviour
-  claims as unverified and flag them.
+  environment has no Arma of its own. Code is statically checked; treat engine-behaviour
+  claims as unverified and flag them, or check them in LuLeBe's game ("Running commands in the game").
 - Keep quests isolated from each other (limited active quests, tracked assets,
   cleanup on fail) and keep resource usage low (deferred spawning, lightweight
   agents, a single loop instead of per-entity threads).
@@ -53,7 +53,7 @@ initServer.sqf               Server start: loads config + registry, inits quest 
 agents.sqf                   Paste target for the Eden Agency export: merchants, teachers and other NPCs as agents. Run by RPG_fnc_createNpcs.
 initPlayerLocal.sqf          Client start: client state vars, asks the server for character data, HUD, medical/skill init.
 initPlayerServer.sqf         Unused: the engine skips it for joining players while CfgRemoteExec is a whitelist.
-onPlayerRespawn.sqf          Multiplayer respawn: restores the gear, re-adds actions and restarts unit loops on the new body.
+onPlayerRespawn.sqf          Multiplayer respawn: moves the player to the closest respawn_point marker, restores the gear, re-adds actions and restarts unit loops on the new body.
 mission.sqm                  Eden mission; four playable slots in one group, with RPG_characterId = stratis_operator_1 to stratis_operator_4.
 rpg\config.sqf               Loads the settings files below with #include. Holds no settings itself.
 rpg\config\*.sqf             All tuning constants: general, medical, enemies, skillEffects, teachers (RPG_skillDefinitions, prices), civilians, homes, weather, merchants.
@@ -83,6 +83,42 @@ suite and no SQF linter. After edits, do static checks:
   `RPG_fnc_startQuest` is deliberately not remote-callable.
 - Search for stale references when removing a feature (it has been done for
   `rewardPolicy`, damage constants, etc.).
+
+## Running commands in the game
+
+`RPG_fnc_startCommandRunner` lets an agent run SQF in LuLeBe's running game and read the output. It is a test tool:
+off in every mission until the host switches it on, server only, and never to be added to `CfgRemoteExec` or called
+from mission code. Tested in single player.
+
+**Run only harmless commands: read values, check conditions, log things.** Nothing that changes the campaign, because
+it is saved on its own within seconds (money, XP, quests, reputation, unlocks, homes, gear, moving or harming the
+player), unless LuLeBe asks for it. LuLeBe may be playing at that moment.
+
+1. The runner must be on: LuLeBe starts the mission, presses Esc and runs `call RPG_fnc_startCommandRunner` in the debug
+   console (Local Exec), again after each mission start. Arma needs the launcher parameter "No Pause" (`-noPause`), or it
+   stops while another window is in front. The log has `[RPG command] runner on` after the last `Mission directory:` line.
+2. Run this in the device shell, with both folders connected (`RPG.Stratis` and `AppData\Local\Arma 3`):
+
+   ```bash
+   cd "$HOME/mnt/RPG.Stratis"
+   id=$(date -u -d @$(( ($(date +%s) + 7) / 5 * 5 )) +%-Y-%-m-%-d_%-H-%-M-%-S)
+   log=$(ls -t "$HOME/mnt/Arma 3"/Arma3_x64_*.rpt | head -1)
+   cat > "debug_commands/$id.new" <<'SQF'
+   [count agents, keys RPG_questStates]
+   SQF
+   mv "debug_commands/$id.new" "debug_commands/$id.sqf"
+   for i in $(seq 30); do sleep 1; grep -q "\[RPG command\] END $id" "$log" && break; done
+   sed -n "/\[RPG command\] START $id/,/\[RPG command\] END $id/p" "$log"
+   ```
+3. Between `START` and `END` are `RESULT` (the value of the last expression, over several lines if it is long), script errors with their
+   line, and your own `diag_log` lines. No output means that the runner is off, the game was paused or loading, or the time was missed: try once more.
+
+The file name is a UTC time, a few seconds ahead and a multiple of 5 seconds, and the game looks for each name only at that time.
+Do not reuse or edit a command file: Arma keeps files it has read locked for a while, and for a while does not see a file
+that was missing when it first looked. The folder `debug_commands\` is ignored by git.
+
+Commands run scheduled, on the host, who is the server and a player at once, so `player` is LuLeBe. A new version of a function
+needs a new mission start.
 
 ## Architecture in brief
 
@@ -144,7 +180,7 @@ unscheduled, so code that waits (for another quest, for example) goes in a `spaw
 finished tasks). `RPG_fnc_stopQuestSteps` terminates it when the quest ends.
 
 **Persistence and sync.** The server owns campaign state (quest states,
-checkpoints, tasks, journal, faction reputation, character records),
+checkpoints, tasks, faction reputation, character records),
 saves it debounced via `RPG_fnc_markCampaignDirty`,
 and pushes snapshots to clients (also for JIP). Characters are keyed by a
 stable `RPG_characterId` object variable. Character records are named hashmaps
@@ -170,7 +206,7 @@ NPCs (`RPG_fnc_registerSkillTeacher`), never in the Hub. Skill effects
 (vehicle seat gating, weapon gating, fatigue) live in the skill-system
 functions; ranks: driving/piloting 1 = driver/pilot (boats need none), 2 = gunner/commander,
 3 = repairs vehicles (`addRepairAction`); drones 1 = small, 2 = ground, 3 = large aerial; endurance
-reduces fatigue; strength reduces damage taken and speeds up health regeneration;
+makes stamina drain slower; strength reduces damage taken and speeds up health regeneration;
 weapons 1 = rifles, 2 = machine guns, 3 = sniper rifles; explosives 1 = grenades, 2 = charges and mines,
 3 = launchers; air strike (`callAirStrike` on the client, `launchAirStrike` on the server) 1 = small charge, 2 = faster and shorter cooldown, 3 = bigger charge;
 supply drop (`callSupplyDrop`, `orderSupplyDrop` on the client, `launchSupplyDrop` on the server) 1 = kits and magazines, 2 = rockets and explosives,
@@ -191,7 +227,7 @@ re-registered from quest `init.sqf`); handlers are scheduled server scripts usin
 on NPC and player (`RPG_dialogueSession`); the server broadcasts UI events to
 `RPG_fnc_dialogueClientEvent` (initiator: `RPG_DialogueMenu` dialog; others: HUD
 subtitles; voice via `playSound3D`, files from `quests\<id>\audio\`). Both parties
-are protected and held in place during a conversation (`protectDialogueUnit`), and the NPC turns to the
+are protected during a conversation (`protectDialogueUnit`); the NPC is held in place, the player only by the open dialog. The NPC turns to the
 player in `setDir` steps (`faceDialoguePlayer`). `animateTalking` moves lips and plays talking animations or gestures during every line. There is no
 Esc/force-cancel or distance watchdog, so offer `RPG_fnc_dialogueEndOption` in option lists. Skill teaching and
 quest offers are prebuilt handlers; skill prices are `RPG_skillCosts` in `rpg\config\teachers.sqf`
@@ -204,8 +240,8 @@ machines must pass `true` as its ninth argument (local).
 
 **Medical.** A casual downed/revive system in `fn_initMedicalUnit.sqf`: damage
 is scaled and capped, a lethal hit becomes a "downed" state (damage must never
-kill a player outright; only the bleedout timer does), a First Aid Kit
-revives (self or teammate), and health regenerates slowly. Tunables are in
+kill a player outright; only the bleedout timer does), a hold action
+revives (by a teammate, or by yourself when no other player is up; no item is needed), and health regenerates slowly. Tunables are in
 `rpg\config\medical.sqf`.
 
 **Weather.** One server loop (`RPG_fnc_startWeatherCycle`) changes the weather gradually every hour;
@@ -218,11 +254,12 @@ loads. One server loop in `RPG_fnc_initVehicleSpawns` removes left-behind vehicl
 the points.
 
 **UI.** All windows use the measures and classes of `rpg\ui\base.hpp`. `rpg\ui\hub.hpp` defines the Campaign Hub dialog (Overview, Operations,
-Character, Factions, Journal and Money pages) on a 160 x 100 unit canvas that looks the same for every
+Character, Factions and Money pages) on a 160 x 100 unit canvas that looks the same for every
 screen shape and interface size; each page owns an idc range listed in `RPG_fnc_refreshRpgMenu`.
 `HUB_UNIT` scales all windows. `rpg\ui\hud.hpp` defines the status bar, in the bottom right corner
 because Arma's chat and squad bar are at the bottom left. Messages to the player
-go through `RPG_fnc_showNotice`, not `hint` or `systemChat`; the map covers notices, so only messages for the open map use the chat. A button needs an
+go through `RPG_fnc_showNotice`, not `hint` or `systemChat`; the map covers notices, so only messages for the open map use the chat.
+Everything about quests and objectives shows as a large banner instead (`RPG_fnc_announceQuest`, `RPG_fnc_showQuestBanner`), the one thing wanted in the middle of the screen. A button needs an
 `idc`, or it gets no mouse input. User feedback has been
 consistent: **big text, minimal margins/padding, playful game look, nothing in
 the screen centre, no "website" feel**. Avoid aligning text with spaces; use
@@ -235,7 +272,8 @@ flags a share of standing ones as quest sources with a generic interaction
 floating sphere. They are intentionally **not** linked to authored
 quests. `RPG_fnc_populateCivilians` does the spawning; Eden area markers named `civ_block...` keep
 civilians and `L_ambiDrive` spawns out. Standing civilians can offer runtime quest families (donation, message
-delivery, dropped-bag return, nearby location scout) through the existing
+delivery, dropped-bag return, nearby location scout, lost relative, witnesses, dispute, escort, medicine, buried
+suitcase, car return; the last seven have one `RPG_fnc_start...Quest` each) through the existing
 dialogue and interaction systems.
 Runtime civilian quests are not recreated from world state after load; active
 runtime IDs and their runtime checkpoints/tasks are cleared when an active
@@ -300,13 +338,14 @@ my_quest_operator disableAI "MOVE";
   purpose. Both server and clients compile them through `rpg\config.sqf`
   (`initServer.sqf`, `initPlayerLocal.sqf`); a new settings file needs an `#include` there.
 - Never hand-edit `rpg\generated`. Re-run the build.
-- Keep docs in sync with code: update `docs\` when behaviour or APIs change.
+- Keep docs in sync with code: update `docs\` when behaviour or APIs change, and the tutorial for players in
+  `rpg\functions\fn_addBriefing.sqf` when a rule it explains changes.
 - Make surgical changes; do not refactor unrelated code.
 
 ## Status and open work
 
 Implemented: build system, quest lifecycle, spawn sets/triggers, quest givers,
-per-quest init scripts, persistence/JIP sync, tasks/journal, XP/levels/skills,
+per-quest init scripts, persistence/JIP sync, tasks, XP/levels/skills,
 money, sending money between players, skill teachers, Hub and HUD, medical, ambient civilians, civilian runtime
 quests and markers, saved player gear, per-player vehicle/gear merchant unlocks, and purchasable
 homes with map markers, merchant and teacher map markers after the first talk, fast travel, gear, ammo and vehicle terminals, and beds that skip time.
@@ -321,7 +360,8 @@ slot needs its own `RPG_characterId`. Slots without a player stay empty, never A
 Needs in-game validation: `HandleDamage` blocking lethal hits (incl. vehicle
 explosions and moving downed players out of vehicles), revive in hosted MP, respawn, player slots (empty in single player and with fewer than four players, joining later, body removed when a player leaves), seat/weapon gating, saved gear (new character, continued campaign, rejoin, respawn, removal of the old body), JIP actions, money RPCs, sending money (Money page, amount field, notification), civilian
 agent `moveTo` behaviour and marker attachment, the dialogue window/subtitles,
-the Campaign Hub and status bar layout and pictures, home terminals (dialog, gear swaps, kept and removed ammunition, attachments on the held weapon, vehicle spawning), gradual weather changes, savegame loading (`Loaded` handler, map handlers, task links, bleedout), start order (`init.sqf` unscheduled, before `steps.sqf`), layers spawned before the quest starts, kept people, steps.sqf restore and termination, kept quest objects (after the quest, a savegame and a mission start; simple objects), dynamic simulation on all groups, hunting enemies (start by sight and by shots, shooting between runs, search, giving up, return, `targetKnowledge` times), world layers (trigger copies, spawning, removal, taken vehicles, sleeping triggers, clearing before and after accepting, `completeOnClear` quests starting on entry), quest tasks (logbook, marker moves, notifications, respawn), beds (sleep screen, time skip and weather sync, fog density), vehicle spawn points, notices, merchant and teacher map markers (first talk, new mission start, joining later), the merchant, conversation, interaction, home purchase and sleep windows (layout, pictures, text on the right of list rows), air strikes (key after a savegame, jet flight and sound, blast sizes, kill credit, icon), supply drops (landing spot, parachute, crate content, vehicle menu, vehicles on slopes), no looting (inventory next to a body, a body's backpack, taking dropped weapons through the action menu, also after a hold action and a savegame), repairing vehicles (hold action, icon, distance, vehicles of other machines), searching bodies (hold action, dead units' side and weapon, unlocks), negotiator prices,
+the Campaign Hub and status bar layout and pictures, home terminals (dialog, gear swaps, kept and removed ammunition, attachments on the held weapon, vehicle spawning), gradual weather changes, savegame loading (`Loaded` handler, map handlers, task links, bleedout), start order (`init.sqf` unscheduled, before `steps.sqf`), layers spawned before the quest starts, kept people, steps.sqf restore and termination, kept quest objects (after the quest, a savegame and a mission start; simple objects), dynamic simulation on all groups, hunting enemies (start by sight and by shots, shooting between runs, search, giving up, return, `targetKnowledge` times), world layers (trigger copies, spawning, removal, taken vehicles, sleeping triggers, clearing before and after accepting, `completeOnClear` quests starting on entry), quest tasks (logbook, marker moves, notifications, respawn), beds (sleep screen, time skip and weather sync, fog density), vehicle spawn points, notices, the briefing tutorial (pictures, page order, after a respawn), the quest banners (position, colours, sounds, order with the level-up sound, on top of windows and the map, on every player), merchant and teacher map markers (first talk, new mission start, joining later), the merchant, conversation, interaction, home purchase and sleep windows (layout, pictures, text on the right of list rows), air strikes (key after a savegame, jet flight and sound, blast sizes, kill credit, icon), supply drops (landing spot, parachute, crate content, vehicle menu, vehicles on slopes), no looting (inventory next to a body, a body's backpack, taking dropped weapons through the action menu, also after a hold action and a savegame), repairing vehicles (hold action, icon, distance, vehicles of other machines), searching bodies (hold action, dead units' side and weapon, unlocks), negotiator prices,
+the newer civilian quests (town found on Stratis, clothes on agents, `blip1.wss` detector sound, escort following, seats and getting unstuck, attackers, car position beside the road, people wandering off afterwards),
 `disableAI`/`allowDamage` on dialogue NPCs (incl. agents), talking animations, gestures and lips (agents, clients, smooth start and stop, stopping with the line, while turning, walking off afterwards), NPCs turning to the player and back (agents, grouped units, units with disabled simulation, seen from a client), `playSound3D` of
 mission files, ambient dialogue and speeches (range, chat lines, voices stopping on death), and `CfgRemoteExec` target 0 on a hosted server.
 

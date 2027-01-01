@@ -1,78 +1,51 @@
-// Client: replaces revive hold actions for a player using the latest medical rank.
-params [["_unit", objNull]];
-
-if (!hasInterface || {isNull _unit} || {!local _unit}) exitWith {};
-
-private _characterId = [_unit] call RPG_fnc_getCharacterId;
-private _medicalRank = if (_characterId isEqualTo "") then {0} else {
-    ["medical"] call RPG_fnc_getSkillRank
-};
-private _reviveDuration = RPG_reviveSeconds select _medicalRank;
-
-private _selfId = _unit getVariable ["RPG_selfReviveHoldActionId", -1];
-if (_selfId >= 0) then {
-    [_unit, _selfId] call BIS_fnc_holdActionRemove;
-};
-
-private _selfId = [
-    _unit,
-    "<t color='#C5D79B'>Self-revive</t>",
-    "\a3\ui_f\data\IGUI\Cfg\holdactions\holdAction_revive_ca.paa",
-    "\a3\ui_f\data\IGUI\Cfg\holdactions\holdAction_revive_ca.paa",
-    "_target getVariable ['RPG_isDowned', false] && {_this isEqualTo _target} && {'FirstAidKit' in items _this}",
-    "true",
-    {},
-    {},
-    {
-        params ["_target", "_caller"];
-        [_caller, _target] remoteExecCall ["RPG_fnc_requestRevive", 2];
-    },
-    {},
-    [],
-    _reviveDuration,
-    1000,
-    false,
-    true,
-    true,
-    1.5,
-    "",
-    ""
-] call BIS_fnc_holdActionAdd;
-_unit setVariable ["RPG_selfReviveHoldActionId", _selfId];
-
+// Client: gives every player the revive hold action of this machine: "Self-revive" on the own body and
+// "Revive teammate" on the others. The loop in RPG_fnc_initMedicalUnit repeats this, so an action is only
+// replaced for a new body or a new Medic rank. Replacing it more often would interrupt a running revive.
+private _rank = ["medical"] call RPG_fnc_getSkillRank;
+private _icon = "\a3\ui_f\data\IGUI\Cfg\holdactions\holdAction_revive_ca.paa";
 {
-    private _target = _x;
-    if (_target isNotEqualTo _unit && {_target getVariable ["RPG_isDowned", false]}) then {
-        private _teammateId = _target getVariable ["RPG_teammateReviveHoldActionId", -1];
-        if (_teammateId >= 0 && {(_target getVariable ["RPG_teammateReviveUnit", objNull]) isEqualTo _target}) then {
-            [_target, _teammateId] call BIS_fnc_holdActionRemove;
+    (_x getVariable ["RPG_reviveAction", [objNull, -1, -1]]) params ["_body", "_actionRank", "_actionId"];
+    if (_body isNotEqualTo _x || {_actionRank isNotEqualTo _rank}) then {
+        if (_body isEqualTo _x) then {
+            [_x, _actionId] call BIS_fnc_holdActionRemove;
         };
-
-        private _teammateId = [
-            _target,
-            "<t color='#C5D79B'>Revive teammate</t>",
-            "\a3\ui_f\data\IGUI\Cfg\holdactions\holdAction_revive_ca.paa",
-            "\a3\ui_f\data\IGUI\Cfg\holdactions\holdAction_revive_ca.paa",
-            "alive _target && {_target getVariable ['RPG_isDowned', false]} && {alive _this} && {!(_this getVariable ['RPG_isDowned', false])} && {_this distance _target <= RPG_reviveDistance} && {'FirstAidKit' in items _this}",
-            "alive _caller && {!(_caller getVariable ['RPG_isDowned', false])} && {_caller distance _target <= RPG_reviveDistance} && {'FirstAidKit' in items _caller}",
+        // Self-revive is only there when no other player is up.
+        ([
+            [
+                "Revive teammate",
+                "_this isNotEqualTo _target && {alive _target} && {_target getVariable ['RPG_isDowned', false]} && {!(_this getVariable ['RPG_isDowned', false])} && {_this distance _target <= RPG_reviveDistance}",
+                "alive _caller && {alive _target} && {_target getVariable ['RPG_isDowned', false]} && {!(_caller getVariable ['RPG_isDowned', false])} && {_caller distance _target <= RPG_reviveDistance}"
+            ],
+            [
+                "Self-revive",
+                "_this isEqualTo _target && {_target getVariable ['RPG_isDowned', false]} && {(allPlayers findIf {alive _x && {!(_x getVariable ['RPG_isDowned', false])}}) < 0}",
+                "alive _target && {_target getVariable ['RPG_isDowned', false]}"
+            ]
+        ] select (_x isEqualTo player)) params ["_title", "_showCondition", "_holdCondition"];
+        _actionId = [
+            _x,
+            format ["<t color='#C5D79B'>%1</t>", _title],
+            _icon,
+            _icon,
+            _showCondition,
+            _holdCondition,
             {},
             {},
             {
                 params ["_target", "_caller"];
-                [_caller, _target] remoteExecCall ["RPG_fnc_requestRevive", 2];
+                if (isServer) then {
+                    [_caller, _target] call RPG_fnc_requestRevive;
+                } else {
+                    [_caller, _target] remoteExecCall ["RPG_fnc_requestRevive", 2];
+                };
             },
             {},
             [],
-            _reviveDuration,
+            RPG_reviveSeconds select _rank,
             1000,
             false,
-            true,
-            true,
-            1.5,
-            "",
-            ""
+            true
         ] call BIS_fnc_holdActionAdd;
-        _target setVariable ["RPG_teammateReviveHoldActionId", _teammateId];
-        _target setVariable ["RPG_teammateReviveUnit", _target];
+        _x setVariable ["RPG_reviveAction", [_x, _rank, _actionId]];
     };
-} forEach allUnits;
+} forEach allPlayers;

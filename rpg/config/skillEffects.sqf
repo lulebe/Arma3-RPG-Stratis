@@ -6,10 +6,9 @@ RPG_skillEffectInterval = 0.5;
 
 // --- Endurance ---
 
-// Share of newly gained fatigue that each Endurance rank takes away.
-RPG_fatigueReductionPerStaminaRank = 0.1;
-// Upper limit of that reduction for all ranks together.
-RPG_maxSkillFatigueReduction = 0.75;
+// Each Endurance rank adds this share of the normal stamina: 0.3 makes stamina last 1.3 times as long at
+// rank 1 and 2.5 times as long at rank 5.
+RPG_staminaIncreasePerStaminaRank = 0.3;
 
 // --- Strength ---
 
@@ -80,8 +79,6 @@ RPG_supplyDropSearchRadius = 25;
 // Seconds until a crate is removed. It stays longer while a player is this close, in metres.
 RPG_supplyDropCrateSeconds = 900;
 RPG_supplyDropCrateKeepDistance = 50;
-// First Aid Kits in every crate.
-RPG_supplyDropFirstAidKits = 5;
 // Magazines for the main weapon, and as many for the pistol.
 RPG_supplyDropMagazines = 8;
 // From rank 2 on: rockets for the launcher the player carries.

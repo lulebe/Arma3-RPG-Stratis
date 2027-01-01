@@ -30,16 +30,6 @@ if (_skillIndex < 0) then {
 [_record, "skills", _skills] call RPG_fnc_characterRecordSet;
 RPG_characterStates set [_characterId, _record];
 
-if (_id isEqualTo "medical") then {
-    private _playerIndex = allPlayers findIf {
-        ([_x] call RPG_fnc_getCharacterId) isEqualTo _characterId
-    };
-    if (_playerIndex >= 0) then {
-        private _player = allPlayers select _playerIndex;
-        [_player] call RPG_fnc_refreshReviveHoldActions;
-    };
-};
-
 diag_log format ["[RPG] Character '%1' purchased skill '%2' rank %3.", _characterId, _id, _currentRank + 1];
 [_characterId] call RPG_fnc_markCampaignDirty;
 [true, _currentRank + 1, _id]

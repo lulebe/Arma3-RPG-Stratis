@@ -215,7 +215,6 @@ RPG_merchantCatalog = [
     ["B_ViperHarness_oli_F", "gear_backpack", 3200, "vehicle"],
     ["B_Parachute", "gear_backpack", 1600, "vehicle"],
 
-    ["FirstAidKit", "gear_utility", 250, "weapon"],
     ["MineDetector", "gear_utility", 1800, "weapon"],
     ["ItemGPS", "gear_utility", 900, "weapon"],
     ["I_UavTerminal", "gear_utility", 2500, "weapon"],

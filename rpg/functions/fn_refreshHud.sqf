@@ -36,10 +36,6 @@ if (_downed) then {
 {(_display displayCtrl _x) ctrlShow _downed} forEach [9111, 9112, 9115, 9116, 9117];
 
 private _iconOff = [0.42, 0.48, 0.44, 1];
-private _firstAidKits = { _x isEqualTo "FirstAidKit" } count (items player);
-(_display displayCtrl 9105) ctrlSetText str _firstAidKits;
-(_display displayCtrl 9118) ctrlSetTextColor ([_iconOff, [0.92, 0.42, 0.34, 1]] select (_firstAidKits > 0));
-
 private _skillPoints = [_character, "skillPoints", 0] call RPG_fnc_characterRecordGet;
 (_display displayCtrl 9119) ctrlSetTextColor ([_iconOff, [0.8, 0.62, 0.95, 1]] select (_skillPoints > 0));
 if (_stateReceived) then {
@@ -64,20 +60,37 @@ if !(isNil "RPG_clientCharacterId") then {
         [
             "LEVEL UP!",
             format ["You are level %1: +%2 skill point%3.", _level, _gained, ["", "s"] select (_gained > 1)],
-            "rpg\ui\images\points_ca.paa"
+            "rpg\ui\images\points_ca.paa",
+            [0.95, 0.68, 0.27, 1],
+            "RPG_levelUp"
         ] call RPG_fnc_showNotice;
-        playSound "RPG_levelUp";
     };
 };
 
-// Notices, see RPG_fnc_showNotice. Records: [title, text, icon, colour, end time or -1 while it waits].
+// Sounds of notices wait until this time, so that they do not play over each other or over the quest banner.
+if (isNil "RPG_hudSoundUntil") then {
+    RPG_hudSoundUntil = 0;
+    RPG_hudSound = objNull;
+};
+[_display] call RPG_fnc_refreshQuestBanner;
+
+// Notices, see RPG_fnc_showNotice. Records: [title, text, icon, colour, end time or -1 while it waits, sound].
 if (isNil "RPG_notices") then {RPG_notices = []};
 private _expired = RPG_notices select {(_x select 4) >= 0 && {time > (_x select 4)}};
 {RPG_notices deleteAt (RPG_notices find _x)} forEach _expired;
 private _shown = RPG_notices select [0, 2];
 if (!dialog && {!visibleMap}) then {
     {
-        if ((_x select 4) < 0) then {_x set [4, time + RPG_noticeSeconds]};
+        private _sound = _x select 5;
+        private _isWaiting = (_x select 4) < 0;
+        if (_isWaiting && {_sound isNotEqualTo ""} && {time < RPG_hudSoundUntil}) exitWith {};
+        if (_isWaiting) then {
+            _x set [4, time + RPG_noticeSeconds];
+            if (_sound isNotEqualTo "") then {
+                RPG_hudSound = playSound _sound;
+                RPG_hudSoundUntil = time + RPG_hudSoundSeconds;
+            };
+        };
     } forEach _shown;
 };
 for "_slot" from 0 to 1 do {
